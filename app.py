@@ -879,6 +879,8 @@ def contact_page():
 
 @app.route('/images/<path:filename>')
 def serve_images(filename):
+    if filename.lower().endswith('.webp'):
+        return send_from_directory('static/images', filename, mimetype='image/webp')
     return send_from_directory('static/images', filename)
 
 @app.route('/googleZyFQCQo56hpbXwchfRdBF2OQ55EXuYsuCZymmKMbIwI.html')
@@ -926,6 +928,8 @@ def presentation_pptx_file():
 
 @app.route('/static/<path:filename>')
 def serve_static(filename):
+    if filename.lower().endswith('.webp'):
+        return send_from_directory('static', filename, mimetype='image/webp')
     return send_from_directory('static', filename)
 
 @app.route('/presentation')
