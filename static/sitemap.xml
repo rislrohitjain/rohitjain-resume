@@ -2,26 +2,62 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://rohitjain-resume.vercel.app/</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://rohitjain-resume.vercel.app/llms.txt</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://rohitjain-resume.vercel.app/services</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://rohitjain-resume.vercel.app/llms-full.txt</loc>
-    <lastmod>2026-11-12</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://rohitjain-resume.vercel.app/services/software-engineer-jaipur</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://rohitjain-resume.vercel.app/resume.pdf</loc>
-    <lastmod>2026-11-12</lastmod>
+    <loc>https://rohitjain-resume.vercel.app/services/python-ai-automation-india</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/services/agentic-ai-rag-development</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/projects</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/contact</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/llms.txt</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/llms-full.txt</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://rohitjain-resume.vercel.app/resume.pdf</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
   </url>
 </urlset>

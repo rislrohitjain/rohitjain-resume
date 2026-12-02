@@ -1,4 +1,4 @@
-from flask import Flask, render_template, send_from_directory, redirect
+from flask import Flask, render_template, send_from_directory, redirect, abort
 
 app = Flask(__name__,
 static_folder='static',
@@ -144,10 +144,21 @@ user_data = {
     ],
     "header": {
         "name": "Rohit Jain",
-        "title": "AI Automation Architect & Senior Software Engineer",
+        "business_name": "Rohit Jain – Software Engineer",
+        "title": "Senior Software Engineer | Senior Full-Stack Developer | AI Automation Architect",
+        "titles": [
+            "Senior Software Engineer",
+            "Senior Full-Stack Developer",
+            "AI Automation Architect"
+        ],
+        "profile_image": "/images/rohit-jain-profile.webp",
+        "pencil_portrait": "/images/rohit-jain-pencil-portrait.webp",
+        "brand_banner": "/images/rohit-jain-brand-banner.webp",
+        "gbp_profile_image": "/images/rohit-jain-gbp-profile.jpg",
+        "gbp_cover_image": "/images/rohit-jain-gbp-cover.jpg",
         "software_engineer": "Rohit Jain",
-        "software_engineer_attribution": "Software engineer of this site: Rohit Jain – Software Engineer in Jaipur",
-        "target_search_query": "rohit jain software engineer Jaipur",
+        "software_engineer_attribution": "Rohit Jain – Software Engineer (Jaipur, Rajasthan, India)",
+        "target_search_query": "Rohit Jain Software Engineer Jaipur",
         "canonical_profile_url": "https://rohitjain-resume.vercel.app/",
         "location": "Jaipur, Rajasthan, India",
         "map_url": "https://maps.app.goo.gl/1Hf83wwRKbLzWsCT6",
@@ -738,7 +749,105 @@ user_data = {
                 "Integrated SMS gateways and real-time notification systems."
             ]
         }
-    ]
+    ],
+    "professional_services": [
+        "Full-Stack Software Development",
+        "AI Automation",
+        "Agentic AI Development",
+        "Python Development",
+        "PHP and Laravel Development",
+        ".NET Core API Development",
+        "REST API Development",
+        "RAG Applications",
+        "LangChain and ChromaDB",
+        "Business Process Automation"
+    ],
+    "service_pages": {
+        "software-engineer-jaipur": {
+            "slug": "software-engineer-jaipur",
+            "title": "Software Engineer & Full-Stack Developer in Jaipur | Rohit Jain",
+            "h1": "Software Engineer & Full-Stack Developer in Jaipur, Rajasthan",
+            "meta_description": "Hire Rohit Jain, Senior Software Engineer and Full-Stack Developer in Jaipur, Rajasthan, India. 9+ years building PHP/Laravel, .NET Core, Python, and high-concurrency web platforms.",
+            "badge": "Jaipur, Rajasthan • India & Global Remote",
+            "summary": "Based in Jaipur, Rajasthan, India, Rohit Jain delivers end-to-end Full-Stack Software Development, REST API architecture, and legacy stack modernization for organizations across Jaipur, India, and international teams.",
+            "focus_areas": [
+                {
+                    "heading": "Software Engineer in Jaipur",
+                    "body": "With 9+ years of hands-on engineering in Jaipur across Data Ingenious Global Limited, DevIT Solutions, Akal Information Systems, Vertex Plus, and On-Graph Technologies, Rohit architects reliable enterprise platforms serving 100,000+ users."
+                },
+                {
+                    "heading": "Full-Stack Developer in Jaipur",
+                    "body": "Full lifecycle engineering spanning Angular SPAs, Bootstrap UI, .NET Core API Development, PHP 8.5.9 and Laravel 13.39.0 modernization, and sub-millisecond database tuning across MariaDB 12.3.3 and SQL Server stored procedures."
+                },
+                {
+                    "heading": "REST API & Inter-Agency Systems",
+                    "body": "Design and integration of secure REST and SOAP APIs with AES payload encryption, bearer token lifecycle management, role-based access control (RBAC), and multi-factor mobile OTP verification."
+                }
+            ],
+            "services_included": [
+                "Full-Stack Software Development",
+                "PHP and Laravel Development",
+                ".NET Core API Development",
+                "REST API Development"
+            ]
+        },
+        "python-ai-automation-india": {
+            "slug": "python-ai-automation-india",
+            "title": "Python Developer & AI Automation Developer in India | Rohit Jain",
+            "h1": "Python Developer & AI Automation Developer in India",
+            "meta_description": "Rohit Jain is a Python Developer and AI Automation Architect in Jaipur, India specializing in Business Process Automation, FastAPI/Flask backends, local LLMs, and REST APIs.",
+            "badge": "India & Worldwide • Business Process Automation",
+            "summary": "End-to-end Python Development, AI Automation, and Business Process Automation for teams in India and globally—turning manual email, reporting, and operational workflows into auditable, privacy-first pipelines.",
+            "focus_areas": [
+                {
+                    "heading": "Python Developer in India",
+                    "body": "Production Python systems using Flask, FastAPI, Pandas, PostgreSQL, and Dockerized cron pipelines—including live cloud portals and automated Excel/CSV reporting engines."
+                },
+                {
+                    "heading": "AI Automation Developer in India",
+                    "body": "Privacy-focused local LLM automation with Ollama and Llama running inside isolated Docker containers so sensitive enterprise emails, tickets, and documents never leave company infrastructure."
+                },
+                {
+                    "heading": "Business Process Automation",
+                    "body": "Automated email ingestion, structured JSON extraction, database persistence, and dashboard reporting that replace repetitive manual worksheet compilation and reduce operational bottlenecks."
+                }
+            ],
+            "services_included": [
+                "Python Development",
+                "AI Automation",
+                "Business Process Automation",
+                "REST API Development"
+            ]
+        },
+        "agentic-ai-rag-development": {
+            "slug": "agentic-ai-rag-development",
+            "title": "Agentic AI Developer & RAG Application Development | Rohit Jain",
+            "h1": "Agentic AI Developer & RAG Application Development",
+            "meta_description": "Agentic AI Development and RAG Application Development by Rohit Jain using LangGraph, LangChain, ChromaDB, Ollama, and Python for enterprise workflows in Jaipur, India, and worldwide.",
+            "badge": "Agentic AI • LangChain & ChromaDB • RAG",
+            "summary": "Custom Agentic AI Development and Retrieval-Augmented Generation (RAG) systems built with LangGraph, LangChain, ChromaDB, PostgreSQL, and local or cloud LLMs with human-in-the-loop reliability.",
+            "focus_areas": [
+                {
+                    "heading": "Agentic AI Developer",
+                    "body": "Stateful multi-step agentic workflows using LangGraph, validation fallbacks, and Human & Agentic SDLC practices—verified through real production projects and community leadership in Jaipur."
+                },
+                {
+                    "heading": "RAG Application Development",
+                    "body": "Document intelligence and private RAG pipelines combining structured relational databases with vector embeddings so teams can query internal policies, tickets, and knowledge bases accurately."
+                },
+                {
+                    "heading": "LangChain and ChromaDB Integration",
+                    "body": "Composable orchestration using LangChain, ChromaDB vector stores, FastAPI/Flask APIs, and local Ollama models or Gemini/Claude APIs tailored to security and budget requirements."
+                }
+            ],
+            "services_included": [
+                "Agentic AI Development",
+                "RAG Applications",
+                "LangChain and ChromaDB",
+                "AI Automation"
+            ]
+        }
+    }
 }
 
 user_data["learning_project"] = user_data["projects"][0]
@@ -746,8 +855,31 @@ user_data["faqs"] = user_data["help_center"]
 
 @app.route('/')
 def index():
-    # Renders the separate resume.html file
+    # Renders the main resume and portfolio portal
     return render_template('index.html', user=user_data)
+
+@app.route('/services')
+def services_page():
+    return render_template('landing.html', user=user_data, page_type='services')
+
+@app.route('/services/<slug>')
+def service_detail_page(slug):
+    page = user_data["service_pages"].get(slug)
+    if not page:
+        abort(404)
+    return render_template('landing.html', user=user_data, page_type='service_detail', service_page=page)
+
+@app.route('/projects')
+def projects_page():
+    return render_template('landing.html', user=user_data, page_type='projects')
+
+@app.route('/contact')
+def contact_page():
+    return render_template('landing.html', user=user_data, page_type='contact')
+
+@app.route('/images/<path:filename>')
+def serve_images(filename):
+    return send_from_directory('static/images', filename)
 
 @app.route('/googleZyFQCQo56hpbXwchfRdBF2OQ55EXuYsuCZymmKMbIwI.html')
 def google_verification():

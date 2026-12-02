@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% if page_type == 'service_detail' %}
+    <title>{{ service_page.title }}</title>
+    <meta name="description" content="{{ service_page.meta_description }}">
+    <link rel="canonical" href="https://rohitjain-resume.vercel.app/services/{{ service_page.slug }}">
+    <meta property="og:url" content="https://rohitjain-resume.vercel.app/services/{{ service_page.slug }}">
+    <meta property="og:title" content="{{ service_page.title }}">
+    <meta property="og:description" content="{{ service_page.meta_description }}">
+    {% elif page_type == 'services' %}
+    <title>Software Development &amp; AI Automation Services | Rohit Jain – Software Engineer</title>
+    <meta name="description" content="Explore Full-Stack Software Development, AI Automation, Agentic AI, Python, PHP/Laravel, .NET Core API, REST API, RAG Applications, and LangChain & ChromaDB services by Rohit Jain in Jaipur, India.">
+    <link rel="canonical" href="https://rohitjain-resume.vercel.app/services">
+    <meta property="og:url" content="https://rohitjain-resume.vercel.app/services">
+    <meta property="og:title" content="Software Development & AI Automation Services | Rohit Jain – Software Engineer">
+    <meta property="og:description" content="Senior Software Engineer, Full-Stack Developer and AI Automation Architect providing software development and intelligent automation solutions.">
+    {% elif page_type == 'projects' %}
+    <title>Engineering Projects &amp; AI Case Studies | Rohit Jain – Software Engineer</title>
+    <meta name="description" content="Production systems, enterprise stack upgrades (PHP 8.5, Laravel 13, MariaDB 12), zero-trust .NET Core APIs, and local LLM automation built by Rohit Jain in Jaipur, India.">
+    <link rel="canonical" href="https://rohitjain-resume.vercel.app/projects">
+    <meta property="og:url" content="https://rohitjain-resume.vercel.app/projects">
+    <meta property="og:title" content="Engineering Projects & AI Case Studies | Rohit Jain – Software Engineer">
+    <meta property="og:description" content="Senior Software Engineer, Full-Stack Developer and AI Automation Architect providing software development and intelligent automation solutions.">
+    {% else %}
+    <title>Contact Rohit Jain – Software Engineer | Jaipur, Rajasthan, India</title>
+    <meta name="description" content="Contact Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect in Jaipur, Rajasthan, India for projects across India and worldwide.">
+    <link rel="canonical" href="https://rohitjain-resume.vercel.app/contact">
+    <meta property="og:url" content="https://rohitjain-resume.vercel.app/contact">
+    <meta property="og:title" content="Contact Rohit Jain – Software Engineer | Jaipur, India">
+    <meta property="og:description" content="Senior Software Engineer, Full-Stack Developer and AI Automation Architect providing software development and intelligent automation solutions.">
+    {% endif %}
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Rohit Jain – Software Engineer">
+    <meta property="og:image" content="https://rohitjain-resume.vercel.app/images/rohit-jain-brand-banner.webp">
+    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="1024">
+    <meta property="og:image:alt" content="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect in Jaipur, Rajasthan, India">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Rohit Jain – Software Engineer | Jaipur, India">
+    <meta name="twitter:description" content="Senior Software Engineer, Full-Stack Developer and AI Automation Architect providing software development and intelligent automation solutions.">
+    <meta name="twitter:image" content="https://rohitjain-resume.vercel.app/images/rohit-jain-brand-banner.webp">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://rohitjain-resume.vercel.app/#person",
+          "name": "Rohit Jain – Software Engineer",
+          "jobTitle": ["Senior Software Engineer", "Senior Full-Stack Developer", "AI Automation Architect"],
+          "url": "https://rohitjain-resume.vercel.app/",
+          "image": "https://rohitjain-resume.vercel.app/images/rohit-jain-profile.webp",
+          "email": "engrohitjain5@gmail.com",
+          "telephone": "+918946919241",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Jaipur",
+            "addressRegion": "Rajasthan",
+            "postalCode": "302026",
+            "addressCountry": "IN"
+          },
+          "sameAs": [
+            "https://github.com/rislrohitjain/",
+            "https://linkedin.com/in/rohit-jain-061571a3",
+            "https://huggingface.co/spaces/rislrohitjain/",
+            "https://maps.app.goo.gl/1Hf83wwRKbLzWsCT6"
+          ]
+        },
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://rohitjain-resume.vercel.app/#business",
+          "name": "Rohit Jain – Software Engineer",
+          "url": "https://rohitjain-resume.vercel.app/",
+          "image": "https://rohitjain-resume.vercel.app/images/rohit-jain-brand-banner.webp",
+          "telephone": "+918946919241",
+          "email": "engrohitjain5@gmail.com",
+          "areaServed": ["Jaipur", "Rajasthan", "India", "Worldwide"],
+          "serviceType": [
+            {% for svc_name in user.professional_services %}"{{ svc_name }}"{% if not loop.last %},{% endif %}{% endfor %}
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background: #F4F6F9; color: #0F172A; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .site-header { background: #0C2340; color: #FFFFFF; border-bottom: 3px solid #F37021; }
+        .site-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.06); }
+        .nav-link-pill { color: #E2E8F0; text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+        .nav-link-pill:hover, .nav-link-pill.active { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+    </style>
+</head>
+<body>
+<header class="site-header py-3">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <a href="/" class="d-flex align-items-center gap-3 text-white text-decoration-none">
+            <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer" width="46" height="46" class="rounded-circle border border-2 border-white" style="object-fit: cover;">
+            <div>
+                <div class="fw-bold fs-5">Rohit Jain &ndash; Software Engineer</div>
+                <div class="small font-mono text-warning" style="font-size: 0.74rem;">Senior Software Engineer &bull; Senior Full-Stack Developer &bull; AI Automation Architect</div>
+            </div>
+        </a>
+        <nav aria-label="Primary Navigation" class="d-flex flex-wrap gap-2">
+            <a href="/" class="nav-link-pill">Profile</a>
+            <a href="/services" class="nav-link-pill {% if page_type in ['services', 'service_detail'] %}active{% endif %}">Services</a>
+            <a href="/projects" class="nav-link-pill {% if page_type == 'projects' %}active{% endif %}">Projects</a>
+            <a href="/contact" class="nav-link-pill {% if page_type == 'contact' %}active{% endif %}">Contact</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container py-4 py-md-5">
+    <nav aria-label="breadcrumb" class="mb-3 small font-mono">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            {% if page_type == 'services' %}
+            <li class="breadcrumb-item active" aria-current="page">Services</li>
+            {% elif page_type == 'service_detail' %}
+            <li class="breadcrumb-item"><a href="/services">Services</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ service_page.h1 }}</li>
+            {% elif page_type == 'projects' %}
+            <li class="breadcrumb-item active" aria-current="page">Projects</li>
+            {% else %}
+            <li class="breadcrumb-item active" aria-current="page">Contact</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    {% if page_type == 'services' %}
+    <section class="site-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge bg-primary-subtle text-primary font-mono mb-2 px-3 py-2 rounded-pill">Jaipur, Rajasthan, India &bull; Serving India &amp; Worldwide</span>
+                <h1 class="fw-bold mb-3">Software Development &amp; AI Automation Services</h1>
+                <p class="lead text-secondary mb-3">{{ user.summary }}</p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for svc_name in user.professional_services %}
+                    <span class="badge bg-light text-dark border font-mono px-3 py-2">{{ svc_name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="/images/rohit-jain-brand-banner.webp" alt="Rohit Jain – Software Engineer branding banner" width="1024" height="1024" class="img-fluid rounded-4 border" style="aspect-ratio: 1/1; object-fit: cover;">
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4 mb-4">
+        {% for slug, sp in user.service_pages.items() %}
+        <div class="col-md-4">
+            <div class="site-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge bg-info-subtle text-dark font-mono mb-2">{{ sp.badge }}</span>
+                    <h2 class="h5 fw-bold mb-2">{{ sp.h1 }}</h2>
+                    <p class="small text-secondary mb-3">{{ sp.summary }}</p>
+                </div>
+                <a href="/services/{{ sp.slug }}" class="btn btn-primary btn-sm font-mono">Read Service Details &rarr;</a>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="row g-4">
+        {% for svc in user.services %}
+        <div class="col-lg-6">
+            <div class="site-card p-4 h-100">
+                <h2 class="h5 fw-bold mb-2"><i class="bi {{ svc.icon }} text-primary me-2"></i>{{ svc.title }}</h2>
+                <p class="small text-secondary mb-3">{{ svc.tagline }}</p>
+                <ul class="small mb-3">
+                    {% for d in svc.deliverables %}
+                    <li class="mb-1">{{ d }}</li>
+                    {% endfor %}
+                </ul>
+                <a href="/contact" class="btn btn-outline-primary btn-sm font-mono">Discuss This Service &rarr;</a>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    {% elif page_type == 'service_detail' %}
+    <article class="site-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4 mb-4">
+            <div class="col-lg-8">
+                <span class="badge bg-primary-subtle text-primary font-mono mb-2 px-3 py-2 rounded-pill">{{ service_page.badge }}</span>
+                <h1 class="fw-bold mb-3">{{ service_page.h1 }}</h1>
+                <p class="lead text-secondary mb-3">{{ service_page.summary }}</p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for svc in service_page.services_included %}
+                    <span class="badge bg-light text-dark border font-mono px-3 py-2">{{ svc }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="/images/rohit-jain-pencil-portrait.webp" alt="Pencil-art portrait of Rohit Jain – Software Engineer" width="448" height="448" class="img-fluid rounded-4 border" style="max-width: 240px; aspect-ratio: 1/1; object-fit: cover;">
+            </div>
+        </div>
+        <div class="row g-4 mb-4">
+            {% for area in service_page.focus_areas %}
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 bg-light border h-100">
+                    <h2 class="h6 fw-bold mb-2">{{ area.heading }}</h2>
+                    <p class="small text-secondary mb-0">{{ area.body }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/projects" class="btn btn-primary btn-sm font-mono">View Production Projects &rarr;</a>
+            <a href="/contact" class="btn btn-success btn-sm font-mono">Contact Rohit Jain &rarr;</a>
+            <a href="/services" class="btn btn-outline-secondary btn-sm font-mono">All Services</a>
+        </div>
+    </article>
+
+    {% elif page_type == 'projects' %}
+    <section class="site-card p-4 p-md-5 mb-4">
+        <h1 class="fw-bold mb-2">Production Projects &amp; Case Studies</h1>
+        <p class="text-secondary mb-4">Selected full-stack platforms, REST APIs, database modernizations, and AI automation pipelines engineered by Rohit Jain in Jaipur, Rajasthan, India.</p>
+        <div class="row g-4">
+            {% for proj in user.projects %}
+            <div class="col-12">
+                <div class="p-4 rounded-3 bg-light border">
+                    <span class="badge bg-primary-subtle text-primary font-mono mb-2">{{ proj.badge }}</span>
+                    <h2 class="h5 fw-bold mb-2">{{ proj.title }}</h2>
+                    <p class="small text-secondary mb-3">{{ proj.summary }}</p>
+                    <ul class="small mb-0">
+                        {% for h in proj.highlights[:4] %}
+                        <li class="mb-1">{{ h }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% else %}
+    <section class="site-card p-4 p-md-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-success-subtle text-success font-mono mb-2 px-3 py-2 rounded-pill">Jaipur, Rajasthan, India &bull; India &amp; Global Remote</span>
+                <h1 class="fw-bold mb-3">Contact Rohit Jain &ndash; Software Engineer</h1>
+                <p class="text-secondary mb-4">Reach out directly for Full-Stack Software Development, Python &amp; AI Automation, Agentic AI Development, RAG Applications, PHP/Laravel, or .NET Core API consulting.</p>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-4 font-mono small">
+                    <li><i class="bi bi-geo-alt-fill text-danger me-2"></i><strong>Location:</strong> Jaipur, Rajasthan, India</li>
+                    <li><i class="bi bi-whatsapp text-success me-2"></i><strong>WhatsApp / Phone:</strong> <a href="tel:+918946919241">+91 8946919241</a></li>
+                    <li><i class="bi bi-envelope-fill text-primary me-2"></i><strong>Email:</strong> <a href="mailto:engrohitjain5@gmail.com">engrohitjain5@gmail.com</a></li>
+                    <li><i class="bi bi-github me-2"></i><strong>GitHub:</strong> <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer">https://github.com/rislrohitjain/</a></li>
+                    <li><i class="bi bi-globe me-2"></i><strong>Official Website:</strong> <a href="https://rohitjain-resume.vercel.app/">https://rohitjain-resume.vercel.app/</a></li>
+                </ul>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-success font-mono btn-sm"><i class="bi bi-whatsapp me-1"></i> Chat on WhatsApp</a>
+                    <a href="/services" class="btn btn-outline-primary font-mono btn-sm">Explore Services</a>
+                    <a href="/" class="btn btn-outline-secondary font-mono btn-sm">Full Interactive Resume</a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer profile photo" width="288" height="288" class="rounded-circle border border-3 border-primary shadow-sm mb-3" style="width: 180px; height: 180px; object-fit: cover;">
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+<footer class="bg-dark text-light py-4 mt-5">
+    <div class="container text-center small">
+        <div class="mb-2">
+            <strong>Rohit Jain &ndash; Software Engineer</strong> &bull; Senior Software Engineer, Senior Full-Stack Developer &amp; AI Automation Architect &bull; Jaipur, Rajasthan, India
+        </div>
+        <div class="d-flex justify-content-center flex-wrap gap-3 mb-2">
+            <a href="/" class="text-warning text-decoration-none">Profile</a>
+            <a href="/services" class="text-warning text-decoration-none">Services</a>
+            <a href="/services/software-engineer-jaipur" class="text-warning text-decoration-none">Jaipur Full-Stack</a>
+            <a href="/services/python-ai-automation-india" class="text-warning text-decoration-none">Python &amp; AI India</a>
+            <a href="/services/agentic-ai-rag-development" class="text-warning text-decoration-none">Agentic AI &amp; RAG</a>
+            <a href="/projects" class="text-warning text-decoration-none">Projects</a>
+            <a href="/contact" class="text-warning text-decoration-none">Contact</a>
+        </div>
+        <div class="text-secondary" style="font-size: 0.76rem;">
+            Some workflows and content on this site use AI and can make mistakes. Please verify critical details directly.
+        </div>
+    </div>
+</footer>
+</body>
+</html>
