@@ -1,6 +1,28 @@
 import json
 import os
 from flask import Flask, render_template, send_from_directory, redirect, abort, request, jsonify, Response, stream_with_context
+
+
+def _load_local_env(env_path: str = ".env") -> None:
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as fh:
+            for raw in fh:
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k:
+                    os.environ.setdefault(k, v)
+    except OSError:
+        pass
+
+
+_load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
 from rag_engine import generate_chat_reply, _is_local_ollama_mode
 
 app = Flask(__name__,

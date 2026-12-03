@@ -400,7 +400,11 @@ def _format_llm_messages(
     attachments: Optional[List[Dict[str, Any]]] = None,
     provider_style: str = "openai",
 ) -> List[Dict[str, Any]]:
-    context_text = "\n\n".join(f"[{c['title']}]\n{c['text']}" for c in rag_chunks)
+    selected_chunks = rag_chunks[:2] if provider_style == "ollama" else rag_chunks[:4]
+    context_text = "\n\n".join(
+        f"[{c['title']}]\n{(c['text'][:450] + '...' if provider_style == 'ollama' and len(c['text']) > 450 else c['text'])}"
+        for c in selected_chunks
+    )
     system_content = (
         ROHIT_SYSTEM_PROMPT
         + "\n\nRetrieved Agentic RAG Context (use this to ground your reply):\n"
@@ -501,24 +505,46 @@ def generate_chat_reply(
 
     # 1. Local Development: Ollama
     if use_ollama:
-        ollama_candidates = [env_ollama_model, "llama3.2:3b", "gemma4:e2b", "llama3.2:1b"]
+        has_image = any(str(a.get("type", "")).startswith("image/") and a.get("dataUrl") for a in attachments)
+        ollama_candidates = (
+            ["gemma4:e2b", "gemma3:4b", env_ollama_model, "llama3.2:3b", "llama3.2:1b"]
+            if has_image
+            else [env_ollama_model, "llama3.2:3b", "gemma4:e2b", "llama3.2:1b"]
+        )
         if preferred_model.startswith("ollama:"):
             ollama_candidates.insert(0, preferred_model.split(":", 1)[1])
         seen = set()
         ollama_models = [m for m in ollama_candidates if not (m in seen or seen.add(m))]
 
+        try:
+            with urllib.request.urlopen(f"{ollama_base}/api/tags", timeout=3) as tag_resp:
+                installed = {
+                    item.get("name")
+                    for item in (json.loads(tag_resp.read().decode("utf-8")).get("models") or [])
+                    if item.get("name")
+                }
+            filtered = [m for m in ollama_models if m in installed]
+            if filtered:
+                ollama_models = filtered
+        except Exception:
+            pass
+
         llm_msgs = _format_llm_messages(prior_history, last_user_msg, rag_result["chunks"], attachments, provider_style="ollama")
         for model_name in ollama_models:
             try:
+                ollama_payload: Dict[str, Any] = {
+                    "model": model_name,
+                    "messages": llm_msgs,
+                    "stream": False,
+                    "keep_alive": "15m",
+                    "options": {"temperature": 0.4, "num_predict": 240},
+                }
+                if "gemma4" in model_name.lower():
+                    ollama_payload["think"] = False
                 res = _http_post_json(
                     f"{ollama_base}/api/chat",
-                    {
-                        "model": model_name,
-                        "messages": llm_msgs,
-                        "stream": False,
-                        "options": {"temperature": 0.4, "num_predict": 450},
-                    },
-                    timeout=18,
+                    ollama_payload,
+                    timeout=45,
                 )
                 reply_text = (res.get("message", {}) or {}).get("content", "").strip()
                 if reply_text:
