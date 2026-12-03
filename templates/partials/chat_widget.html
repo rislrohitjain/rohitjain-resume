@@ -1,4 +1,4 @@
-<!-- Floating Dark-Mode "Ask Rohit AI" Multimodal & Audio Chat Widget -->
+<!-- Floating Dark-Mode "Ask Rohit AI" Chat Widget -->
 <style>
     .rohit-ai-launcher {
         position: fixed;
@@ -36,8 +36,8 @@
         position: fixed;
         bottom: 142px;
         right: 16px;
-        width: min(410px, calc(100vw - 24px));
-        height: min(600px, calc(100vh - 165px));
+        width: min(400px, calc(100vw - 24px));
+        height: min(560px, calc(100vh - 165px));
         z-index: 1056;
         display: none;
         flex-direction: column;
@@ -62,12 +62,6 @@
         background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(12, 35, 64, 0.96));
         border-bottom: 1px solid rgba(148, 163, 184, 0.18);
         padding: 12px 14px;
-    }
-    .rohit-ai-subbar {
-        background: rgba(15, 23, 42, 0.85);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-        padding: 7px 14px;
-        font-size: 0.72rem;
     }
     .rohit-ai-messages {
         flex: 1 1 auto;
@@ -149,7 +143,7 @@
             left: 8px;
             width: auto;
             bottom: 134px;
-            height: min(520px, calc(100vh - 150px));
+            height: min(500px, calc(100vh - 150px));
         }
     }
 </style>
@@ -159,7 +153,7 @@
         id="rohitAiLauncherBtn"
         class="btn rohit-ai-launcher rounded-pill px-3 py-2 d-flex align-items-center gap-2 font-mono fw-bold"
         onclick="toggleRohitAiChat()"
-        aria-label="Open Ask Rohit AI Support Chat"
+        aria-label="Open Ask Rohit AI Chat"
         aria-expanded="false">
     <span class="rohit-ai-dot" aria-hidden="true"></span>
     <i class="bi bi-stars text-info"></i>
@@ -167,16 +161,16 @@
 </button>
 
 <!-- Dark-Mode Glassmorphism Chat Window -->
-<section id="rohitAiChatPanel" class="rohit-ai-panel" aria-label="Ask Rohit AI Chat Support" aria-hidden="true">
+<section id="rohitAiChatPanel" class="rohit-ai-panel" aria-label="Rohit AI Agent Chat" aria-hidden="true">
     <div class="rohit-ai-header d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2 min-w-0">
-            <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain AI Persona" width="36" height="36" class="rounded-circle border border-info flex-shrink-0" style="width: 36px; height: 36px; object-fit: cover;">
+            <img src="/images/rohit-jain-profile.webp" alt="Rohit AI Agent" width="36" height="36" class="rounded-circle border border-info flex-shrink-0" style="width: 36px; height: 36px; object-fit: cover;">
             <div class="min-w-0">
                 <div class="d-flex align-items-center gap-1">
-                    <strong class="text-white text-truncate" style="font-size: 0.88rem;">Rohit Jain AI</strong>
+                    <strong class="text-white text-truncate" style="font-size: 0.9rem;">Rohit AI Agent</strong>
                     <span class="rohit-ai-dot" style="width: 7px; height: 7px;" title="Online"></span>
                 </div>
-                <div class="font-mono text-info text-truncate" style="font-size: 0.68rem;">Agentic RAG &bull; Text + Voice + Multimodal</div>
+                <div class="font-mono text-info text-truncate" style="font-size: 0.68rem;">Ask here &bull; Online</div>
             </div>
         </div>
         <div class="d-flex align-items-center gap-1 flex-shrink-0">
@@ -186,7 +180,7 @@
             <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-1 px-2" title="Chat on WhatsApp" aria-label="WhatsApp Rohit Jain">
                 <i class="bi bi-whatsapp" style="font-size: 0.8rem;"></i>
             </a>
-            <button type="button" id="rohitAiVoiceOutBtn" class="btn btn-sm btn-outline-info py-1 px-2" onclick="toggleRohitAutoSpeak()" title="Toggle Voice Replies (Audio Output)" aria-label="Toggle Voice Output">
+            <button type="button" id="rohitAiVoiceOutBtn" class="btn btn-sm btn-outline-info py-1 px-2" onclick="toggleRohitAutoSpeak()" title="Toggle voice replies" aria-label="Toggle Voice Output">
                 <i class="bi bi-volume-mute-fill" id="rohitAiVoiceOutIcon" style="font-size: 0.8rem;"></i>
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="clearRohitAiChat()" title="New Chat" aria-label="Clear Chat History">
@@ -196,21 +190,6 @@
                 <i class="bi bi-x-lg text-light" style="font-size: 0.78rem;"></i>
             </button>
         </div>
-    </div>
-
-    <!-- Multi-Model Selector & Policy Strip -->
-    <div class="rohit-ai-subbar d-flex align-items-center justify-content-between gap-2">
-        <div class="d-flex align-items-center gap-1">
-            <span class="text-secondary font-mono">Model:</span>
-            <select id="rohitAiModelSelect" class="form-select form-select-sm rohit-ai-input py-0 px-2 font-mono" style="width: auto; font-size: 0.7rem;" aria-label="Select AI Model">
-                <option value="auto">Auto (Dual Env)</option>
-                <option value="ollama:llama3.2:3b">Ollama Llama 3.2 (Local)</option>
-                <option value="ollama:gemma4:e2b">Ollama Gemma 4 (Local)</option>
-                <option value="hf:meta-llama/Llama-3.2-3B-Instruct">HF Llama 3.2 3B</option>
-                <option value="hf:Qwen/Qwen2.5-7B-Instruct">HF Qwen 2.5 7B</option>
-            </select>
-        </div>
-        <span class="text-warning font-mono text-truncate" style="font-size: 0.66rem;" title="No pricing or rate discussions in chat">No pricing discussions</span>
     </div>
 
     <!-- Messages Container -->
@@ -224,7 +203,7 @@
         <button type="button" class="rohit-chip font-mono" onclick="sendRohitQuickChip('How can I contact you directly?')">How can I contact you directly?</button>
     </div>
 
-    <!-- Multimodal Attachment Preview Bar -->
+    <!-- Attachment Preview Bar -->
     <div id="rohitAiAttachmentPreview" class="px-3 pb-2 d-none">
         <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-3 border font-mono" style="background: rgba(30, 41, 59, 0.9); border-color: rgba(96, 165, 250, 0.35) !important; font-size: 0.72rem;">
             <i class="bi bi-paperclip text-info"></i>
@@ -235,20 +214,20 @@
         </div>
     </div>
 
-    <!-- Unified Text + Audio + Multimodal Composer -->
+    <!-- Composer -->
     <div class="rohit-ai-composer">
         <form id="rohitAiForm" class="d-flex align-items-center gap-1" onsubmit="event.preventDefault(); sendRohitAiMessage();">
             <input type="file" id="rohitAiFileInput" class="d-none" accept="image/*,.txt,.md,.json,.csv" onchange="handleRohitFileSelect(event)">
-            <button type="button" class="btn btn-sm btn-outline-secondary px-2" onclick="document.getElementById('rohitAiFileInput').click()" title="Attach image or text file (Multimodal)" aria-label="Attach Image or File">
+            <button type="button" class="btn btn-sm btn-outline-secondary px-2" onclick="document.getElementById('rohitAiFileInput').click()" title="Attach image or file" aria-label="Attach Image or File">
                 <i class="bi bi-paperclip text-info"></i>
             </button>
-            <button type="button" id="rohitAiMicBtn" class="btn btn-sm btn-outline-secondary px-2" onclick="toggleRohitVoiceInput()" title="Speak in this chat (Voice Input)" aria-label="Voice Input Microphone">
+            <button type="button" id="rohitAiMicBtn" class="btn btn-sm btn-outline-secondary px-2" onclick="toggleRohitVoiceInput()" title="Speak" aria-label="Voice Input Microphone">
                 <i class="bi bi-mic-fill text-light"></i>
             </button>
             <input type="text"
                    id="rohitAiInput"
                    class="form-control form-control-sm rohit-ai-input rounded-pill px-3"
-                   placeholder="Ask about services, tech stack, or speak..."
+                   placeholder="Just ask here..."
                    autocomplete="off"
                    aria-label="Chat message input">
             <button type="submit" id="rohitAiSendBtn" class="btn btn-sm btn-primary rounded-pill px-3 font-mono fw-bold" aria-label="Send message">
@@ -256,14 +235,14 @@
             </button>
         </form>
         <div class="text-center mt-1" style="font-size: 0.66rem; color: #94a3b8;">
-            Same session shares text, audio &amp; files &bull; AI can make mistakes
+            Rohit AI Agent can make mistakes. Verify important details directly.
         </div>
     </div>
 </section>
 
 <script>
 (function() {
-    var STORAGE_KEY = 'rohit_ai_chat_history_v1';
+    var STORAGE_KEY = 'rohit_ai_chat_history_v2';
     var SESSION_KEY = 'rohit_ai_session_id_v1';
     var chatHistory = [];
     var pendingAttachments = [];
@@ -298,10 +277,7 @@
         } catch (e) {}
         chatHistory = [{
             role: 'assistant',
-            content: "Hi, I'm Rohit Jain! Ask me what kind of services I offer, my full-stack & Agentic AI experience, or how to connect directly. (You can type, speak via mic, or attach an image right in this chat—note that I don't discuss pricing here.)",
-            provider: 'agentic-rag',
-            model: 'rohit-persona',
-            steps: []
+            content: "Hi! I'm Rohit AI Agent. Just ask here about the services I offer, my experience, or how we can work together."
         }];
     }
 
@@ -426,7 +402,7 @@
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         var micBtn = document.getElementById('rohitAiMicBtn');
         if (!SpeechRec) {
-            alert('Voice input requires a browser with Web Speech Recognition (e.g., Chrome or Edge). You can still type in this chat.');
+            alert('Voice input requires a browser with Web Speech Recognition (e.g., Chrome or Edge). You can still type here.');
             return;
         }
         if (isListening && recognition) {
@@ -443,7 +419,7 @@
             isListening = true;
             if (micBtn) micBtn.classList.add('rohit-mic-active');
             var inp = document.getElementById('rohitAiInput');
-            if (inp) inp.placeholder = 'Listening... speak now';
+            if (inp) inp.placeholder = 'Listening...';
         };
         recognition.onresult = function(event) {
             var transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
@@ -464,49 +440,10 @@
             isListening = false;
             if (micBtn) micBtn.classList.remove('rohit-mic-active');
             var inp = document.getElementById('rohitAiInput');
-            if (inp) inp.placeholder = 'Ask about services, tech stack, or speak...';
+            if (inp) inp.placeholder = 'Just ask here...';
         };
         try { recognition.start(); } catch (e) {}
     };
-
-    function createStepToggle(steps, provider, model, latencyMs) {
-        if (!Array.isArray(steps) || steps.length === 0) return null;
-        var wrap = document.createElement('div');
-        wrap.className = 'mt-2 pt-1 border-top';
-        wrap.style.borderColor = 'rgba(148, 163, 184, 0.16)';
-
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-link p-0 text-info text-decoration-none font-mono';
-        btn.style.fontSize = '0.68rem';
-        btn.textContent = '▸ Agentic RAG Steps (' + (provider || 'rag') + ' • ' + (model || 'auto') + (latencyMs !== undefined ? ' • ' + latencyMs + 'ms' : '') + ')';
-
-        var list = document.createElement('div');
-        list.className = 'mt-1 d-none font-mono';
-        list.style.fontSize = '0.67rem';
-        list.style.color = '#94a3b8';
-
-        steps.forEach(function(st) {
-            var row = document.createElement('div');
-            row.textContent = '• ' + (st.step || 'Step') + ': ' + (st.detail || '');
-            list.appendChild(row);
-        });
-
-        btn.onclick = function() {
-            var hidden = list.classList.contains('d-none');
-            if (hidden) {
-                list.classList.remove('d-none');
-                btn.textContent = btn.textContent.replace('▸', '▾');
-            } else {
-                list.classList.add('d-none');
-                btn.textContent = btn.textContent.replace('▾', '▸');
-            }
-        };
-
-        wrap.appendChild(btn);
-        wrap.appendChild(list);
-        return wrap;
-    }
 
     function renderMessages() {
         var container = document.getElementById('rohitAiMessages');
@@ -516,15 +453,6 @@
         chatHistory.forEach(function(msg) {
             var bubble = document.createElement('div');
             bubble.className = msg.role === 'user' ? 'rohit-msg-user' : 'rohit-msg-bot';
-
-            if (msg.role === 'user' && msg.source === 'voice') {
-                var tag = document.createElement('div');
-                tag.className = 'font-mono mb-1';
-                tag.style.fontSize = '0.65rem';
-                tag.style.opacity = '0.85';
-                tag.textContent = '🎤 Voice';
-                bubble.appendChild(tag);
-            }
 
             if (msg.attachmentNames && msg.attachmentNames.length) {
                 var attEl = document.createElement('div');
@@ -550,7 +478,7 @@
                 speakBtn.onclick = function() { speakText(msg.content); };
                 actionsRow.appendChild(speakBtn);
 
-                if (msg.blocked_pricing || msg.provider === 'fallback' || msg.provider === 'guardrail') {
+                if (msg.blocked_pricing || msg.show_contact) {
                     var waLink = document.createElement('a');
                     waLink.href = 'https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project.';
                     waLink.target = '_blank';
@@ -567,9 +495,6 @@
                 }
 
                 bubble.appendChild(actionsRow);
-
-                var stepBlock = createStepToggle(msg.steps, msg.provider, msg.model, msg.latency_ms);
-                if (stepBlock) bubble.appendChild(stepBlock);
             }
 
             container.appendChild(bubble);
@@ -581,7 +506,6 @@
     window.sendRohitAiMessage = function(sourceMode) {
         var inp = document.getElementById('rohitAiInput');
         var sendBtn = document.getElementById('rohitAiSendBtn');
-        var modelSelect = document.getElementById('rohitAiModelSelect');
         if (!inp) return;
 
         var text = inp.value.trim();
@@ -601,13 +525,12 @@
         saveHistory();
         renderMessages();
 
-        // Typing indicator
         var container = document.getElementById('rohitAiMessages');
         var typing = document.createElement('div');
         typing.id = 'rohitAiTyping';
         typing.className = 'rohit-msg-bot font-mono text-info';
         typing.style.fontSize = '0.76rem';
-        typing.textContent = 'Thinking with Agentic RAG...';
+        typing.textContent = 'Rohit AI Agent is typing...';
         if (container) {
             container.appendChild(typing);
             container.scrollTop = container.scrollHeight;
@@ -623,7 +546,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 session_id: getSessionId(),
-                model: modelSelect ? modelSelect.value : 'auto',
+                model: 'auto',
                 messages: apiMessages,
                 attachments: atts
             })
@@ -636,11 +559,8 @@
             chatHistory.push({
                 role: 'assistant',
                 content: replyText,
-                provider: data.provider || 'agentic-rag',
-                model: data.model || 'auto',
-                steps: data.steps || [],
-                latency_ms: data.latency_ms,
-                blocked_pricing: Boolean(data.blocked_pricing)
+                blocked_pricing: Boolean(data && data.blocked_pricing),
+                show_contact: Boolean(data && data.provider === 'fallback')
             });
             saveHistory();
             renderMessages();
@@ -649,13 +569,11 @@
         .catch(function() {
             var tp = document.getElementById('rohitAiTyping');
             if (tp) tp.remove();
-            var fallbackText = "I couldn't reach the server just now. Connect with me directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.";
+            var fallbackText = "I couldn't connect right now. Reach out to me directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.";
             chatHistory.push({
                 role: 'assistant',
                 content: fallbackText,
-                provider: 'fallback',
-                model: 'network-fallback',
-                steps: []
+                show_contact: true
             });
             saveHistory();
             renderMessages();
