@@ -1,4 +1,7 @@
-from flask import Flask, render_template, send_from_directory, redirect, abort
+import json
+import os
+from flask import Flask, render_template, send_from_directory, redirect, abort, request, jsonify, Response, stream_with_context
+from rag_engine import generate_chat_reply, _is_local_ollama_mode
 
 app = Flask(__name__,
 static_folder='static',
@@ -935,6 +938,63 @@ def serve_static(filename):
 @app.route('/presentation')
 def presentation():
     return redirect("https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Frohitjain-resume.vercel.app%2Fstatic%2FEnterprise_AI_Task_Automation_Executive_Presentation.pptx")
+
+@app.route('/api/chat/status', methods=['GET'])
+def chat_status():
+    return jsonify({
+        "status": "online",
+        "environment": "local" if _is_local_ollama_mode() else "production",
+        "ollama_configured": _is_local_ollama_mode(),
+        "ollama_model": os.getenv("OLLAMA_MODEL", "llama3.2:3b"),
+        "huggingface_configured": bool(os.getenv("HF_TOKEN", "").strip()),
+        "huggingface_model": os.getenv("HF_MODEL", "meta-llama/Llama-3.2-3B-Instruct"),
+        "features": ["agentic-rag", "multimodel", "multimodal-attachments", "unified-text-audio", "no-price-discussion"]
+    })
+
+@app.route('/api/chat', methods=['POST'])
+def api_chat():
+    try:
+        payload = request.get_json(silent=True) or {}
+        messages = payload.get("messages")
+        if not isinstance(messages, list):
+            single_msg = (payload.get("message") or "").strip()
+            messages = [{"role": "user", "content": single_msg}] if single_msg else []
+
+        preferred_model = str(payload.get("model") or "auto")
+        attachments = payload.get("attachments") or []
+        if not isinstance(attachments, list):
+            attachments = []
+
+        result = generate_chat_reply(
+            messages=messages,
+            user_data=user_data,
+            preferred_model=preferred_model,
+            attachments=attachments,
+        )
+
+        if payload.get("stream"):
+            def generate_sse():
+                reply = result.get("reply", "")
+                words = reply.split(" ")
+                for i in range(0, len(words), 4):
+                    chunk = " ".join(words[i:i+4]) + (" " if i + 4 < len(words) else "")
+                    yield f"data: {json.dumps({'delta': chunk})}\n\n"
+                meta = {k: v for k, v in result.items() if k != "reply"}
+                yield f"data: {json.dumps({'done': True, **meta})}\n\n"
+            return Response(stream_with_context(generate_sse()), mimetype="text/event-stream")
+
+        return jsonify(result), 200
+    except Exception:
+        return jsonify({
+            "reply": (
+                "I ran into a temporary connection hiccup while processing that. "
+                "Please reach out to me directly via Call / WhatsApp at +91 89469 19241 "
+                "or email engrohitjain5@gmail.com."
+            ),
+            "provider": "fallback",
+            "model": "error-safe-fallback",
+            "steps": [{"step": "Fallback Guard", "detail": "Returned safe contact fallback on unexpected error."}],
+        }), 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', debug=True)

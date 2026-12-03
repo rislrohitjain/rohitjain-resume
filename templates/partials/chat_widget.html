@@ -1,0 +1,670 @@
+<!-- Floating Dark-Mode "Ask Rohit AI" Multimodal & Audio Chat Widget -->
+<style>
+    .rohit-ai-launcher {
+        position: fixed;
+        bottom: 84px;
+        right: 16px;
+        z-index: 1055;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+        color: #f8fafc;
+        border: 1px solid rgba(96, 165, 250, 0.45);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.15);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rohit-ai-launcher:hover {
+        transform: translateY(-2px) scale(1.03);
+        color: #ffffff;
+        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.7), 0 0 18px rgba(56, 189, 248, 0.3);
+    }
+    .rohit-ai-dot {
+        width: 10px;
+        height: 10px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        animation: rohitPulse 1.8s infinite;
+    }
+    @keyframes rohitPulse {
+        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+        70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .rohit-ai-panel {
+        position: fixed;
+        bottom: 142px;
+        right: 16px;
+        width: min(410px, calc(100vw - 24px));
+        height: min(600px, calc(100vh - 165px));
+        z-index: 1056;
+        display: none;
+        flex-direction: column;
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(11, 18, 32, 0.95);
+        color: #e2e8f0;
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .rohit-ai-panel.open {
+        display: flex;
+        animation: rohitChatSlideIn 0.2s ease-out;
+    }
+    @keyframes rohitChatSlideIn {
+        from { opacity: 0; transform: translateY(12px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rohit-ai-header {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(12, 35, 64, 0.96));
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 12px 14px;
+    }
+    .rohit-ai-subbar {
+        background: rgba(15, 23, 42, 0.85);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        padding: 7px 14px;
+        font-size: 0.72rem;
+    }
+    .rohit-ai-messages {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    }
+    .rohit-msg-user {
+        align-self: flex-end;
+        max-width: 85%;
+        background: linear-gradient(135deg, #0056B3, #2563EB);
+        color: #ffffff;
+        padding: 9px 12px;
+        border-radius: 14px 14px 4px 14px;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .rohit-msg-bot {
+        align-self: flex-start;
+        max-width: 90%;
+        background: rgba(30, 41, 59, 0.85);
+        color: #f1f5f9;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        padding: 10px 12px;
+        border-radius: 14px 14px 14px 4px;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .rohit-chip {
+        background: rgba(30, 41, 59, 0.9);
+        color: #93c5fd;
+        border: 1px solid rgba(96, 165, 250, 0.32);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 0.73rem;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+        text-align: left;
+    }
+    .rohit-chip:hover {
+        background: rgba(37, 99, 235, 0.35);
+        color: #ffffff;
+    }
+    .rohit-ai-composer {
+        background: rgba(15, 23, 42, 0.96);
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 10px 12px;
+    }
+    .rohit-ai-input {
+        background: rgba(30, 41, 59, 0.9) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(148, 163, 184, 0.28) !important;
+        font-size: 0.84rem;
+    }
+    .rohit-ai-input::placeholder {
+        color: #94a3b8;
+    }
+    .rohit-mic-active {
+        background: #dc2626 !important;
+        border-color: #ef4444 !important;
+        color: #ffffff !important;
+        animation: rohitPulse 1.2s infinite;
+    }
+    @media (min-width: 768px) {
+        .rohit-ai-launcher { bottom: 90px; right: 24px; }
+        .rohit-ai-panel { bottom: 148px; right: 24px; }
+    }
+    @media (max-width: 575.98px) {
+        .rohit-ai-panel {
+            right: 8px;
+            left: 8px;
+            width: auto;
+            bottom: 134px;
+            height: min(520px, calc(100vh - 150px));
+        }
+    }
+</style>
+
+<!-- Floating Trigger Button -->
+<button type="button"
+        id="rohitAiLauncherBtn"
+        class="btn rohit-ai-launcher rounded-pill px-3 py-2 d-flex align-items-center gap-2 font-mono fw-bold"
+        onclick="toggleRohitAiChat()"
+        aria-label="Open Ask Rohit AI Support Chat"
+        aria-expanded="false">
+    <span class="rohit-ai-dot" aria-hidden="true"></span>
+    <i class="bi bi-stars text-info"></i>
+    <span>Ask Rohit AI</span>
+</button>
+
+<!-- Dark-Mode Glassmorphism Chat Window -->
+<section id="rohitAiChatPanel" class="rohit-ai-panel" aria-label="Ask Rohit AI Chat Support" aria-hidden="true">
+    <div class="rohit-ai-header d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+            <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain AI Persona" width="36" height="36" class="rounded-circle border border-info flex-shrink-0" style="width: 36px; height: 36px; object-fit: cover;">
+            <div class="min-w-0">
+                <div class="d-flex align-items-center gap-1">
+                    <strong class="text-white text-truncate" style="font-size: 0.88rem;">Rohit Jain AI</strong>
+                    <span class="rohit-ai-dot" style="width: 7px; height: 7px;" title="Online"></span>
+                </div>
+                <div class="font-mono text-info text-truncate" style="font-size: 0.68rem;">Agentic RAG &bull; Text + Voice + Multimodal</div>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+            <a href="tel:+918946919241" class="btn btn-sm btn-outline-light py-1 px-2" title="Call +91 89469 19241" aria-label="Call Rohit Jain">
+                <i class="bi bi-telephone-fill text-warning" style="font-size: 0.78rem;"></i>
+            </a>
+            <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-1 px-2" title="Chat on WhatsApp" aria-label="WhatsApp Rohit Jain">
+                <i class="bi bi-whatsapp" style="font-size: 0.8rem;"></i>
+            </a>
+            <button type="button" id="rohitAiVoiceOutBtn" class="btn btn-sm btn-outline-info py-1 px-2" onclick="toggleRohitAutoSpeak()" title="Toggle Voice Replies (Audio Output)" aria-label="Toggle Voice Output">
+                <i class="bi bi-volume-mute-fill" id="rohitAiVoiceOutIcon" style="font-size: 0.8rem;"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="clearRohitAiChat()" title="New Chat" aria-label="Clear Chat History">
+                <i class="bi bi-arrow-counterclockwise text-light" style="font-size: 0.8rem;"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="toggleRohitAiChat(false)" title="Close Chat" aria-label="Close Chat">
+                <i class="bi bi-x-lg text-light" style="font-size: 0.78rem;"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Multi-Model Selector & Policy Strip -->
+    <div class="rohit-ai-subbar d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-1">
+            <span class="text-secondary font-mono">Model:</span>
+            <select id="rohitAiModelSelect" class="form-select form-select-sm rohit-ai-input py-0 px-2 font-mono" style="width: auto; font-size: 0.7rem;" aria-label="Select AI Model">
+                <option value="auto">Auto (Dual Env)</option>
+                <option value="ollama:llama3.2:3b">Ollama Llama 3.2 (Local)</option>
+                <option value="ollama:gemma4:e2b">Ollama Gemma 4 (Local)</option>
+                <option value="hf:meta-llama/Llama-3.2-3B-Instruct">HF Llama 3.2 3B</option>
+                <option value="hf:Qwen/Qwen2.5-7B-Instruct">HF Qwen 2.5 7B</option>
+            </select>
+        </div>
+        <span class="text-warning font-mono text-truncate" style="font-size: 0.66rem;" title="No pricing or rate discussions in chat">No pricing discussions</span>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="rohitAiMessages" class="rohit-ai-messages"></div>
+
+    <!-- Quick-Reply Starter Chips -->
+    <div id="rohitAiQuickChips" class="px-3 pb-2 d-flex flex-wrap gap-1">
+        <button type="button" class="rohit-chip font-mono" onclick="sendRohitQuickChip('What services do you offer?')">What services do you offer?</button>
+        <button type="button" class="rohit-chip font-mono" onclick="sendRohitQuickChip('Are you available for freelance or full-time roles?')">Are you available for freelance or full-time roles?</button>
+        <button type="button" class="rohit-chip font-mono" onclick="sendRohitQuickChip('Tell me about your Laravel & AI automation experience')">Tell me about your Laravel &amp; AI automation experience</button>
+        <button type="button" class="rohit-chip font-mono" onclick="sendRohitQuickChip('How can I contact you directly?')">How can I contact you directly?</button>
+    </div>
+
+    <!-- Multimodal Attachment Preview Bar -->
+    <div id="rohitAiAttachmentPreview" class="px-3 pb-2 d-none">
+        <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-3 border font-mono" style="background: rgba(30, 41, 59, 0.9); border-color: rgba(96, 165, 250, 0.35) !important; font-size: 0.72rem;">
+            <i class="bi bi-paperclip text-info"></i>
+            <span id="rohitAiAttachmentName" class="text-truncate" style="max-width: 220px;"></span>
+            <button type="button" class="btn btn-sm p-0 text-danger border-0" onclick="clearRohitAttachments()" aria-label="Remove attachment">
+                <i class="bi bi-x-circle-fill"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Unified Text + Audio + Multimodal Composer -->
+    <div class="rohit-ai-composer">
+        <form id="rohitAiForm" class="d-flex align-items-center gap-1" onsubmit="event.preventDefault(); sendRohitAiMessage();">
+            <input type="file" id="rohitAiFileInput" class="d-none" accept="image/*,.txt,.md,.json,.csv" onchange="handleRohitFileSelect(event)">
+            <button type="button" class="btn btn-sm btn-outline-secondary px-2" onclick="document.getElementById('rohitAiFileInput').click()" title="Attach image or text file (Multimodal)" aria-label="Attach Image or File">
+                <i class="bi bi-paperclip text-info"></i>
+            </button>
+            <button type="button" id="rohitAiMicBtn" class="btn btn-sm btn-outline-secondary px-2" onclick="toggleRohitVoiceInput()" title="Speak in this chat (Voice Input)" aria-label="Voice Input Microphone">
+                <i class="bi bi-mic-fill text-light"></i>
+            </button>
+            <input type="text"
+                   id="rohitAiInput"
+                   class="form-control form-control-sm rohit-ai-input rounded-pill px-3"
+                   placeholder="Ask about services, tech stack, or speak..."
+                   autocomplete="off"
+                   aria-label="Chat message input">
+            <button type="submit" id="rohitAiSendBtn" class="btn btn-sm btn-primary rounded-pill px-3 font-mono fw-bold" aria-label="Send message">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+        <div class="text-center mt-1" style="font-size: 0.66rem; color: #94a3b8;">
+            Same session shares text, audio &amp; files &bull; AI can make mistakes
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    var STORAGE_KEY = 'rohit_ai_chat_history_v1';
+    var SESSION_KEY = 'rohit_ai_session_id_v1';
+    var chatHistory = [];
+    var pendingAttachments = [];
+    var autoSpeak = false;
+    var recognition = null;
+    var isListening = false;
+    var utteranceToken = 0;
+
+    function getSessionId() {
+        try {
+            var sid = sessionStorage.getItem(SESSION_KEY);
+            if (!sid) {
+                sid = 'rj-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                sessionStorage.setItem(SESSION_KEY, sid);
+            }
+            return sid;
+        } catch (e) {
+            return 'rj-session';
+        }
+    }
+
+    function loadHistory() {
+        try {
+            var raw = sessionStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    chatHistory = parsed;
+                    return;
+                }
+            }
+        } catch (e) {}
+        chatHistory = [{
+            role: 'assistant',
+            content: "Hi, I'm Rohit Jain! Ask me what kind of services I offer, my full-stack & Agentic AI experience, or how to connect directly. (You can type, speak via mic, or attach an image right in this chat—note that I don't discuss pricing here.)",
+            provider: 'agentic-rag',
+            model: 'rohit-persona',
+            steps: []
+        }];
+    }
+
+    function saveHistory() {
+        try {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory.slice(-24)));
+        } catch (e) {}
+    }
+
+    function stopSpeaking() {
+        utteranceToken += 1;
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+    }
+
+    function speakText(text) {
+        if (!('speechSynthesis' in window) || !text) return;
+        stopSpeaking();
+        var myToken = utteranceToken;
+        var clean = text.replace(/[•*#`]/g, ' ').replace(/\s+/g, ' ').trim();
+        var utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 1.02;
+        utter.onend = function() {
+            if (myToken !== utteranceToken) return;
+        };
+        try { window.speechSynthesis.speak(utter); } catch (e) {}
+    }
+
+    window.toggleRohitAutoSpeak = function() {
+        autoSpeak = !autoSpeak;
+        var icon = document.getElementById('rohitAiVoiceOutIcon');
+        if (icon) {
+            icon.className = autoSpeak ? 'bi bi-volume-up-fill text-warning' : 'bi bi-volume-mute-fill';
+        }
+        if (!autoSpeak) stopSpeaking();
+    };
+
+    window.toggleRohitAiChat = function(forceState) {
+        var panel = document.getElementById('rohitAiChatPanel');
+        var btn = document.getElementById('rohitAiLauncherBtn');
+        if (!panel || !btn) return;
+        var shouldOpen = (forceState !== undefined) ? forceState : !panel.classList.contains('open');
+        if (shouldOpen) {
+            panel.classList.add('open');
+            panel.setAttribute('aria-hidden', 'false');
+            btn.setAttribute('aria-expanded', 'true');
+            renderMessages();
+            setTimeout(function() {
+                var inp = document.getElementById('rohitAiInput');
+                if (inp) inp.focus();
+            }, 80);
+        } else {
+            panel.classList.remove('open');
+            panel.setAttribute('aria-hidden', 'true');
+            btn.setAttribute('aria-expanded', 'false');
+            stopSpeaking();
+        }
+    };
+
+    window.clearRohitAiChat = function() {
+        stopSpeaking();
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        loadHistory();
+        clearRohitAttachments();
+        renderMessages();
+    };
+
+    window.sendRohitQuickChip = function(text) {
+        var inp = document.getElementById('rohitAiInput');
+        if (inp) inp.value = text;
+        sendRohitAiMessage('text');
+    };
+
+    window.clearRohitAttachments = function() {
+        pendingAttachments = [];
+        var prev = document.getElementById('rohitAiAttachmentPreview');
+        var fileInp = document.getElementById('rohitAiFileInput');
+        if (prev) prev.classList.add('d-none');
+        if (fileInp) fileInp.value = '';
+    };
+
+    window.handleRohitFileSelect = function(evt) {
+        var file = evt.target && evt.target.files && evt.target.files[0];
+        if (!file) return;
+        if (file.size > 1500000) {
+            alert('Please choose an image or file under 1.5 MB.');
+            return;
+        }
+        var reader = new FileReader();
+        if (file.type && file.type.indexOf('image/') === 0) {
+            reader.onload = function(e) {
+                pendingAttachments = [{
+                    name: file.name,
+                    type: file.type,
+                    dataUrl: e.target.result
+                }];
+                showAttachmentPreview(file.name);
+            };
+            reader.readAsDataURL(file);
+        } else {
+            reader.onload = function(e) {
+                pendingAttachments = [{
+                    name: file.name,
+                    type: file.type || 'text/plain',
+                    textPreview: String(e.target.result || '').slice(0, 2000)
+                }];
+                showAttachmentPreview(file.name);
+            };
+            reader.readAsText(file);
+        }
+    };
+
+    function showAttachmentPreview(name) {
+        var prev = document.getElementById('rohitAiAttachmentPreview');
+        var label = document.getElementById('rohitAiAttachmentName');
+        if (label) label.textContent = name;
+        if (prev) prev.classList.remove('d-none');
+    }
+
+    window.toggleRohitVoiceInput = function() {
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var micBtn = document.getElementById('rohitAiMicBtn');
+        if (!SpeechRec) {
+            alert('Voice input requires a browser with Web Speech Recognition (e.g., Chrome or Edge). You can still type in this chat.');
+            return;
+        }
+        if (isListening && recognition) {
+            try { recognition.stop(); } catch (e) {}
+            return;
+        }
+        stopSpeaking();
+        recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = function() {
+            isListening = true;
+            if (micBtn) micBtn.classList.add('rohit-mic-active');
+            var inp = document.getElementById('rohitAiInput');
+            if (inp) inp.placeholder = 'Listening... speak now';
+        };
+        recognition.onresult = function(event) {
+            var transcript = (event.results && event.results[0] && event.results[0][0]) ? event.results[0][0].transcript : '';
+            if (transcript) {
+                var inp = document.getElementById('rohitAiInput');
+                if (inp) inp.value = transcript;
+                autoSpeak = true;
+                var icon = document.getElementById('rohitAiVoiceOutIcon');
+                if (icon) icon.className = 'bi bi-volume-up-fill text-warning';
+                sendRohitAiMessage('voice');
+            }
+        };
+        recognition.onerror = function() {
+            isListening = false;
+            if (micBtn) micBtn.classList.remove('rohit-mic-active');
+        };
+        recognition.onend = function() {
+            isListening = false;
+            if (micBtn) micBtn.classList.remove('rohit-mic-active');
+            var inp = document.getElementById('rohitAiInput');
+            if (inp) inp.placeholder = 'Ask about services, tech stack, or speak...';
+        };
+        try { recognition.start(); } catch (e) {}
+    };
+
+    function createStepToggle(steps, provider, model, latencyMs) {
+        if (!Array.isArray(steps) || steps.length === 0) return null;
+        var wrap = document.createElement('div');
+        wrap.className = 'mt-2 pt-1 border-top';
+        wrap.style.borderColor = 'rgba(148, 163, 184, 0.16)';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-link p-0 text-info text-decoration-none font-mono';
+        btn.style.fontSize = '0.68rem';
+        btn.textContent = '▸ Agentic RAG Steps (' + (provider || 'rag') + ' • ' + (model || 'auto') + (latencyMs !== undefined ? ' • ' + latencyMs + 'ms' : '') + ')';
+
+        var list = document.createElement('div');
+        list.className = 'mt-1 d-none font-mono';
+        list.style.fontSize = '0.67rem';
+        list.style.color = '#94a3b8';
+
+        steps.forEach(function(st) {
+            var row = document.createElement('div');
+            row.textContent = '• ' + (st.step || 'Step') + ': ' + (st.detail || '');
+            list.appendChild(row);
+        });
+
+        btn.onclick = function() {
+            var hidden = list.classList.contains('d-none');
+            if (hidden) {
+                list.classList.remove('d-none');
+                btn.textContent = btn.textContent.replace('▸', '▾');
+            } else {
+                list.classList.add('d-none');
+                btn.textContent = btn.textContent.replace('▾', '▸');
+            }
+        };
+
+        wrap.appendChild(btn);
+        wrap.appendChild(list);
+        return wrap;
+    }
+
+    function renderMessages() {
+        var container = document.getElementById('rohitAiMessages');
+        if (!container) return;
+        container.innerHTML = '';
+
+        chatHistory.forEach(function(msg) {
+            var bubble = document.createElement('div');
+            bubble.className = msg.role === 'user' ? 'rohit-msg-user' : 'rohit-msg-bot';
+
+            if (msg.role === 'user' && msg.source === 'voice') {
+                var tag = document.createElement('div');
+                tag.className = 'font-mono mb-1';
+                tag.style.fontSize = '0.65rem';
+                tag.style.opacity = '0.85';
+                tag.textContent = '🎤 Voice';
+                bubble.appendChild(tag);
+            }
+
+            if (msg.attachmentNames && msg.attachmentNames.length) {
+                var attEl = document.createElement('div');
+                attEl.className = 'font-mono mb-1';
+                attEl.style.fontSize = '0.68rem';
+                attEl.textContent = '📎 ' + msg.attachmentNames.join(', ');
+                bubble.appendChild(attEl);
+            }
+
+            var textEl = document.createElement('div');
+            textEl.textContent = msg.content;
+            bubble.appendChild(textEl);
+
+            if (msg.role === 'assistant') {
+                var actionsRow = document.createElement('div');
+                actionsRow.className = 'd-flex align-items-center flex-wrap gap-2 mt-2';
+
+                var speakBtn = document.createElement('button');
+                speakBtn.type = 'button';
+                speakBtn.className = 'btn btn-sm p-0 text-info border-0 font-mono';
+                speakBtn.style.fontSize = '0.68rem';
+                speakBtn.textContent = '🔊 Listen';
+                speakBtn.onclick = function() { speakText(msg.content); };
+                actionsRow.appendChild(speakBtn);
+
+                if (msg.blocked_pricing || msg.provider === 'fallback' || msg.provider === 'guardrail') {
+                    var waLink = document.createElement('a');
+                    waLink.href = 'https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project.';
+                    waLink.target = '_blank';
+                    waLink.rel = 'noopener noreferrer';
+                    waLink.className = 'badge bg-success text-white text-decoration-none font-mono';
+                    waLink.textContent = 'WhatsApp +91 89469 19241';
+                    actionsRow.appendChild(waLink);
+
+                    var telLink = document.createElement('a');
+                    telLink.href = 'tel:+918946919241';
+                    telLink.className = 'badge bg-primary text-white text-decoration-none font-mono';
+                    telLink.textContent = 'Call Direct';
+                    actionsRow.appendChild(telLink);
+                }
+
+                bubble.appendChild(actionsRow);
+
+                var stepBlock = createStepToggle(msg.steps, msg.provider, msg.model, msg.latency_ms);
+                if (stepBlock) bubble.appendChild(stepBlock);
+            }
+
+            container.appendChild(bubble);
+        });
+
+        container.scrollTop = container.scrollHeight;
+    }
+
+    window.sendRohitAiMessage = function(sourceMode) {
+        var inp = document.getElementById('rohitAiInput');
+        var sendBtn = document.getElementById('rohitAiSendBtn');
+        var modelSelect = document.getElementById('rohitAiModelSelect');
+        if (!inp) return;
+
+        var text = inp.value.trim();
+        var atts = pendingAttachments.slice();
+        if (!text && atts.length === 0) return;
+        if (!text && atts.length > 0) text = 'Please review the attached file.';
+
+        inp.value = '';
+        clearRohitAttachments();
+
+        chatHistory.push({
+            role: 'user',
+            content: text,
+            source: sourceMode || 'text',
+            attachmentNames: atts.map(function(a) { return a.name; })
+        });
+        saveHistory();
+        renderMessages();
+
+        // Typing indicator
+        var container = document.getElementById('rohitAiMessages');
+        var typing = document.createElement('div');
+        typing.id = 'rohitAiTyping';
+        typing.className = 'rohit-msg-bot font-mono text-info';
+        typing.style.fontSize = '0.76rem';
+        typing.textContent = 'Thinking with Agentic RAG...';
+        if (container) {
+            container.appendChild(typing);
+            container.scrollTop = container.scrollHeight;
+        }
+        if (sendBtn) sendBtn.disabled = true;
+
+        var apiMessages = chatHistory.map(function(m) {
+            return { role: m.role, content: m.content, source: m.source || 'text' };
+        });
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session_id: getSessionId(),
+                model: modelSelect ? modelSelect.value : 'auto',
+                messages: apiMessages,
+                attachments: atts
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            var tp = document.getElementById('rohitAiTyping');
+            if (tp) tp.remove();
+            var replyText = (data && data.reply) ? data.reply : 'Please reach out to me via WhatsApp (+91 89469 19241) or email engrohitjain5@gmail.com.';
+            chatHistory.push({
+                role: 'assistant',
+                content: replyText,
+                provider: data.provider || 'agentic-rag',
+                model: data.model || 'auto',
+                steps: data.steps || [],
+                latency_ms: data.latency_ms,
+                blocked_pricing: Boolean(data.blocked_pricing)
+            });
+            saveHistory();
+            renderMessages();
+            if (autoSpeak) speakText(replyText);
+        })
+        .catch(function() {
+            var tp = document.getElementById('rohitAiTyping');
+            if (tp) tp.remove();
+            var fallbackText = "I couldn't reach the server just now. Connect with me directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.";
+            chatHistory.push({
+                role: 'assistant',
+                content: fallbackText,
+                provider: 'fallback',
+                model: 'network-fallback',
+                steps: []
+            });
+            saveHistory();
+            renderMessages();
+        })
+        .finally(function() {
+            if (sendBtn) sendBtn.disabled = false;
+        });
+    };
+
+    loadHistory();
+})();
+</script>
