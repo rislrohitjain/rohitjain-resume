@@ -25,6 +25,10 @@
             --accent-rose: #f43f5e;
         }
         * { box-sizing: border-box; }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body {
             font-family: 'Inter', system-ui, sans-serif;
             background:
@@ -35,6 +39,7 @@
             min-height: 100vh;
             margin: 0;
         }
+        .row > * { min-width: 0; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .ai-topbar {
             background: rgba(9, 14, 28, 0.94);
@@ -171,8 +176,53 @@
             border-radius: 10px;
             padding: 9px 11px;
         }
-        .chat-shell { display: flex; flex-direction: column; height: 590px; }
-        @media (max-width: 991.98px) { .chat-shell { height: 520px; } }
+        /* Collapsible Sections & Boxes */
+        .collapse-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            flex-shrink: 0;
+        }
+        .collapse-toggle-btn:hover {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: var(--border-cyan);
+            color: #ffffff;
+        }
+        .collapse-chevron {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        .collapse-toggle-btn[aria-expanded="false"] .collapse-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .chat-shell {
+            display: flex;
+            flex-direction: column;
+            height: clamp(490px, 70vh, 670px);
+            min-width: 0;
+        }
+        .chat-shell.is-collapsed {
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        #clientChatBody {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            min-width: 0;
+        }
         .chat-messages {
             flex: 1 1 auto;
             overflow-y: auto;
@@ -180,10 +230,11 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-height: 220px;
         }
         .msg-bubble-user {
             align-self: flex-end;
-            max-width: 82%;
+            max-width: 84%;
             background: linear-gradient(135deg, #0284c7, #2563eb);
             color: #ffffff;
             padding: 10px 14px;
@@ -191,6 +242,7 @@
             font-size: 0.88rem;
             line-height: 1.5;
             word-break: break-word;
+            overflow-wrap: anywhere;
         }
         .msg-bubble-bot {
             align-self: flex-start;
@@ -203,38 +255,118 @@
             font-size: 0.88rem;
             line-height: 1.55;
             word-break: break-word;
+            overflow-wrap: anywhere;
         }
         .tool-call-log {
             align-self: flex-start;
             width: 100%;
             max-width: 92%;
-            background: rgba(6, 78, 59, 0.18);
-            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: rgba(6, 78, 59, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.35);
             border-radius: 10px;
-            padding: 9px 12px;
-            font-size: 0.76rem;
+            padding: 7px 11px;
+            font-size: 0.74rem;
         }
         .tool-call-log pre {
             margin: 6px 0 0;
             padding: 8px;
             border-radius: 8px;
-            background: rgba(2, 6, 23, 0.75);
+            background: rgba(2, 6, 23, 0.8);
             color: #a7f3d0;
-            font-size: 0.72rem;
-            max-height: 160px;
+            font-size: 0.71rem;
+            max-height: 180px;
             overflow: auto;
         }
+        .tool-json-toggle-btn {
+            background: rgba(2, 6, 23, 0.7);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.66rem;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+        .tool-json-toggle-btn:hover {
+            background: rgba(16, 185, 129, 0.22);
+            color: #ffffff;
+        }
+
+        /* Top 20 Horizontally Scrollable Prompt Chips */
+        .prompt-strip-section {
+            border-color: var(--border-subtle) !important;
+            background: rgba(9, 14, 28, 0.84);
+            min-width: 0;
+        }
+        .prompt-scroll-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .prompt-chips-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 7px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+            padding: 3px 2px 6px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .prompt-chips-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+        .prompt-chips-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.45);
+            border-radius: 999px;
+        }
+        .prompt-chips-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.42);
+            border-radius: 999px;
+        }
+        .prompt-chips-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.72);
+        }
+        .prompt-scroll-arrow {
+            flex: 0 0 auto;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.92);
+            color: #7dd3fc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.75rem;
+            padding: 0;
+        }
+        .prompt-scroll-arrow:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
+        }
         .prompt-chip {
-            background: rgba(19, 28, 49, 0.92);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            flex: 0 0 auto;
+            white-space: nowrap;
+            background: rgba(19, 28, 49, 0.94);
+            border: 1px solid rgba(56, 189, 248, 0.32);
             color: #bae6fd;
             border-radius: 999px;
             padding: 5px 12px;
-            font-size: 0.74rem;
+            font-size: 0.73rem;
             cursor: pointer;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
         }
         .prompt-chip:hover:not(:disabled) {
-            background: rgba(56, 189, 248, 0.2);
+            background: rgba(56, 189, 248, 0.22);
             border-color: var(--accent-cyan);
             color: #ffffff;
         }
@@ -244,6 +376,7 @@
             border: 1px solid var(--border-subtle) !important;
             color: #f8fafc !important;
             font-size: 0.88rem;
+            min-width: 0;
         }
         .md-content pre {
             background: #050811;
@@ -262,6 +395,22 @@
             border-radius: 4px;
             font-size: 0.82em;
         }
+        .flag-btn-wrap {
+            white-space: normal;
+            text-align: left;
+            word-break: break-word;
+        }
+        @media (max-width: 991.98px) {
+            .chat-shell { height: clamp(440px, 72vh, 580px); }
+        }
+        @media (max-width: 575.98px) {
+            .chat-shell { height: clamp(430px, 76vh, 540px); }
+            .chat-messages { padding: 12px; }
+            .msg-bubble-user, .msg-bubble-bot, .tool-call-log { max-width: 97%; }
+            .telemetry-kv { flex-wrap: wrap; }
+            .telemetry-kv span:last-child { text-align: left !important; word-break: break-word; }
+            .status-pill { font-size: 0.68rem; padding: 4px 9px; }
+        }
     </style>
 </head>
 <body>
@@ -269,21 +418,23 @@
 <!-- Sticky Top Bar -->
 <header class="ai-topbar py-3">
     <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: linear-gradient(135deg, #0284c7, #6366f1);">
-                <i class="bi bi-gpu-card fs-5 text-white"></i>
-            </div>
-            <div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h1 class="h6 mb-0 fw-bold text-white">Client Machine AI &mdash; WebLLM + WebMCP</h1>
-                    <span class="status-pill info font-mono">
-                        <i class="bi bi-shield-lock-fill"></i> Zero-Server Browser Mode
-                    </span>
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <a href="/" class="d-flex align-items-center gap-3 text-decoration-none" title="Go to Rohit Jain Portfolio Home">
+                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background: linear-gradient(135deg, #0284c7, #6366f1);">
+                    <i class="bi bi-gpu-card fs-5 text-white"></i>
                 </div>
-                <div class="font-mono text-secondary mt-1" style="font-size: 0.72rem;">
-                    Model: <span class="text-info">{{ webllm_settings.model_id }}</span> &bull; Temp: <span class="text-light">{{ webllm_settings.temperature }}</span> &bull; Max Tokens: <span class="text-light">{{ webllm_settings.max_tokens }}</span> &bull; Top-P: <span class="text-light">{{ webllm_settings.top_p }}</span>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h1 class="h6 mb-0 fw-bold text-white">Client Machine AI &mdash; WebLLM + WebMCP</h1>
+                        <span class="status-pill info font-mono">
+                            <i class="bi bi-shield-lock-fill"></i> Zero-Server Browser Mode
+                        </span>
+                    </div>
+                    <div class="font-mono text-secondary mt-1 text-break" style="font-size: 0.72rem;">
+                        Model: <span class="text-info">{{ webllm_settings.model_id }}</span> &bull; Temp: <span class="text-light">{{ webllm_settings.temperature }}</span> &bull; Max Tokens: <span class="text-light">{{ webllm_settings.max_tokens }}</span> &bull; Top-P: <span class="text-light">{{ webllm_settings.top_p }}</span>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -307,7 +458,7 @@
 
     <!-- TOP ARCHITECTURE OVERVIEW: How Each Chat System Works -->
     <section class="glass-card p-3 p-md-4 mb-4" aria-label="How Each Chat System Works">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
                 <h2 class="h6 mb-1 fw-bold text-white">
                     <i class="bi bi-layers-fill text-info me-2"></i>How Both Chat Systems Work
@@ -316,52 +467,73 @@
                     This application runs two independent AI architectures side by side without interfering with one another.
                 </p>
             </div>
-            <span class="status-pill info font-mono">Side-by-Side Architecture</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-pill info font-mono d-none d-sm-inline-flex">Side-by-Side Architecture</span>
+                <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="archOverviewBody" onclick="toggleSectionCollapse('archOverviewBody', this)">
+                    <i class="bi bi-chevron-down collapse-chevron"></i> <span class="collapse-label">Hide</span>
+                </button>
+            </div>
         </div>
 
-        <div class="row g-3">
-            <div class="col-lg-6">
-                <div class="arch-card">
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                        <strong class="text-white font-mono" style="font-size: 0.85rem;">
-                            <i class="bi bi-server text-success me-1"></i> 1. Existing Server Chat (Main Site Widget)
-                        </strong>
-                        <span class="badge bg-success bg-opacity-25 text-success border border-success font-mono" style="font-size: 0.65rem;">Server + Ollama / HF</span>
-                    </div>
-                    <p class="mb-2 text-muted" style="font-size: 0.78rem;">
-                        Runs via the existing floating <strong>Ask Rohit AI</strong> widget on the portfolio using Python Flask, Agentic RAG retrieval, and your local <strong>Ollama</strong> model (or Hugging Face in cloud production).
-                    </p>
-                    <div class="arch-flow font-mono">
-                        <span class="flow-node">Floating Widget</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node">Flask /api/chat</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node">Agentic RAG</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node text-success">Ollama / PostgreSQL</span>
+        <div id="archOverviewBody" class="mt-3">
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="arch-card">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1 flex-wrap">
+                            <strong class="text-white font-mono" style="font-size: 0.85rem;">
+                                <i class="bi bi-server text-success me-1"></i> 1. Existing Server Chat (Main Site Widget)
+                            </strong>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success font-mono" style="font-size: 0.65rem;">Server + Ollama / HF</span>
+                                <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="archServerCardBody" onclick="toggleSectionCollapse('archServerCardBody', this)">
+                                    <i class="bi bi-chevron-down collapse-chevron"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="archServerCardBody" class="mt-2">
+                            <p class="mb-2 text-muted" style="font-size: 0.78rem;">
+                                Runs via the existing floating <strong>Ask Rohit AI</strong> widget on the portfolio using Python Flask, Agentic RAG retrieval, and your local <strong>Ollama</strong> model (or Hugging Face in cloud production).
+                            </p>
+                            <div class="arch-flow font-mono">
+                                <span class="flow-node">Floating Widget</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node">Flask /api/chat</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node">Agentic RAG</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node text-success">Ollama / PostgreSQL</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-lg-6">
-                <div class="arch-card active-client">
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                        <strong class="text-white font-mono" style="font-size: 0.85rem;">
-                            <i class="bi bi-gpu-card text-info me-1"></i> 2. Client Machine AI (This Tab &mdash; Zero Server)
-                        </strong>
-                        <span class="badge bg-info bg-opacity-25 text-info border border-info font-mono" style="font-size: 0.65rem;">Active Here &bull; WebLLM + WebMCP</span>
-                    </div>
-                    <p class="mb-2 text-secondary" style="font-size: 0.78rem;">
-                        Runs <strong>100% inside your browser</strong> on your local GPU via <strong>WebGPU + WebLLM</strong> inside a Web Worker, executing live <strong>WebMCP</strong> browser tools without sending any prompt to Python or PostgreSQL.
-                    </p>
-                    <div class="arch-flow font-mono">
-                        <span class="flow-node text-info">Asset Check / Permission</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node">WebMCP Tools</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node">Web Worker (WebLLM)</span>
-                        <span class="text-muted">&rarr;</span>
-                        <span class="flow-node text-info">Client WebGPU Cache</span>
+                <div class="col-lg-6">
+                    <div class="arch-card active-client">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1 flex-wrap">
+                            <strong class="text-white font-mono" style="font-size: 0.85rem;">
+                                <i class="bi bi-gpu-card text-info me-1"></i> 2. Client Machine AI (This Tab &mdash; Zero Server)
+                            </strong>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-info bg-opacity-25 text-info border border-info font-mono" style="font-size: 0.65rem;">Active Here &bull; WebLLM + WebMCP</span>
+                                <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="archClientCardBody" onclick="toggleSectionCollapse('archClientCardBody', this)">
+                                    <i class="bi bi-chevron-down collapse-chevron"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="archClientCardBody" class="mt-2">
+                            <p class="mb-2 text-secondary" style="font-size: 0.78rem;">
+                                Runs <strong>100% inside your browser</strong> on your local GPU via <strong>WebGPU + WebLLM</strong> inside a Web Worker, executing live <strong>WebMCP</strong> browser tools without sending any prompt to Python or PostgreSQL.
+                            </p>
+                            <div class="arch-flow font-mono">
+                                <span class="flow-node text-info">Asset Check / Permission</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node">WebMCP Tools</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node">Web Worker (WebLLM)</span>
+                                <span class="text-muted">&rarr;</span>
+                                <span class="flow-node text-info">Client WebGPU Cache</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -370,7 +542,7 @@
 
     <!-- 5-Stage Pipeline -->
     <section class="glass-card p-3 p-md-4 mb-4" aria-label="5-Stage Initialization Pipeline">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
                 <h2 class="h6 mb-1 fw-bold text-white">
                     <i class="bi bi-diagram-3-fill text-info me-2"></i>5-Stage Client Machine Initialization Pipeline
@@ -379,76 +551,83 @@
                     Inspecting browser capabilities, WebGPU hardware, WebMCP tools, and cached AI assets...
                 </div>
             </div>
-            <div class="font-mono text-info fw-bold" style="font-size: 0.85rem;" id="pipelinePercentLabel">0%</div>
-        </div>
-
-        <div class="pipeline-progress-track mb-3">
-            <div id="pipelineProgressFill" class="pipeline-progress-fill"></div>
-        </div>
-
-        <div class="pipeline-grid">
-            <div class="stage-card" id="stage-1">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="stage-num font-mono">1</span>
-                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-1-time">-- ms</span>
-                </div>
-                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Browser &amp; Secure Context</div>
-                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-1-detail">Chromium 133+ &amp; HTTPS/localhost</div>
-            </div>
-
-            <div class="stage-card" id="stage-2">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="stage-num font-mono">2</span>
-                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-2-time">-- ms</span>
-                </div>
-                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebGPU Hardware Probe</div>
-                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-2-detail">navigator.gpu, f16, buffer limits</div>
-            </div>
-
-            <div class="stage-card" id="stage-3">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="stage-num font-mono">3</span>
-                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-3-time">-- ms</span>
-                </div>
-                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebMCP Context &amp; Tools</div>
-                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-3-detail">modelContext &amp; 4 client tools</div>
-            </div>
-
-            <div class="stage-card" id="stage-4">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="stage-num font-mono">4</span>
-                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-4-time">-- ms</span>
-                </div>
-                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Asset Check / Permission</div>
-                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-4-detail">hasModelInCache() &amp; weights</div>
-            </div>
-
-            <div class="stage-card" id="stage-5">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="stage-num font-mono">5</span>
-                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-5-time">-- ms</span>
-                </div>
-                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Shader Compile &amp; Ready</div>
-                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-5-detail">WebGPU pipeline &amp; chat ready</div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="font-mono text-info fw-bold" style="font-size: 0.85rem;" id="pipelinePercentLabel">0%</div>
+                <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="pipelineBody" onclick="toggleSectionCollapse('pipelineBody', this)">
+                    <i class="bi bi-chevron-down collapse-chevron"></i> <span class="collapse-label">Hide</span>
+                </button>
             </div>
         </div>
 
-        <!-- Download / Init Progress Detail Bar -->
-        <div id="downloadProgressBox" class="mt-3 p-2 rounded-3 d-none" style="background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-cyan);">
-            <div class="d-flex align-items-center justify-content-between font-mono mb-1" style="font-size: 0.73rem;">
-                <span id="downloadProgressText" class="text-info text-truncate">Loading WebLLM weights...</span>
-                <span id="downloadProgressPct" class="text-white fw-bold">0%</span>
+        <div id="pipelineBody" class="mt-3">
+            <div class="pipeline-progress-track mb-3">
+                <div id="pipelineProgressFill" class="pipeline-progress-fill"></div>
             </div>
-            <div class="pipeline-progress-track" style="height: 6px;">
-                <div id="downloadProgressFill" class="pipeline-progress-fill" style="width: 0%;"></div>
+
+            <div class="pipeline-grid">
+                <div class="stage-card" id="stage-1">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="stage-num font-mono">1</span>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-1-time">-- ms</span>
+                    </div>
+                    <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Browser &amp; Secure Context</div>
+                    <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-1-detail">Chromium 133+ &amp; HTTPS/localhost</div>
+                </div>
+
+                <div class="stage-card" id="stage-2">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="stage-num font-mono">2</span>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-2-time">-- ms</span>
+                    </div>
+                    <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebGPU Hardware Probe</div>
+                    <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-2-detail">navigator.gpu, f16, buffer limits</div>
+                </div>
+
+                <div class="stage-card" id="stage-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="stage-num font-mono">3</span>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-3-time">-- ms</span>
+                    </div>
+                    <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebMCP Context &amp; Tools</div>
+                    <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-3-detail">modelContext &amp; 5 client tools</div>
+                </div>
+
+                <div class="stage-card" id="stage-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="stage-num font-mono">4</span>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-4-time">-- ms</span>
+                    </div>
+                    <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Asset Check / Permission</div>
+                    <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-4-detail">hasModelInCache() &amp; weights</div>
+                </div>
+
+                <div class="stage-card" id="stage-5">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="stage-num font-mono">5</span>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-5-time">-- ms</span>
+                    </div>
+                    <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Shader Compile &amp; Ready</div>
+                    <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-5-detail">WebGPU pipeline &amp; chat ready</div>
+                </div>
+            </div>
+
+            <!-- Download / Init Progress Detail Bar -->
+            <div id="downloadProgressBox" class="mt-3 p-2 rounded-3 d-none" style="background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-cyan);">
+                <div class="d-flex align-items-center justify-content-between font-mono mb-1" style="font-size: 0.73rem;">
+                    <span id="downloadProgressText" class="text-info text-truncate">Loading WebLLM weights...</span>
+                    <span id="downloadProgressPct" class="text-white fw-bold">0%</span>
+                </div>
+                <div class="pipeline-progress-track" style="height: 6px;">
+                    <div id="downloadProgressFill" class="pipeline-progress-fill" style="width: 0%;"></div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Permission & Asset Setup Gate (Shown when assets are not cached yet or WebGPU needs setup) -->
     <section id="assetPermissionPanel" class="permission-banner p-3 p-md-4 mb-4 d-none" aria-label="Client Machine Asset Permission and Setup">
-        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
-            <div>
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+            <div class="flex-grow-1">
                 <h2 class="h6 mb-1 fw-bold text-warning">
                     <i class="bi bi-shield-exclamation me-1"></i>
                     <span id="permissionPanelTitle">Client Machine AI Setup &amp; Permission Required</span>
@@ -467,66 +646,71 @@
                 <button type="button" class="btn btn-sm btn-outline-info font-mono rounded-pill px-3 py-2" onclick="recheckClientMachine()">
                     <i class="bi bi-arrow-clockwise me-1"></i> Re-check Machine
                 </button>
+                <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="permissionPanelBody" onclick="toggleSectionCollapse('permissionPanelBody', this)">
+                    <i class="bi bi-chevron-down collapse-chevron"></i> <span class="collapse-label">Hide</span>
+                </button>
             </div>
         </div>
 
-        <!-- Environment & Asset Readiness Checklist -->
-        <div class="row g-2 mb-3">
-            <div class="col-md-3 col-sm-6">
-                <div class="diag-item d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="font-mono text-muted" style="font-size: 0.66rem;">BROWSER ENGINE</div>
-                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagBrowserValue">Checking...</div>
+        <div id="permissionPanelBody" class="mt-3">
+            <!-- Environment & Asset Readiness Checklist -->
+            <div class="row g-2 mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <div class="diag-item d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="font-mono text-muted" style="font-size: 0.66rem;">BROWSER ENGINE</div>
+                            <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagBrowserValue">Checking...</div>
+                        </div>
+                        <span id="diagBrowserBadge" class="badge bg-secondary font-mono">...</span>
                     </div>
-                    <span id="diagBrowserBadge" class="badge bg-secondary font-mono">...</span>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="diag-item d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBGPU HARDWARE</div>
+                            <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebgpuValue">Checking...</div>
+                        </div>
+                        <span id="diagWebgpuBadge" class="badge bg-secondary font-mono">...</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="diag-item d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBMCP CONTEXT</div>
+                            <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebmcpValue">Checking...</div>
+                        </div>
+                        <span id="diagWebmcpBadge" class="badge bg-secondary font-mono">...</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="diag-item d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBLLM MODEL ASSETS</div>
+                            <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagAssetsValue">Checking...</div>
+                        </div>
+                        <span id="diagAssetsBadge" class="badge bg-secondary font-mono">...</span>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="diag-item d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBGPU HARDWARE</div>
-                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebgpuValue">Checking...</div>
-                    </div>
-                    <span id="diagWebgpuBadge" class="badge bg-secondary font-mono">...</span>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="diag-item d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBMCP CONTEXT</div>
-                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebmcpValue">Checking...</div>
-                    </div>
-                    <span id="diagWebmcpBadge" class="badge bg-secondary font-mono">...</span>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="diag-item d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBLLM MODEL ASSETS</div>
-                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagAssetsValue">Checking...</div>
-                    </div>
-                    <span id="diagAssetsBadge" class="badge bg-secondary font-mono">...</span>
-                </div>
-            </div>
-        </div>
 
-        <!-- Browser Flags & Upgrade Tools -->
-        <div id="browserFlagHelpRow" class="row g-2 align-items-center">
-            <div class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
-                    <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
-                </button>
-                <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono" onclick="copyFlagUrl('#enable-unsafe-webgpu', this)">
-                    <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-unsafe-webgpu
-                </button>
-            </div>
-            <div class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
-                <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
-                    <i class="bi bi-browser-chrome me-1 text-warning"></i> Upgrade Chrome
-                </a>
-                <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
-                    <i class="bi bi-browser-edge me-1 text-info"></i> Upgrade Edge
-                </a>
+            <!-- Browser Flags & Upgrade Tools -->
+            <div id="browserFlagHelpRow" class="row g-2 align-items-center">
+                <div class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
+                    </button>
+                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-unsafe-webgpu', this)">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-unsafe-webgpu
+                    </button>
+                </div>
+                <div class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+                    <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
+                        <i class="bi bi-browser-chrome me-1 text-warning"></i> Upgrade Chrome
+                    </a>
+                    <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
+                        <i class="bi bi-browser-edge me-1 text-info"></i> Upgrade Edge
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -534,64 +718,108 @@
     <!-- Main Workspace: Chat Support System + Telemetry Sidebar -->
     <div class="row g-4">
         <div class="col-lg-8">
-            <section class="glass-card chat-shell overflow-hidden" aria-label="Local WebLLM Chat Support System">
+            <section id="chatShellCard" class="glass-card chat-shell overflow-hidden" aria-label="Local WebLLM Chat Support System">
                 <div class="px-3 px-md-4 py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--border-subtle) !important; background: rgba(11, 18, 34, 0.9);">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="rounded-circle bg-success d-inline-block" id="engineLiveDot" style="width: 9px; height: 9px; opacity: 0.4;"></span>
                         <strong class="font-mono text-white" style="font-size: 0.88rem;">Client Machine AI Chat Support</strong>
                         <span class="badge bg-dark border border-secondary font-mono text-info" id="engineStateChip" style="font-size: 0.68rem;">Checking Assets</span>
+                        <span class="badge bg-dark border border-info font-mono text-light" id="contextTurnsBadge" style="font-size: 0.66rem;" title="Active multi-turn conversation memory sent to WebLLM">Context: 0 msgs</span>
                     </div>
-                    <div class="d-flex align-items-center gap-2 font-mono" style="font-size: 0.74rem;">
+                    <div class="d-flex align-items-center gap-2 flex-wrap font-mono" style="font-size: 0.74rem;">
                         <span class="status-pill"><i class="bi bi-speedometer2 text-info"></i> <span id="tokensPerSecStat">0.0</span> tok/s</span>
                         <span class="status-pill"><i class="bi bi-clock-history text-emerald"></i> <span id="lastLatencyStat">--</span> ms</span>
-                    </div>
-                </div>
-
-                <div id="chatMessages" class="chat-messages">
-                    <div class="msg-bubble-bot">
-                        <div class="fw-semibold text-info font-mono mb-1" style="font-size: 0.78rem;">Client Machine AI (WebLLM + WebMCP)</div>
-                        If your browser already has the model assets cached locally, chat initializes automatically. Otherwise, grant permission below to download and run the model directly on your GPU without touching the existing Ollama server chat.
-                    </div>
-                    <div id="chatInlineApprovalBox" class="p-3 rounded-3 d-none" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);">
-                        <div class="fw-bold text-warning font-mono mb-1" style="font-size: 0.8rem;">
-                            <i class="bi bi-download me-1"></i> Model Assets Not Cached Yet ({{ webllm_settings.approx_asset_size_label }})
-                        </div>
-                        <div class="text-light mb-2" style="font-size: 0.82rem;">
-                            Approve setup to download &amp; cache <strong>{{ webllm_settings.model_id }}</strong> in your browser and start local WebGPU chat.
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <button type="button" id="chatApproveBtn" class="btn btn-sm btn-success font-mono fw-bold rounded-pill px-3" onclick="approveAndSetupAssets()">
-                                <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Setup AI Assets Now
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-light font-mono rounded-pill px-3" onclick="declineAssetSetup()">
-                                Decline
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="px-3 pb-2 pt-2 border-top d-flex flex-wrap gap-1" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.75);">
-                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Who is Rohit Jain and what is his total experience?')" disabled>Who is Rohit Jain &amp; experience?</button>
-                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What services and projects has Rohit built?')" disabled>Services &amp; projects?</button>
-                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Show my WebGPU hardware specs')" disabled>WebGPU hardware specs</button>
-                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What were the 5-stage startup timings?')" disabled>5-stage timings</button>
-                </div>
-
-                <div class="p-3 border-top" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.94);">
-                    <form id="clientChatForm" class="d-flex align-items-center gap-2" onsubmit="event.preventDefault(); sendClientAiPrompt();">
-                        <input type="text"
-                               id="clientChatInput"
-                               class="form-control chat-input rounded-pill px-3 py-2"
-                               placeholder="Waiting for WebLLM assets / approval..."
-                               disabled
-                               autocomplete="off">
-                        <button type="button" id="stopGenBtn" class="btn btn-outline-warning rounded-pill px-3 font-mono d-none" onclick="abortGeneration()">
-                            <i class="bi bi-stop-fill"></i> Stop
+                        <button type="button" class="collapse-toggle-btn" title="Clear conversation context" onclick="clearClientChat()">
+                            <i class="bi bi-eraser-fill text-warning"></i> Clear
                         </button>
-                        <button type="submit" id="sendChatBtn" class="btn btn-info rounded-pill px-3 py-2 font-mono fw-bold text-dark" disabled>
-                            <i class="bi bi-send-fill me-1"></i> Send
+                        <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="clientChatBody" onclick="toggleSectionCollapse('clientChatBody', this, true)">
+                            <i class="bi bi-chevron-down collapse-chevron"></i> <span class="collapse-label">Hide</span>
                         </button>
-                    </form>
+                    </div>
+                </div>
+
+                <div id="clientChatBody">
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="msg-bubble-bot" data-welcome="true">
+                            <div class="fw-semibold text-info font-mono mb-1" style="font-size: 0.78rem;">Client Machine AI (WebLLM + WebMCP)</div>
+                            If your browser already has the model assets cached locally, chat initializes automatically. Multi-turn context is preserved automatically &mdash; try follow-up questions or pick from the <strong>Top 20 deep prompts</strong> below.
+                        </div>
+                        <div id="chatInlineApprovalBox" class="p-3 rounded-3 d-none" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);">
+                            <div class="fw-bold text-warning font-mono mb-1" style="font-size: 0.8rem;">
+                                <i class="bi bi-download me-1"></i> Model Assets Not Cached Yet ({{ webllm_settings.approx_asset_size_label }})
+                            </div>
+                            <div class="text-light mb-2" style="font-size: 0.82rem;">
+                                Approve setup to download &amp; cache <strong>{{ webllm_settings.model_id }}</strong> in your browser and start local WebGPU chat.
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" id="chatApproveBtn" class="btn btn-sm btn-success font-mono fw-bold rounded-pill px-3" onclick="approveAndSetupAssets()">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Setup AI Assets Now
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-light font-mono rounded-pill px-3" onclick="declineAssetSetup()">
+                                    Decline
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Top 20 Horizontally Scrollable Complex Test Prompts -->
+                    <div class="px-3 py-2 border-top prompt-strip-section">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <span class="font-mono text-secondary" style="font-size: 0.69rem;">
+                                <i class="bi bi-stars text-info me-1"></i>Top 20 Deep Prompts (Scroll Horizontally)
+                            </span>
+                            <button type="button" class="collapse-toggle-btn py-0 px-2" aria-expanded="true" aria-controls="promptChipsBox" onclick="toggleSectionCollapse('promptChipsBox', this)">
+                                <i class="bi bi-chevron-down collapse-chevron"></i> <span class="collapse-label">Hide</span>
+                            </button>
+                        </div>
+                        <div id="promptChipsBox" class="prompt-scroll-row">
+                            <button type="button" class="prompt-scroll-arrow" aria-label="Scroll prompts left" onclick="scrollPromptChips(-1)">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <div id="promptChipsScroll" class="prompt-chips-scroll">
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare Rohit Jain\'s enterprise leadership at Data Ingenious Global Limited vs his roles at DevIT Solutions and Akal Information Systems with concrete outcomes.')" disabled>1. Data Ingenious vs DevIT &amp; Akal</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain the full PHP 8.5 + Laravel 13 + MariaDB 12.3 upgrade architecture across 342 tables that achieved 0.34ms latency.')" disabled>2. PHP 8.5 / Laravel 13 0.34ms Stack</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Walk me through Rohit\'s Zero-Trust SQL Server security lexer middleware for handling # table prefixes and injection protection.')" disabled>3. Zero-Trust SQL Server # Lexer</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does MailAI combine Docker, local Ollama, LangGraph workflows, and FastAPI without exposing sensitive emails externally?')" disabled>4. MailAI Local Ollama + LangGraph</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Detail the E-Court AES-256 payment gateway, e-Mitra v4 OAuth integration, and idempotent webhook processing handling 50K+ daily calls.')" disabled>5. E-Court AES-256 &amp; e-Mitra v4</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain how LIC MITRA AI orchestrates WhatsApp workflows, RAG document intelligence, and multilingual citizen support.')" disabled>6. LIC MITRA AI &amp; WhatsApp RAG</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How did Rohit architect the 19-agent SDLC workflow and Playwright WebMCP verification suite for full-stack AI systems?')" disabled>7. 19-Agent SDLC &amp; WebMCP QA</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit\'s 1st Rank Champion win at BrowserStack QA Testathon Jaipur and Top 5 Winner achievement at Claude Community Meetup.')" disabled>8. BrowserStack 1st &amp; Claude Top 5</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare when Rohit chooses Laravel 13, .NET Core 10, and Python FastAPI across enterprise citizen portals and AI backends.')" disabled>9. Laravel vs .NET Core 10 vs FastAPI</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does Rohit leverage PostgreSQL 18 with pgvector alongside MariaDB 12.3 and MS SQL Server 2022 for hybrid AI + transactional apps?')" disabled>10. PostgreSQL 18 pgvector &amp; MariaDB</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Read my live WebGPU hardware telemetry (vendor, architecture, shader-f16 precision, max buffer size) and explain what it means for running local LLMs.')" disabled>11. Live WebGPU Hardware Telemetry</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Inspect all 5-stage WebLLM boot timings and local browser cache status, and explain which stage took the longest.')" disabled>12. 5-Stage Boot Timings &amp; Cache</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Combine my live WebGPU adapter specs and browser environment status with Rohit\'s client-side AI architecture summary.')" disabled>13. WebGPU Specs + AI Architecture</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare the server-side Ask Rohit AI widget (Flask + Ollama RAG) with this zero-server Client Machine WebLLM + WebMCP tab.')" disabled>14. Server Ollama vs Client WebLLM</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize the architectural scale and 50% result processing improvement across RSOS, On-Demand Exam, and Samadhan Setu portals.')" disabled>15. RSOS &amp; Samadhan Setu Impact</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What hardening, Docker containerization, and Windows IIS deployment strategies does Rohit use for high-traffic government systems?')" disabled>16. Docker, IIS &amp; Security Hardening</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Run live environment diagnostics: verify Chromium engine version, WebMCP provider mode, and IndexedDB/CacheStorage asset readiness.')" disabled>17. Environment &amp; Cache Diagnostics</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit Jain\'s academic foundation across MCA (RTU Kota), BCA, and his Online MBA in Finance at VGU.')" disabled>18. MCA, BCA &amp; MBA Finance Journey</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What full-stack engineering and AI automation services do you offer for startups, enterprises, and remote consulting teams?')" disabled>19. Services Offered &amp; Consulting</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How can I contact Rohit Jain directly via WhatsApp, phone, email, LinkedIn, GitHub, or Google Maps for roles and advisory?')" disabled>20. Direct Contact &amp; Availability</button>
+                            </div>
+                            <button type="button" class="prompt-scroll-arrow" aria-label="Scroll prompts right" onclick="scrollPromptChips(1)">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-top" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.94);">
+                        <form id="clientChatForm" class="d-flex align-items-center gap-2" onsubmit="event.preventDefault(); sendClientAiPrompt();">
+                            <input type="text"
+                                   id="clientChatInput"
+                                   class="form-control chat-input rounded-pill px-3 py-2"
+                                   placeholder="Waiting for WebLLM assets / approval..."
+                                   disabled
+                                   autocomplete="off">
+                            <button type="button" id="stopGenBtn" class="btn btn-outline-warning rounded-pill px-3 font-mono d-none flex-shrink-0" onclick="abortGeneration()">
+                                <i class="bi bi-stop-fill"></i> Stop
+                            </button>
+                            <button type="submit" id="sendChatBtn" class="btn btn-info rounded-pill px-3 py-2 font-mono fw-bold text-dark flex-shrink-0" disabled>
+                                <i class="bi bi-send-fill me-1"></i> Send
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </section>
         </div>
@@ -599,11 +827,18 @@
         <!-- Telemetry Sidebar -->
         <div class="col-lg-4 d-flex flex-column gap-4">
             <section class="glass-card p-3 p-md-4" aria-label="WebGPU Hardware Telemetry">
-                <h2 class="h6 fw-bold text-white mb-3 d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-cpu-fill text-info me-2"></i>WebGPU Hardware Specs</span>
-                    <span id="gpuPrecisionBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">--</span>
-                </h2>
-                <div>
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <h2 class="h6 fw-bold text-white mb-0">
+                        <i class="bi bi-cpu-fill text-info me-2"></i>WebGPU Hardware Specs
+                    </h2>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="gpuPrecisionBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">--</span>
+                        <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="webgpuSpecsBody" onclick="toggleSectionCollapse('webgpuSpecsBody', this)">
+                            <i class="bi bi-chevron-down collapse-chevron"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="webgpuSpecsBody" class="mt-3">
                     <div class="telemetry-kv"><span class="text-muted">GPU Vendor</span><span class="font-mono text-white text-end" id="gpuVendor">--</span></div>
                     <div class="telemetry-kv"><span class="text-muted">Architecture</span><span class="font-mono text-white text-end" id="gpuArch">--</span></div>
                     <div class="telemetry-kv"><span class="text-muted">Device / Description</span><span class="font-mono text-info text-end" id="gpuDevice">--</span></div>
@@ -614,45 +849,50 @@
             </section>
 
             <section class="glass-card p-3 p-md-4 flex-grow-1" aria-label="Active WebMCP Tools">
-                <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center justify-content-between gap-2">
                     <h2 class="h6 fw-bold text-white mb-0">
                         <i class="bi bi-tools text-emerald me-2"></i>Active WebMCP Tools
                     </h2>
-                    <span id="webmcpModeBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">Pending</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="webmcpModeBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">Pending</span>
+                        <button type="button" class="collapse-toggle-btn" aria-expanded="true" aria-controls="webmcpToolsBody" onclick="toggleSectionCollapse('webmcpToolsBody', this)">
+                            <i class="bi bi-chevron-down collapse-chevron"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="d-flex flex-column gap-2">
+                <div id="webmcpToolsBody" class="d-flex flex-column gap-2 mt-3">
                     <div class="tool-item">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <code class="text-info fw-bold">search_rohit_profile</code>
-                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('search_rohit_profile')">Run</button>
+                        <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                            <code class="text-info fw-bold text-break">search_rohit_profile</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono flex-shrink-0" style="font-size: 0.66rem;" onclick="invokeToolManually('search_rohit_profile')">Run</button>
                         </div>
                         <div class="text-muted" style="font-size: 0.74rem;">Client-side RAG tool searching Rohit Jain's verified experience, skills, projects &amp; awards.</div>
                     </div>
                     <div class="tool-item">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <code class="text-info fw-bold">get_webgpu_specs</code>
-                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_webgpu_specs')">Run</button>
+                        <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                            <code class="text-info fw-bold text-break">get_webgpu_specs</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono flex-shrink-0" style="font-size: 0.66rem;" onclick="invokeToolManually('get_webgpu_specs')">Run</button>
                         </div>
                         <div class="text-muted" style="font-size: 0.74rem;">Reads live WebGPU vendor, architecture, shader-f16 precision, and buffer limits.</div>
                     </div>
                     <div class="tool-item">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <code class="text-info fw-bold">get_pipeline_timings</code>
-                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_pipeline_timings')">Run</button>
+                        <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                            <code class="text-info fw-bold text-break">get_pipeline_timings</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono flex-shrink-0" style="font-size: 0.66rem;" onclick="invokeToolManually('get_pipeline_timings')">Run</button>
                         </div>
                         <div class="text-muted" style="font-size: 0.74rem;">Returns exact ms/s durations for all 5 stages and total boot time.</div>
                     </div>
                     <div class="tool-item">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <code class="text-info fw-bold">check_local_cache_status</code>
-                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('check_local_cache_status')">Run</button>
+                        <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                            <code class="text-info fw-bold text-break">check_local_cache_status</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono flex-shrink-0" style="font-size: 0.66rem;" onclick="invokeToolManually('check_local_cache_status')">Run</button>
                         </div>
                         <div class="text-muted" style="font-size: 0.74rem;">Checks browser CacheStorage/IndexedDB via webllm.hasModelInCache().</div>
                     </div>
                     <div class="tool-item">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <code class="text-info fw-bold">get_app_environment_status</code>
-                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_app_environment_status')">Run</button>
+                        <div class="d-flex align-items-center justify-content-between mb-1 gap-2">
+                            <code class="text-info fw-bold text-break">get_app_environment_status</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono flex-shrink-0" style="font-size: 0.66rem;" onclick="invokeToolManually('get_app_environment_status')">Run</button>
                         </div>
                         <div class="text-muted" style="font-size: 0.74rem;">Reports live browser context, Chromium version, WebMCP provider, and zero-server state.</div>
                     </div>
@@ -902,16 +1142,52 @@
         return { engineName, ver, ok };
     }
 
+    const CHAT_STORAGE_KEY = 'rohit_client_webllm_chat_v1';
+
+    function isFollowUpPrompt(text) {
+        const lower = String(text || '').trim().toLowerCase();
+        const wordCount = lower.split(/\s+/).filter(Boolean).length;
+        if (wordCount <= 5) return true;
+        return /\b(it|its|that|those|them|this|these|they|their|he|his|more|details|elaborate|compare|difference|versus|vs|both|above|previous|earlier|second|first|explain more|tell me more)\b/.test(lower);
+    }
+
+    function buildContextualQuery(query) {
+        const raw = String(query || '').trim();
+        if (!isFollowUpPrompt(raw) || state.messages.length === 0) return raw;
+        const recentUsers = state.messages
+            .filter((m) => m && m.role === 'user' && m.content)
+            .slice(-2)
+            .map((m) => m.content);
+        if (recentUsers.length === 0) return raw;
+        return `${recentUsers.join(' ')} ${raw}`;
+    }
+
     function searchProfileChunksLocal(query) {
-        const q = String(query || 'rohit jain experience').toLowerCase();
+        const contextual = buildContextualQuery(query || 'rohit jain experience');
+        const q = contextual.toLowerCase();
         const tokens = q.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2);
         const expHints = {
             experience: ['9+ years', '2015', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
             years: ['9+ years', '2015', 'april 2024', 'february 2020'],
             rohit: ['rohit jain', 'jaipur', 'senior', 'architect'],
             laravel: ['php 8.5', 'laravel 13', 'mariadb', '342 tables', '0.34ms'],
-            ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag'],
-            award: ['browserstack', '105', 'claude', 'uipath', 'microsoft'],
+            php: ['php 8.5', 'laravel 13', 'cakephp', 'yii', 'codeigniter', 'symfony', '0.34ms'],
+            sql: ['sql server', 'zero-trust', 'lexer', 'middleware', 'injection'],
+            lexer: ['sql server', 'zero-trust', 'lexer', 'middleware'],
+            mailai: ['mailai', 'ollama', 'langgraph', 'docker', 'fastapi'],
+            mitra: ['lic mitra', 'whatsapp', 'rag', 'multilingual'],
+            ecourt: ['e-court', 'aes-256', 'e-mitra', 'oauth', 'webhook', '50k+'],
+            rsos: ['rsos', 'on-demand', 'samadhan setu', '50%', '100,000+'],
+            samadhan: ['samadhan setu', 'rsos', 'on-demand', 'government'],
+            ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag', 'fastmcp'],
+            award: ['browserstack', '105', 'claude', 'top 5', 'uipath', 'microsoft'],
+            browserstack: ['browserstack', '1st rank', '105', 'jaipur', 'claude'],
+            claude: ['claude', 'top 5', 'meetup', 'browserstack'],
+            education: ['mca', 'rtu', 'bca', 'mba', 'finance', 'vivekananda'],
+            contact: ['89469', 'whatsapp', 'engrohitjain5@gmail.com', 'linkedin', 'github'],
+            services: ['consulting', 'freelance', 'full-time', 'ai automation', 'full-stack'],
+            postgres: ['postgresql 18', 'pgvector', 'mariadb 12.3', 'sql server 2022'],
+            dotnet: ['.net core 10', 'c#', 'fastapi', 'laravel']
         };
         const expanded = new Set(tokens);
         for (const t of tokens) {
@@ -923,7 +1199,7 @@
             for (const term of expanded) {
                 if (hay.includes(term)) score += term.length > 4 ? 3 : 1.5;
             }
-            if (c.id === 'identity-availability' || c.id === 'experience-key') score += 1;
+            if (c.id === 'identity-availability' || c.id === 'experience-key') score += 0.75;
             return { id: c.id, title: c.title, category: c.category, text: c.text, score };
         });
         scored.sort((a, b) => b.score - a.score);
@@ -1239,28 +1515,140 @@
         scrollChatBottom();
     }
 
+    window.toggleSectionCollapse = function(targetId, btn, isChatShell = false) {
+        const body = document.getElementById(targetId);
+        if (!body) return;
+        const willCollapse = !body.classList.contains('d-none');
+        body.classList.toggle('d-none', willCollapse);
+        if (btn) {
+            btn.setAttribute('aria-expanded', willCollapse ? 'false' : 'true');
+            const label = btn.querySelector('.collapse-label');
+            if (label) label.textContent = willCollapse ? 'Show' : 'Hide';
+        }
+        if (isChatShell) {
+            const shell = document.getElementById('chatShellCard');
+            if (shell) shell.classList.toggle('is-collapsed', willCollapse);
+        }
+    };
+
+    window.scrollPromptChips = function(dir) {
+        const scroller = document.getElementById('promptChipsScroll');
+        if (!scroller) return;
+        scroller.scrollBy({ left: dir * 280, behavior: 'smooth' });
+    };
+
+    window.toggleToolJson = function(btn) {
+        const card = btn ? btn.closest('.tool-call-log') : null;
+        if (!card) return;
+        const pre = card.querySelector('.tool-json-pre');
+        if (!pre) return;
+        const willShow = pre.classList.contains('d-none');
+        pre.classList.toggle('d-none', !willShow);
+        btn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+        const label = btn.querySelector('span');
+        if (label) label.textContent = willShow ? 'Hide JSON' : 'Show JSON';
+    };
+
+    function updateContextBadge() {
+        const badge = document.getElementById('contextTurnsBadge');
+        if (!badge) return;
+        const count = state.messages.length;
+        badge.textContent = `Context: ${count} msg${count === 1 ? '' : 's'}`;
+    }
+
+    function saveChatHistory() {
+        try {
+            const trimmed = state.messages.slice(-24);
+            sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+        updateContextBadge();
+    }
+
+    function restoreChatHistory() {
+        const box = document.getElementById('chatMessages');
+        if (!box) return;
+        try {
+            const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+            if (!raw) {
+                updateContextBadge();
+                return;
+            }
+            const saved = JSON.parse(raw);
+            if (!Array.isArray(saved) || saved.length === 0) {
+                updateContextBadge();
+                return;
+            }
+            state.messages = saved
+                .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+                .slice(-24);
+            const approvalBox = document.getElementById('chatInlineApprovalBox');
+            state.messages.forEach((m) => {
+                const div = document.createElement('div');
+                if (m.role === 'user') {
+                    div.className = 'msg-bubble-user';
+                    div.textContent = m.content;
+                } else {
+                    div.className = 'msg-bubble-bot md-content';
+                    div.innerHTML = renderSimpleMarkdown(m.content);
+                }
+                if (approvalBox && approvalBox.parentNode === box) {
+                    box.insertBefore(div, approvalBox);
+                } else {
+                    box.appendChild(div);
+                }
+            });
+            updateContextBadge();
+            scrollChatBottom();
+        } catch (_) {
+            updateContextBadge();
+        }
+    }
+
+    window.clearClientChat = function() {
+        if (state.isGenerating) window.abortGeneration();
+        state.messages = [];
+        try { sessionStorage.removeItem(CHAT_STORAGE_KEY); } catch (_) {}
+        updateContextBadge();
+        const box = document.getElementById('chatMessages');
+        if (!box) return;
+        const approvalBox = document.getElementById('chatInlineApprovalBox');
+        const welcomeNode = box.querySelector('[data-welcome="true"]');
+        box.innerHTML = '';
+        if (welcomeNode) {
+            box.appendChild(welcomeNode);
+        }
+        if (approvalBox) {
+            box.appendChild(approvalBox);
+        }
+        appendSystemBanner('Cleared conversation context. Start a fresh multi-turn session below.', 'info');
+    };
+
     function appendToolLogCard(toolName, durationMs, resultObj) {
         const box = document.getElementById('chatMessages');
         const card = document.createElement('div');
         card.className = 'tool-call-log font-mono';
         card.innerHTML =
-            `<div class="d-flex align-items-center justify-content-between gap-2">` +
-            `<span class="text-emerald fw-bold"><i class="bi bi-wrench-adjustable-circle-fill me-1"></i> WebMCP Tool Call: <code>${escapeHtml(toolName)}()</code></span>` +
+            `<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">` +
+            `<span class="text-emerald fw-bold text-break"><i class="bi bi-wrench-adjustable-circle-fill me-1"></i> WebMCP Tool Call: <code>${escapeHtml(toolName)}()</code></span>` +
+            `<div class="d-flex align-items-center gap-2 flex-shrink-0">` +
             `<span class="badge bg-dark border border-success text-emerald">${formatDuration(durationMs)} &bull; ${escapeHtml(state.webmcpMode)}</span>` +
+            `<button type="button" class="tool-json-toggle-btn font-mono" aria-expanded="false" onclick="toggleToolJson(this)"><i class="bi bi-braces me-1"></i><span>Show JSON</span></button>` +
             `</div>` +
-            `<pre>${escapeHtml(JSON.stringify(resultObj, null, 2))}</pre>`;
+            `</div>` +
+            `<pre class="tool-json-pre d-none">${escapeHtml(JSON.stringify(resultObj, null, 2))}</pre>`;
         box.appendChild(card);
         scrollChatBottom();
     }
 
     function detectMatchingWebMcpTools(promptText) {
-        const lower = (promptText || '').toLowerCase();
+        const contextual = buildContextualQuery(promptText || '');
+        const lower = contextual.toLowerCase();
         const selected = [];
         if (/(gpu|webgpu|vram|shader|f16|f32|hardware|vendor|adapter|buffer|workgroup)/.test(lower)) selected.push('get_webgpu_specs');
         if (/(time|timing|boot|stage|startup|step|duration|speed|ms|pipeline)/.test(lower)) selected.push('get_pipeline_timings');
         if (/(cache|cached|download|storage|indexeddb|offline|weights|asset)/.test(lower)) selected.push('check_local_cache_status');
         if (/(env|environment|status|route|browser|chromium|context|webmcp|server)/.test(lower)) selected.push('get_app_environment_status');
-        const profileRegex = /(rohit|jain|who|experience|year|career|work|company|data ingenious|devit|skill|project|service|award|browserstack|laravel|php|python|contact|phone|email|jaipur|education)/;
+        const profileRegex = /(rohit|jain|who|experience|year|career|work|company|data ingenious|devit|akal|skill|project|service|award|browserstack|claude|laravel|php|python|dotnet|\.net|fastapi|sql|lexer|mailai|mitra|ecourt|rsos|samadhan|postgres|mariadb|docker|iis|contact|phone|whatsapp|email|jaipur|education|mba|mca|bca|architecture|webllm|ollama|rag)/;
         if (WEBLLM_SETTINGS.enable_profile_rag && (profileRegex.test(lower) || selected.length === 0)) {
             selected.unshift('search_rohit_profile');
         }
@@ -1284,7 +1672,7 @@
     window.invokeToolManually = async function(toolName) {
         const results = await executeRegisteredTools([toolName], 'who is rohit jain and total experience');
         if (state.engineReady && results.length > 0) {
-            await runWebLlmCompletion(`Summarize this live WebMCP tool output accurately: ${JSON.stringify(results[0])}`, results, false);
+            await runWebLlmCompletion(`Summarize this live WebMCP tool output concisely.`, results, false);
         }
     };
 
@@ -1313,6 +1701,21 @@
         await runWebLlmCompletion(prompt, toolResults, true);
     };
 
+    function buildCompactToolContext(toolResults) {
+        return (toolResults || []).map((entry) => {
+            if (entry.tool === 'search_rohit_profile' && entry.output && Array.isArray(entry.output.matchedFacts)) {
+                return {
+                    tool: entry.tool,
+                    facts: entry.output.matchedFacts.map((f) => ({
+                        title: f.title,
+                        text: String(f.text || '').slice(0, 460)
+                    }))
+                };
+            }
+            return { tool: entry.tool, output: entry.output };
+        });
+    }
+
     async function runWebLlmCompletion(userPrompt, toolResults, pushToHistory) {
         state.isGenerating = true;
         toggleGeneratingUi(true);
@@ -1328,12 +1731,13 @@
         currentStreamingRawText = '';
 
         let systemPrompt = WEBLLM_SETTINGS.system_prompt ||
-            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts.';
+            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts and maintain conversation context.';
         if (toolResults && toolResults.length > 0) {
-            systemPrompt += '\n\nLive WebMCP Tool Results (Authoritative Context):\n' + JSON.stringify(toolResults, null, 2);
+            systemPrompt += '\n\nAuthoritative WebMCP Context:\n' + JSON.stringify(buildCompactToolContext(toolResults));
         }
+        systemPrompt += '\nUse prior conversation turns to resolve follow-up pronouns and references accurately. Never discuss pricing or quotes.';
 
-        const turns = Number(WEBLLM_SETTINGS.context_window_turns || 6);
+        const turns = Number(WEBLLM_SETTINGS.context_window_turns || 12);
         const convo = [
             { role: 'system', content: systemPrompt },
             ...state.messages.slice(-turns),
@@ -1345,15 +1749,23 @@
                 messages: convo,
                 temperature: Number(WEBLLM_SETTINGS.temperature ?? 0.15),
                 topP: Number(WEBLLM_SETTINGS.top_p ?? 0.90),
-                maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 350),
+                maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 450),
                 repetitionPenalty: Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.08),
             });
-            if (pushToHistory) {
+            const replyText = (done && done.fullText) ? done.fullText : currentStreamingRawText;
+            if (pushToHistory && replyText) {
                 state.messages.push({ role: 'user', content: userPrompt });
-                state.messages.push({ role: 'assistant', content: done.fullText });
+                state.messages.push({ role: 'assistant', content: replyText });
+                saveChatHistory();
             }
         } catch (err) {
-            botDiv.textContent = 'Inference stopped or failed: ' + err.message;
+            if (pushToHistory && currentStreamingRawText && currentStreamingRawText.trim().length > 0) {
+                state.messages.push({ role: 'user', content: userPrompt });
+                state.messages.push({ role: 'assistant', content: currentStreamingRawText.trim() });
+                saveChatHistory();
+            } else {
+                botDiv.textContent = 'Inference stopped or failed: ' + err.message;
+            }
         } finally {
             state.isGenerating = false;
             toggleGeneratingUi(false);
@@ -1384,6 +1796,7 @@
         }
     };
 
+    restoreChatHistory();
     runInspectionPipeline();
 })();
 </script>
