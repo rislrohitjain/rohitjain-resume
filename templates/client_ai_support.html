@@ -790,6 +790,33 @@
                 </div>
             </div>
 
+            <!-- Insecure HTTP Origin Quick Fix (when opened via LAN IP like 172.18.x.x) -->
+            <div id="insecureOriginHelpBox" class="d-none rounded-3 p-3 mb-3 border border-warning border-opacity-50" style="background: rgba(245, 158, 11, 0.08);">
+                <div class="d-flex align-items-start gap-2 mb-2">
+                    <i class="bi bi-shield-exclamation text-warning fs-5"></i>
+                    <div class="small">
+                        <strong class="text-warning">Insecure HTTP Origin Detected (<code id="currentOriginText">--</code>)</strong>
+                        <div class="text-secondary mt-1">
+                            Chromium disables <code>navigator.gpu</code> (WebGPU) on plain HTTP LAN IP addresses. Open this page via <code>http://localhost</code> or <code>http://127.0.0.1</code> on the same machine, or whitelist this origin in Chromium flags below:
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a id="switchLocalhostBtn" href="http://localhost:5000/client-ai-support" class="btn btn-sm btn-warning text-dark fw-semibold font-mono">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Open on localhost (Secure WebGPU)
+                    </a>
+                    <a id="switchLoopbackBtn" href="http://127.0.0.1:5000/client-ai-support" class="btn btn-sm btn-outline-warning font-mono">
+                        <i class="bi bi-hdd-network me-1"></i> Open on 127.0.0.1
+                    </a>
+                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#unsafely-treat-insecure-origin-as-secure', this)">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#unsafely-treat-insecure-origin-as-secure
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-light font-mono" onclick="copyCurrentOrigin(this)">
+                        <i class="bi bi-clipboard me-1"></i> Copy Origin (<span id="copyOriginBtnLabel">--</span>)
+                    </button>
+                </div>
+            </div>
+
             <!-- Browser Flags & Upgrade Tools -->
             <div id="browserFlagHelpRow" class="row g-2 align-items-center">
                 <div class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
@@ -1510,9 +1537,36 @@
 
         const bVal = document.getElementById('diagBrowserValue');
         const bBad = document.getElementById('diagBrowserBadge');
-        bVal.textContent = `${browserInfo.engineName} (${state.secureContext ? 'Secure' : 'Insecure'})`;
-        bBad.textContent = browserInfo.ok ? 'PASS' : 'NEEDS >= 133';
-        bBad.className = 'badge font-mono ' + (browserInfo.ok ? 'bg-success' : 'bg-warning text-dark');
+        bVal.textContent = `${browserInfo.engineName} (${state.secureContext ? 'Secure' : 'Insecure HTTP'})`;
+        if (!browserInfo.ok) {
+            bBad.textContent = 'NEEDS >= 133';
+            bBad.className = 'badge font-mono bg-warning text-dark';
+        } else if (!state.secureContext) {
+            bBad.textContent = 'INSECURE HTTP';
+            bBad.className = 'badge font-mono bg-warning text-dark';
+        } else {
+            bBad.textContent = 'PASS';
+            bBad.className = 'badge font-mono bg-success';
+        }
+
+        const insecureBox = document.getElementById('insecureOriginHelpBox');
+        const isInsecureHttp = !state.secureContext && window.location.protocol === 'http:';
+        if (insecureBox) {
+            insecureBox.classList.toggle('d-none', !isInsecureHttp);
+            if (isInsecureHttp) {
+                const originStr = window.location.origin;
+                const portPart = window.location.port ? `:${window.location.port}` : '';
+                const pathPart = window.location.pathname + window.location.search;
+                const originEl = document.getElementById('currentOriginText');
+                const copyLblEl = document.getElementById('copyOriginBtnLabel');
+                const localhostBtn = document.getElementById('switchLocalhostBtn');
+                const loopbackBtn = document.getElementById('switchLoopbackBtn');
+                if (originEl) originEl.textContent = originStr;
+                if (copyLblEl) copyLblEl.textContent = originStr;
+                if (localhostBtn) localhostBtn.href = `http://localhost${portPart}${pathPart}`;
+                if (loopbackBtn) loopbackBtn.href = `http://127.0.0.1${portPart}${pathPart}`;
+            }
+        }
 
         const gVal = document.getElementById('diagWebgpuValue');
         const gBad = document.getElementById('diagWebgpuBadge');
@@ -1540,8 +1594,13 @@
         const chatApproveBtn = document.getElementById('chatApproveBtn');
 
         if (!state.webgpuSupported) {
-            titleEl.textContent = 'WebGPU Capability Missing — Browser Setup Required';
-            descEl.innerHTML = 'Your browser does not currently expose <code>navigator.gpu</code> (WebGPU). Enable the WebGPU flag below or upgrade Chrome/Edge (over <code>https://</code> or <code>localhost</code>), then click <strong>Re-check Machine</strong>.';
+            if (!state.secureContext && window.location.protocol === 'http:') {
+                titleEl.textContent = 'Insecure HTTP Origin — Switch to localhost or HTTPS for WebGPU';
+                descEl.innerHTML = `Your browser (<strong>${browserInfo.engineName}</strong>) supports WebGPU, but Chromium blocks <code>navigator.gpu</code> on non-localhost HTTP origins (<code>${window.location.origin}</code>). Click <strong>Open on localhost</strong> below, or add this origin to <code>${scheme}://flags/#unsafely-treat-insecure-origin-as-secure</code>.`;
+            } else {
+                titleEl.textContent = 'WebGPU Capability Missing — Browser Setup Required';
+                descEl.innerHTML = 'Your browser does not currently expose <code>navigator.gpu</code> (WebGPU). Enable the WebGPU flag below or upgrade Chrome/Edge (over <code>https://</code> or <code>localhost</code>), then click <strong>Re-check Machine</strong>.';
+            }
             approveBtn.classList.add('d-none');
             declineBtn.classList.add('d-none');
             if (chatApproveBox) chatApproveBox.classList.add('d-none');
@@ -1584,14 +1643,11 @@
     window.copyFlagUrl = async function(hash, btnEl) {
         const scheme = state.isEdge ? 'edge' : 'chrome';
         const url = `${scheme}://flags/${hash}`;
-        try {
-            await navigator.clipboard.writeText(url);
-            const orig = btnEl.innerHTML;
-            btnEl.innerHTML = `<i class="bi bi-check2-circle me-1 text-emerald"></i> Copied: ${url}`;
-            setTimeout(() => { btnEl.innerHTML = orig; }, 1800);
-        } catch (_) {
-            prompt('Copy this browser flag URL:', url);
-        }
+        await copyTextToClipboard(url, btnEl, btnEl ? btnEl.innerHTML : '');
+    };
+
+    window.copyCurrentOrigin = async function(btnEl) {
+        await copyTextToClipboard(window.location.origin, btnEl, btnEl ? btnEl.innerHTML : '');
     };
 
     async function startWorkerModelInit(wasCached) {
