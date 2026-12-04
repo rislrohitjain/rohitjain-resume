@@ -259,6 +259,8 @@ def _classify_intent(query: str) -> str:
     q = (query or "").lower()
     if _is_price_query(q):
         return "pricing_blocked"
+    if _is_total_experience_query(q):
+        return "total_experience"
     if any(w in q for w in ("year wise", "year-wise", "timeline", "career history", "chronological")) or (
         re.search(r"\b(?:experi[ea]nce|experice|experiance|career|work)\b", q)
         and any(w in q for w in ("year", "table", "single table", "history", "all companies"))
@@ -266,8 +268,6 @@ def _classify_intent(query: str) -> str:
         and "total number" not in q
     ):
         return "experience_timeline"
-    if _is_total_experience_query(q):
-        return "total_experience"
     if any(w in q for w in ("service", "offer", "offering", "build", "help with", "consult", "hire", "freelance", "available", "full-time", "part-time")):
         return "services_availability"
     if any(w in q for w in ("contact", "phone", "call", "whatsapp", "email", "reach", "address", "location", "map")):
