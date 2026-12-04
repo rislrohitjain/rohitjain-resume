@@ -8,12 +8,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 def get_db_config() -> Dict[str, Any]:
     return {
         "db_type": os.getenv("DB_TYPE", "postgres"),
-        "database_url": os.getenv("DATABASE_URL", "").strip(),
-        "host": os.getenv("DB_HOST", "localhost"),
-        "port": int(os.getenv("DB_PORT", "5432")),
-        "user": os.getenv("DB_USER", "postgres"),
-        "password": os.getenv("DB_PASSWORD", "Admin@123"),
-        "dbname": os.getenv("DB_NAME", "rohitjain-resume"),
+        "database_url": (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip(),
+        "host": (os.getenv("DB_HOST") or os.getenv("PGHOST") or "localhost").strip(),
+        "port": int(os.getenv("DB_PORT") or os.getenv("PGPORT") or "5432"),
+        "user": (os.getenv("DB_USER") or os.getenv("PGUSER") or "postgres").strip(),
+        "password": (os.getenv("DB_PASSWORD") or os.getenv("PGPASSWORD") or "Admin@123"),
+        "dbname": (os.getenv("DB_NAME") or os.getenv("PGDATABASE") or "rohitjain-resume").strip(),
     }
 
 
@@ -115,8 +115,14 @@ def get_db_connection(dbname: Optional[str] = None):
     )
 
 
+_SCHEMA_MIGRATED = False
+
+
 def ensure_database_exists() -> None:
     cfg = get_db_config()
+    # Cloud / managed PostgreSQL (e.g., Neon via DATABASE_URL / remote PGHOST) pre-creates the target DB
+    if cfg["database_url"] or cfg["host"] not in ("localhost", "127.0.0.1", "::1", ""):
+        return
     target_db = cfg["dbname"]
     conn = get_db_connection(dbname="postgres")
     conn.autocommit = True
@@ -130,8 +136,123 @@ def ensure_database_exists() -> None:
         conn.close()
 
 
+def ensure_schema_columns(cur) -> None:
+    """Idempotently add any missing columns when upgrading pre-existing legacy PostgreSQL tables."""
+    # Relax unknown legacy NOT NULL columns on users if table came from an older schema
+    cur.execute(
+        """
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'users'
+          AND is_nullable = 'NO'
+          AND column_default IS NULL
+          AND column_name NOT IN ('id', 'username', 'email', 'full_name', 'password_hash', 'role', 'is_active', 'created_at', 'last_login_at');
+        """
+    )
+    for r in cur.fetchall():
+        col_name = r[0] if isinstance(r, tuple) else r.get("column_name")
+        if col_name:
+            safe_col = '"' + str(col_name).replace('"', '""') + '"'
+            cur.execute(f"ALTER TABLE users ALTER COLUMN {safe_col} DROP NOT NULL;")
+
+    user_alters = (
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(100);",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS full_name VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT DEFAULT '';",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'user';",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;",
+        "UPDATE users SET email = '' WHERE email IS NULL;",
+        "UPDATE users SET full_name = COALESCE(NULLIF(username, ''), 'User') WHERE full_name IS NULL;",
+        "UPDATE users SET password_hash = '' WHERE password_hash IS NULL;",
+    )
+    for stmt in user_alters:
+        cur.execute(stmt)
+
+    resume_alters = (
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS full_name VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS professional_title VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS email VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS phone VARCHAR(50) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS location VARCHAR(255) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS years_experience VARCHAR(50) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS primary_skills TEXT DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS summary TEXT DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS services_offered TEXT DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS projects_summary TEXT DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS experience_summary TEXT DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS resume_pdf_url VARCHAR(500) DEFAULT '';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS source VARCHAR(50) NOT NULL DEFAULT 'portfolio';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS status VARCHAR(50) NOT NULL DEFAULT 'active';",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS created_by_user_id INTEGER;",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();",
+        "ALTER TABLE resumes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();",
+    )
+    for stmt in resume_alters:
+        cur.execute(stmt)
+
+    audit_alters = (
+        "ALTER TABLE admin_audit_logs ADD COLUMN IF NOT EXISTS user_id INTEGER;",
+        "ALTER TABLE admin_audit_logs ADD COLUMN IF NOT EXISTS username VARCHAR(100);",
+        "ALTER TABLE admin_audit_logs ADD COLUMN IF NOT EXISTS action VARCHAR(100) DEFAULT 'EVENT';",
+        "ALTER TABLE admin_audit_logs ADD COLUMN IF NOT EXISTS details TEXT DEFAULT '';",
+        "ALTER TABLE admin_audit_logs ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();",
+    )
+    for stmt in audit_alters:
+        cur.execute(stmt)
+
+
+def _seed_super_admin_row(cur) -> None:
+    admin_username = os.getenv("ADMIN_USERNAME", "superadmin").strip() or "superadmin"
+    admin_email = os.getenv("ADMIN_EMAIL", "engrohitjain5@gmail.com").strip() or "engrohitjain5@gmail.com"
+    admin_password = os.getenv("ADMIN_PASSWORD", "Admin@123")
+    pw_hash = generate_password_hash(admin_password)
+
+    cur.execute("SELECT id, COALESCE(password_hash, '') AS pw FROM users WHERE id = 1;")
+    row1 = cur.fetchone()
+    if not row1:
+        cur.execute(
+            """
+            INSERT INTO users (id, username, email, full_name, password_hash, role, is_active)
+            VALUES (1, %s, %s, %s, %s, 'super_admin', TRUE)
+            ON CONFLICT (id) DO NOTHING;
+            """,
+            (admin_username, admin_email, "Rohit Jain (Super Admin)", pw_hash),
+        )
+    else:
+        existing_pw = row1[1] if isinstance(row1, tuple) else row1.get("pw", "")
+        if not existing_pw:
+            cur.execute(
+                """
+                UPDATE users
+                SET username = COALESCE(NULLIF(username, ''), %s),
+                    email = COALESCE(NULLIF(email, ''), %s),
+                    full_name = COALESCE(NULLIF(full_name, ''), %s),
+                    password_hash = %s,
+                    role = 'super_admin',
+                    is_active = TRUE
+                WHERE id = 1;
+                """,
+                (admin_username, admin_email, "Rohit Jain (Super Admin)", pw_hash),
+            )
+    cur.execute("SELECT 1 FROM users WHERE LOWER(username) = LOWER(%s) LIMIT 1;", (admin_username,))
+    if not cur.fetchone():
+        cur.execute(
+            """
+            INSERT INTO users (username, email, full_name, password_hash, role, is_active)
+            VALUES (%s, %s, %s, %s, 'super_admin', TRUE)
+            ON CONFLICT DO NOTHING;
+            """,
+            (admin_username, admin_email, "Rohit Jain (Super Admin)", pw_hash),
+        )
+
+
 def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
     """Ensure PostgreSQL database, schema, id=1 super_admin, and initial resumes exist."""
+    global _SCHEMA_MIGRATED
     ensure_database_exists()
     conn = get_db_connection()
     try:
@@ -188,6 +309,7 @@ def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
                     );
                     """
                 )
+                ensure_schema_columns(cur)
                 cur.execute(
                     """
                     CREATE TABLE IF NOT EXISTS webllm_settings (
@@ -231,21 +353,8 @@ def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
                     )
                 ensure_analytics_tables(cur)
 
-                # Seed id = 1 Super Admin user
-                cur.execute("SELECT id FROM users WHERE id = 1;")
-                if not cur.fetchone():
-                    admin_username = os.getenv("ADMIN_USERNAME", "superadmin").strip() or "superadmin"
-                    admin_email = os.getenv("ADMIN_EMAIL", "engrohitjain5@gmail.com").strip() or "engrohitjain5@gmail.com"
-                    admin_password = os.getenv("ADMIN_PASSWORD", "Admin@123")
-                    pw_hash = generate_password_hash(admin_password)
-                    cur.execute(
-                        """
-                        INSERT INTO users (id, username, email, full_name, password_hash, role, is_active)
-                        VALUES (1, %s, %s, %s, %s, 'super_admin', TRUE)
-                        ON CONFLICT (id) DO NOTHING;
-                        """,
-                        (admin_username, admin_email, "Rohit Jain (Super Admin)", pw_hash),
-                    )
+                # Seed id = 1 Super Admin user cleanly (works on empty or legacy users table)
+                _seed_super_admin_row(cur)
                 cur.execute(
                     "SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1), true);"
                 )
@@ -329,6 +438,7 @@ def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
                         """,
                         seed_rows,
                     )
+        _SCHEMA_MIGRATED = True
         return get_db_health()
     finally:
         conn.close()
@@ -370,6 +480,7 @@ def get_db_health() -> Dict[str, Any]:
 
 
 def authenticate_user(identifier: str, password: str) -> Optional[Dict[str, Any]]:
+    global _SCHEMA_MIGRATED
     ident = (identifier or "").strip()
     if not ident or not password:
         return None
@@ -377,17 +488,23 @@ def authenticate_user(identifier: str, password: str) -> Optional[Dict[str, Any]
     try:
         with conn:
             with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                if not _SCHEMA_MIGRATED:
+                    ensure_schema_columns(cur)
+                    _seed_super_admin_row(cur)
+                    _SCHEMA_MIGRATED = True
                 cur.execute(
                     """
-                    SELECT id, username, email, full_name, password_hash, role, is_active, created_at, last_login_at
+                    SELECT id, username, COALESCE(email, '') AS email, COALESCE(full_name, '') AS full_name,
+                           COALESCE(password_hash, '') AS password_hash, COALESCE(role, 'user') AS role,
+                           COALESCE(is_active, TRUE) AS is_active, created_at, last_login_at
                     FROM users
-                    WHERE (LOWER(username) = LOWER(%s) OR LOWER(email) = LOWER(%s))
+                    WHERE (LOWER(COALESCE(username, '')) = LOWER(%s) OR LOWER(COALESCE(email, '')) = LOWER(%s))
                     LIMIT 1;
                     """,
                     (ident, ident),
                 )
                 user = cur.fetchone()
-                if not user or not user["is_active"]:
+                if not user or not user["is_active"] or not user["password_hash"]:
                     return None
                 if not check_password_hash(user["password_hash"], password):
                     return None
