@@ -1353,8 +1353,9 @@
         const ver = edgMatch ? parseInt(edgMatch[1], 10) : (chromeMatch ? parseInt(chromeMatch[1], 10) : null);
         state.chromiumVersion = ver;
         const engineName = edgMatch ? `Edge ${ver}` : (chromeMatch ? `Chromium ${ver}` : 'Non-Chromium');
-        const ok = Boolean(ver && ver >= 133 && state.secureContext);
-        return { engineName, ver, ok };
+        const versionOk = Boolean(ver && ver >= 133);
+        const ok = Boolean(versionOk && state.secureContext);
+        return { engineName, ver, versionOk, ok };
     }
 
     const CHAT_STORAGE_KEY = 'rohit_client_webllm_chat_v1';
@@ -1564,7 +1565,7 @@
         const bVal = document.getElementById('diagBrowserValue');
         const bBad = document.getElementById('diagBrowserBadge');
         bVal.textContent = `${browserInfo.engineName} (${state.secureContext ? 'Secure' : 'Insecure HTTP'})`;
-        if (!browserInfo.ok) {
+        if (!browserInfo.versionOk) {
             bBad.textContent = 'NEEDS >= 133';
             bBad.className = 'badge font-mono bg-warning text-dark';
         } else if (!state.secureContext) {
