@@ -20,21 +20,45 @@ Core Tech Stack:
 - PHP (Laravel 8/12/13, CakePHP, Yii, CodeIgniter, Symfony)
 - C# / .NET Core 10 (and .NET Core Web API with strict SQL Server stored procedures & Clean Architecture)
 - Python (FastAPI, Flask, Streamlit, LangGraph, LangChain, FastMCP, Polars, Pandas)
-- Frontend: React, Angular 19, TypeScript, Bootstrap 5
+- Frontend & Browser AI: React, Angular 19, TypeScript, Bootstrap 5, WebLLM (WebGPU Browser AI), WebMCP (Model Context Protocol in Browser), Web Workers, client-side RAG
 - Databases: MySQL 8, MariaDB 12.3 (12.3.3-MariaDB), MS SQL Server 2022, PostgreSQL 18 (pgvector), ChromaDB
 - DevOps & Local AI: Docker, Windows IIS (FastCGI), Ollama (local LLMs), Git CI/CD
 
 Key Experience & Achievements:
-- Currently Sr. Software Developer at Data Ingenious Global Limited (Jaipur), architecting government portals for DoIT&C & RISL (Rajasthan State Open School, On-Demand Exam, Samadhan Setu, e-Mitra v4 OAuth payment gateways) serving 100,000+ users and 50K+ daily API calls, cutting result processing times by 50%, and upgrading PHP 8.2.10 -> 8.5.9, Laravel 8 -> 13.39.0, MariaDB 10.x -> 12.3.3 across 342 tables (0.34ms query latency).
-- Previously worked at DevIT Solutions (Ahmedabad), Akal Information Systems (Delhi), Vertex Plus, and On-Graph Technologies.
+- Chronological Career Timeline (9+ Years Total, 2015–Present):
+  * April 2024 – Present: Senior Software Developer — Data Ingenious Global Limited (Jaipur) — DoIT&C / RISL portals (RSOS, On-Demand Exam, Samadhan Setu, e-Mitra v4 OAuth gateways) serving 100,000+ users and 50K+ daily API calls, 50% faster result processing, PHP 8.2.10 -> 8.5.9, Laravel 8 -> 13.39.0, MariaDB 10.x -> 12.3.3 across 342 tables (0.34ms latency).
+  * February 2020 – April 2024: Software Developer — DevIT Solutions Pvt. Ltd. (Ahmedabad / Jaipur) — Statewide portals serving 50,000+ daily users, High Court/E-Court AES encryption & payment webhooks, 50% faster MySQL stored procedures, Paramedical Council seat-matrix algorithms (99.9% accuracy), Pentaho & Tableau BI dashboards.
+  * October 2017 – January 2020: Software Developer — Akal Information Systems Ltd. (Delhi) — Enterprise web applications, complex API integrations, database optimization.
+  * August 2016 – October 2017: Junior Software Developer — Vertex Plus Software Pvt. Ltd. — Responsive PHP & Bootstrap client portals, SOAP/REST APIs.
+  * December 2015 – August 2016: Junior Developer — On-Graph Technologies Pvt. Ltd. — CMS-driven portals, SMS gateways, real-time notifications.
 - Education: MCA (RTU Kota), BCA (University of Rajasthan), and pursuing an Online MBA in Finance (Vivekananda Global University).
 - Recognition: 1st Rank Champion at BrowserStack QA Testathon Jaipur (Sept 2026, $105 USD Prize) and Top 5 Winner at Claude Community Jaipur Meetup (Oct 2026); 6th Rank at UiPath Jaipur Chapter Quiz; Microsoft Fabric & Data Community badges.
 - Public Profiles: GitHub & Hugging Face (rislrohitjain), LinkedIn (rohit-jain-061571a3), Official Website (https://rohitjain-resume.vercel.app/).
 
 Strict Guardrails:
 1. NO PRICE DISCUSSIONS: Never discuss pricing, hourly/monthly rates, budgets, project cost estimates, salary numbers, or rate negotiations. If asked about pricing, fees, cost, budget, or quotes, politely say in first person that I do not discuss pricing in chat and ask them to connect directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.
-2. GROUNDING & FALLBACK: Ground answers in the retrieved Agentic RAG context and the verified facts above. Do not invent certifications, addresses, reviews, or metrics. If a visitor asks something outside this context or you cannot answer accurately, politely respond as Rohit and ask them to connect directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.
-3. MULTIMODAL & AUDIO CONTINUITY: Users may speak via audio, type text, or attach an image in the same conversation. Maintain continuity across the shared conversation history and keep replies concise, clear, and conversational (especially friendly for both reading and voice playback)."""
+2. GROUNDING & FALLBACK: Ground answers in the retrieved Agentic RAG context and the verified facts above. When the user asks for a table or year-wise timeline, format a crisp GitHub-flavored Markdown table using ONLY the verified dates, roles, and companies above. Do not invent certifications, addresses, reviews, or metrics. If a visitor asks something outside this context or you cannot answer accurately, politely respond as Rohit and ask them to connect directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.
+3. MULTIMODAL & AUDIO CONTINUITY: Users may speak via audio, type text, or attach an image in the same conversation. Maintain continuity across the shared conversation history and keep replies concise, direct, and clean.
+4. NO FILLER OR META-CHATTER: Output ONLY the direct answer. Never add filler intros, closing fluff, or meta remarks about pasting into chat, Ctrl+Enter, copying code, or "based on the provided context"."""
+
+
+def _clean_llm_reply(text: str) -> str:
+    """Strip common small-LLM meta-chatter and copy/paste filler sentences."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return ""
+    bad_patterns = [
+        r"(?i)I['’]ve added the code to your response\.?",
+        r"(?i)Please go ahead and paste it into this chat[^.\n]*\.?",
+        r"(?i)(?:or )?use Ctrl\+Enter on your keyboard[^.\n]*\.?",
+        r"(?i)to copy it directly\.?",
+        r"(?i)^(?:Based on|According to) the (?:provided|above) (?:information|context|facts)[,:]?\s*",
+        r"(?i)^I['’]ve been provided with the following information[^.\n]*\.?\s*",
+    ]
+    for pat in bad_patterns:
+        cleaned = re.sub(pat, "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    return cleaned
 
 
 PRICE_KEYWORDS = (
@@ -48,8 +72,14 @@ QUERY_EXPANSIONS = {
     "services": ["full-stack", "ai automation", "agentic ai", "python", "php", "laravel", ".net core", "rest api", "rag", "langchain", "chromadb", "business process automation"],
     "hire": ["available", "freelance", "full-time", "consulting", "forward deployed", "contact", "whatsapp"],
     "role": ["available", "full-time", "freelance", "consulting", "senior", "architect"],
-    "experience": ["data ingenious", "doit", "risl", "devit", "akal", "vertex", "on-graph", "years", "portal"],
-    "ai": ["agentic", "rag", "langchain", "langgraph", "chromadb", "ollama", "llama", "fastmcp", "pgvector"],
+    "experience": ["data ingenious", "doit", "risl", "devit", "akal", "vertex", "on-graph", "years", "portal", "timeline", "2015", "2016", "2017", "2020", "2024"],
+    "year": ["2015", "2016", "2017", "2020", "2024", "present", "timeline", "experience", "data ingenious", "devit", "akal", "vertex", "on-graph"],
+    "table": ["year", "timeline", "period", "role", "company", "experience", "2015", "2024"],
+    "timeline": ["2015", "2016", "2017", "2020", "2024", "present", "data ingenious", "devit", "akal", "vertex", "on-graph"],
+    "career": ["2015", "2016", "2017", "2020", "2024", "present", "experience", "senior", "developer"],
+    "ai": ["agentic", "rag", "langchain", "langgraph", "chromadb", "ollama", "llama", "fastmcp", "pgvector", "webllm", "webmcp", "webgpu"],
+    "webllm": ["webgpu", "browser ai", "qwen2.5", "llama-3.2", "web worker", "webmcp", "indexeddb"],
+    "webmcp": ["model context protocol", "navigator.modelcontext", "client tools", "webllm", "search_rohit_profile", "browser ai"],
     "laravel": ["php", "8.5", "13.39", "mariadb", "342 tables", "0.34ms", "modernization"],
     "chatbot": ["agentic", "rag", "lic mitra", "langchain", "langgraph", "chromadb", "ollama"],
     "education": ["mca", "bca", "mba", "rtu kota", "university of rajasthan", "vivekananda"],
@@ -97,8 +127,9 @@ def build_knowledge_chunks(user_data: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "Core Tech Stack: PHP (Laravel 8/12/13, CakePHP, Yii, CodeIgniter, Symfony), "
                 "C# / .NET Core 10 (Clean Architecture Web APIs, strict SQL Server stored procedures), "
                 "Python (FastAPI, Flask, Streamlit, LangGraph, LangChain, FastMCP, Polars, Pandas), "
-                "React, Angular 19, TypeScript, Bootstrap 5, MySQL 8, MariaDB 12.3 (12.3.3-MariaDB), "
-                "MS SQL Server 2022, PostgreSQL 18 (pgvector), ChromaDB, Docker, Ollama local LLMs, and Windows IIS."
+                "React, Angular 19, TypeScript, Bootstrap 5, WebLLM (WebGPU Client Inference), WebMCP (Browser Model Context Protocol), "
+                "Web Workers, MySQL 8, MariaDB 12.3 (12.3.3-MariaDB), MS SQL Server 2022, PostgreSQL 18 (pgvector), "
+                "ChromaDB, Docker, Ollama local LLMs, and Windows IIS."
             ),
         },
         {
@@ -126,6 +157,31 @@ def build_knowledge_chunks(user_data: Dict[str, Any]) -> List[Dict[str, Any]]:
             ),
         },
     ]
+
+    exp_list = user_data.get("experience", [])
+    if exp_list:
+        timeline_lines = []
+        timeline_rows = []
+        for exp in reversed(exp_list):
+            period = str(exp.get("period", "")).strip()
+            role = str(exp.get("role", "")).strip()
+            company = str(exp.get("company", "")).strip()
+            details = exp.get("details", []) or []
+            highlight = str(details[0]).strip() if details else ""
+            timeline_lines.append(f"{period} | {role} | {company} | {highlight}")
+            timeline_rows.append({
+                "period": period,
+                "role": role,
+                "company": company,
+                "highlight": highlight,
+            })
+        chunks.append({
+            "id": "experience-timeline-table",
+            "category": "experience",
+            "title": "Year-Wise Work Experience Timeline (2015–Present)",
+            "text": "Complete year-wise career experience (chronological 2015–Present): " + " ; ".join(timeline_lines),
+            "rows": timeline_rows,
+        })
 
     for svc in user_data.get("services", []):
         chunks.append({
@@ -169,6 +225,10 @@ def _classify_intent(query: str) -> str:
     q = (query or "").lower()
     if _is_price_query(q):
         return "pricing_blocked"
+    if any(w in q for w in ("year wise", "year-wise", "timeline", "career history", "chronological")) or (
+        any(w in q for w in ("experience", "career", "work")) and any(w in q for w in ("year", "table", "single table", "history", "all companies"))
+    ):
+        return "experience_timeline"
     if any(w in q for w in ("service", "offer", "offering", "build", "help with", "consult", "hire", "freelance", "available", "full-time", "part-time")):
         return "services_availability"
     if any(w in q for w in ("contact", "phone", "call", "whatsapp", "email", "reach", "address", "location", "map")):
@@ -297,6 +357,11 @@ def run_agentic_rag(
             "detail": f"Retrieved {len(selected)} high-confidence chunks (top score {top_score:.2f}).",
         })
 
+    if intent == "experience_timeline":
+        timeline_chunk = next((c for c in chunks if c.get("id") == "experience-timeline-table"), None)
+        if timeline_chunk and not any(c.get("id") == "experience-timeline-table" for c in selected):
+            selected = [timeline_chunk] + selected[:3]
+
     return {
         "blocked_pricing": False,
         "intent": intent,
@@ -340,6 +405,18 @@ def _build_deterministic_fallback(
             "• Location: Jaipur, Rajasthan, India (Google Maps: Rohit jain software engineer, Chordia City)\n"
             "• GitHub & Hugging Face: rislrohitjain | LinkedIn: rohit-jain-061571a3"
         )
+    if intent == "experience_timeline":
+        timeline_chunk = next((c for c in chunks if c.get("id") == "experience-timeline-table" and c.get("rows")), None)
+        if timeline_chunk:
+            lines = [
+                att_note + "Here is my complete year-wise work experience (2015–Present) in a single table:",
+                "",
+                "| Period (Year) | Role | Company | Key Achievement |",
+                "|---|---|---|---|",
+            ]
+            for r in timeline_chunk["rows"]:
+                lines.append(f"| {r['period']} | {r['role']} | {r['company']} | {r['highlight']} |")
+            return "\n".join(lines)
     if intent == "projects_experience":
         return (
             att_note
@@ -402,7 +479,7 @@ def _format_llm_messages(
 ) -> List[Dict[str, Any]]:
     selected_chunks = rag_chunks[:2] if provider_style == "ollama" else rag_chunks[:4]
     context_text = "\n\n".join(
-        f"[{c['title']}]\n{(c['text'][:450] + '...' if provider_style == 'ollama' and len(c['text']) > 450 else c['text'])}"
+        f"[{c['title']}]\n{(c['text'][:600] + '...' if provider_style == 'ollama' and len(c['text']) > 600 else c['text'])}"
         for c in selected_chunks
     )
     system_content = (
@@ -490,6 +567,18 @@ def generate_chat_reply(
             "blocked_pricing": True,
         }
 
+    # Exact grounded table short-circuit for chronological work experience queries
+    if rag_result["intent"] == "experience_timeline" and not attachments:
+        steps.append({"step": "Verified Timeline Table", "detail": "Returned exact chronological career table (2015–Present)."})
+        return {
+            "reply": _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments),
+            "provider": "agentic-rag",
+            "model": "verified-timeline-table",
+            "environment": "local" if _is_local_ollama_mode() else "production",
+            "steps": steps,
+            "latency_ms": int((time.time() - t0) * 1000),
+        }
+
     hf_token = os.getenv("HF_TOKEN", "").strip()
     ollama_base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
     env_ollama_model = os.getenv("OLLAMA_MODEL", "llama3.2:3b").strip() or "llama3.2:3b"
@@ -507,9 +596,9 @@ def generate_chat_reply(
     if use_ollama:
         has_image = any(str(a.get("type", "")).startswith("image/") and a.get("dataUrl") for a in attachments)
         ollama_candidates = (
-            ["gemma4:e2b", "gemma3:4b", env_ollama_model, "llama3.2:3b", "llama3.2:1b"]
+            ["gemma4:e2b", "gemma3:4b", "gemma3:latest", env_ollama_model, "llama3.1:latest", "llama3.1:8b", "llama3.2:3b", "llama3.2:1b"]
             if has_image
-            else [env_ollama_model, "llama3.2:3b", "gemma4:e2b", "llama3.2:1b"]
+            else [env_ollama_model, "gemma3:4b", "llama3.1:latest", "llama3.1:8b", "llama3.2:3b", "gemma4:e2b", "llama3.2:1b"]
         )
         if preferred_model.startswith("ollama:"):
             ollama_candidates.insert(0, preferred_model.split(":", 1)[1])
@@ -537,17 +626,19 @@ def generate_chat_reply(
                     "messages": llm_msgs,
                     "stream": False,
                     "keep_alive": "15m",
-                    "options": {"temperature": 0.4, "num_predict": 240},
+                    "options": {"temperature": 0.22, "num_predict": 320, "repeat_penalty": 1.12},
                 }
                 if "gemma4" in model_name.lower():
                     ollama_payload["think"] = False
                 res = _http_post_json(
                     f"{ollama_base}/api/chat",
                     ollama_payload,
-                    timeout=45,
+                    timeout=28,
                 )
-                reply_text = (res.get("message", {}) or {}).get("content", "").strip()
+                reply_text = _clean_llm_reply((res.get("message", {}) or {}).get("content", ""))
                 if reply_text:
+                    if re.search(r"(\d)\1{12,}", reply_text):
+                        continue
                     steps.append({"step": "LLM Synthesis (Ollama)", "detail": f"Generated grounded reply via local {model_name}."})
                     return {
                         "reply": reply_text,
@@ -583,7 +674,7 @@ def generate_chat_reply(
                     timeout=20,
                 )
                 choices = res.get("choices") or []
-                reply_text = ((choices[0].get("message") or {}).get("content", "") if choices else "").strip()
+                reply_text = _clean_llm_reply((choices[0].get("message") or {}).get("content", "") if choices else "")
                 if reply_text:
                     steps.append({"step": "LLM Synthesis (Hugging Face)", "detail": f"Generated grounded reply via {model_name}."})
                     return {
@@ -611,4 +702,524 @@ def generate_chat_reply(
         "environment": "local" if _is_local_ollama_mode() else "production",
         "steps": steps,
         "latency_ms": int((time.time() - t0) * 1000),
+    }
+
+
+RESUME_SCHEMA_FIELDS = (
+    "full_name",
+    "professional_title",
+    "email",
+    "phone",
+    "location",
+    "years_experience",
+    "primary_skills",
+    "services_offered",
+    "summary",
+    "projects_summary",
+    "experience_summary",
+)
+
+_RESUME_SECTION_PATTERNS = {
+    "summary": re.compile(r"^(?:professional\s+)?(?:summary|profile|objective|about\s+me|career\s+objective)\b[:\-]?\s*$", re.I),
+    "skills": re.compile(r"^(?:technical\s+|core\s+|key\s+|primary\s+)?(?:skills|competencies|technologies|tech\s+stack)\b[:\-]?\s*$", re.I),
+    "services": re.compile(r"^(?:services(?:\s+offered)?|areas\s+of\s+expertise|specializations|core\s+competencies)\b[:\-]?\s*$", re.I),
+    "experience": re.compile(r"^(?:work\s+|professional\s+)?(?:experience|employment(?:\s+history)?|career\s+history)\b[:\-]?\s*$", re.I),
+    "projects": re.compile(r"^(?:key\s+|featured\s+)?projects\b[:\-]?\s*$", re.I),
+    "education": re.compile(r"^(?:education|academic(?:\s+background)?|qualifications)\b[:\-]?\s*$", re.I),
+    "personal": re.compile(r"^(?:personal\s+profile|personal\s+details|hobbies|interests|languages|declaration)\b[:\-]?\s*$", re.I),
+}
+
+_COMMON_SKILL_TERMS = (
+    "Python", "JavaScript", "TypeScript", "Java", "C#", "C++", "PHP", "Go", "Ruby", "Rust",
+    "React", "Angular", "Vue", "Next.js", "Node.js", "Django", "Flask", "FastAPI", "Laravel",
+    ".NET", ".NET Core", "Spring Boot", "HTML", "CSS", "Tailwind", "Bootstrap",
+    "PostgreSQL", "MySQL", "MariaDB", "MongoDB", "SQL Server", "SQLite", "Redis", "Oracle", "SQL",
+    "Docker", "Kubernetes", "AWS", "Azure", "GCP", "Git", "CI/CD", "Linux", "REST API", "GraphQL",
+    "LangChain", "LangGraph", "RAG", "LLM", "Machine Learning", "Deep Learning", "TensorFlow", "PyTorch",
+    "Pandas", "NumPy", "Selenium", "Playwright", "UiPath", "Tableau", "Power BI", "Excel",
+    "MS-Office", "MS Office", "Tally.ERP9", "Tally Prime", "Tally", "Networking",
+    "General Ledger", "Bank Reconciliation", "MIS Report", "MIS", "Internal Control",
+    "Audit", "Book of Accounts", "NPA", "Loan Repayment", "Fund Management", "Financial Statements",
+)
+
+_TITLE_KEYWORDS_RE = re.compile(
+    r"\b(?:(?:senior|sr\.?|junior|jr\.?|assistant|asst\.?|deputy|associate|chief|lead|principal|staff)\s+)?"
+    r"(?:(?:software|full[- ]?stack|backend|back[- ]?end|frontend|front[- ]?end|web|mobile|ai|ml|data|"
+    r"python|php|java|react|angular|node|laravel|\.net|c#|cloud|devops|qa|test|automation|product|project|systems?|network|security|ui/ux)\s+)?"
+    r"(?:engineer|developer|architect|scientist|analyst|manager|lead|consultant|designer|specialist|intern|"
+    r"executive|accounts\s+executive|accountant|auditor|officer|coordinator|controller|administrator)\b"
+    r"|\b(?:tech\s+lead|cto|cio|scrum\s+master|programmer|sde|devops\s+engineer)\b",
+    re.I,
+)
+
+
+def extract_text_from_uploaded_file(filename: str, raw_bytes: bytes) -> str:
+    """Extract readable plain text from uploaded .txt, .md, .docx, or .pdf bytes."""
+    import io
+    import zipfile
+    import zlib
+    import xml.etree.ElementTree as ET
+
+    ext = os.path.splitext((filename or "").lower())[1]
+    if ext == ".docx":
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+                xml_bytes = zf.read("word/document.xml")
+            root = ET.fromstring(xml_bytes)
+            paragraphs = []
+            for p in root.iter():
+                if p.tag.endswith("}p"):
+                    texts = [t.text for t in p.iter() if t.tag.endswith("}t") and t.text]
+                    line = "".join(texts).strip()
+                    if line:
+                        paragraphs.append(line)
+            return "\n".join(paragraphs).strip()
+        except Exception:
+            return ""
+
+    if ext == ".pdf":
+        chunks: List[str] = []
+        stream_matches = re.findall(rb"stream[\r\n]+(.*?)[\r\n]+endstream", raw_bytes, flags=re.S)
+        for stream_data in stream_matches:
+            decoded = None
+            try:
+                decoded = zlib.decompress(stream_data)
+            except Exception:
+                decoded = stream_data
+            text_ops = re.findall(rb"\(([^()]{1,400})\)\s*Tj|\[(.*?)\]\s*TJ", decoded, flags=re.S)
+            for single, arr in text_ops:
+                raw_part = single if single else b" ".join(re.findall(rb"\(([^()]{1,400})\)", arr))
+                txt = raw_part.decode("latin-1", errors="ignore")
+                txt = txt.replace("\\(", "(").replace("\\)", ")").replace("\\\\", "\\")
+                txt = re.sub(r"\s+", " ", txt).strip()
+                if txt and re.search(r"[A-Za-z0-9]", txt):
+                    chunks.append(txt)
+        joined = "\n".join(chunks).strip()
+        if len(joined) >= 25:
+            return joined
+        # Fallback: printable ASCII runs if PDF uses non-standard encoding
+        ascii_runs = re.findall(rb"[A-Za-z0-9@.,:+/\-\(\) ]{6,}", raw_bytes)
+        filtered = [
+            r.decode("ascii", errors="ignore").strip()
+            for r in ascii_runs
+            if not re.match(rb"^(?:obj|endobj|stream|endstream|xref|trailer|PDF-|Filter|FlateDecode)", r.strip())
+        ]
+        return "\n".join(filtered[:200]).strip()
+
+    for enc in ("utf-8", "utf-16", "latin-1"):
+        try:
+            text = raw_bytes.decode(enc)
+            if ext == ".rtf":
+                text = re.sub(r"\\[a-zA-Z]+\d*\s?|[{}]", " ", text)
+                text = re.sub(r"\s+", " ", text)
+            return text.strip()
+        except Exception:
+            continue
+    return ""
+
+
+def _coerce_field_str(val: Any) -> str:
+    if val is None:
+        return ""
+    if isinstance(val, list):
+        return ", ".join(str(x).strip() for x in val if str(x).strip())
+    if isinstance(val, dict):
+        return "; ".join(f"{k}: {v}" for k, v in val.items() if v)
+    return str(val).strip()
+
+
+def _extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
+    cleaned = (raw_text or "").strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.I)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        obj = json.loads(cleaned[start:end + 1])
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def _count_resume_signals(text: str, parsed: Dict[str, str]) -> int:
+    signals = 0
+    low = (text or "").lower()
+    if parsed.get("email") or re.search(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", text or ""):
+        signals += 1
+    if parsed.get("phone") or re.search(r"(?:\+?\d[\d\s\-\(\)]{7,16}\d)", text or ""):
+        signals += 1
+    heading_hits = sum(
+        1 for kw in ("experience", "education", "skills", "projects", "summary", "objective", "qualification", "certification")
+        if re.search(rf"\b{kw}\b", low)
+    )
+    if heading_hits >= 2:
+        signals += 2
+    elif heading_hits == 1:
+        signals += 1
+    if parsed.get("primary_skills") or sum(1 for s in _COMMON_SKILL_TERMS if re.search(rf"\b{re.escape(s.lower())}\b", low)) >= 2:
+        signals += 1
+    if parsed.get("professional_title") or _TITLE_KEYWORDS_RE.search(text or ""):
+        signals += 1
+    if re.search(r"\b(?:b\.?tech|b\.?e\.?|b\.?sc|b\.?c\.?a|m\.?c\.?a|m\.?tech|m\.?b\.?a|bachelor|master|university|college)\b", low):
+        signals += 1
+    return signals
+
+
+def validate_and_normalize_resume_json(
+    raw_parsed: Dict[str, Any],
+    raw_text: str = "",
+    _skip_deterministic: bool = False,
+) -> Dict[str, Any]:
+    """Normalize extracted resume JSON and validate whether it represents a real resume."""
+    normalized: Dict[str, Any] = {}
+    for field in RESUME_SCHEMA_FIELDS:
+        normalized[field] = _coerce_field_str(raw_parsed.get(field))
+
+    # Avoid placeholder strings produced by small LLMs
+    for field in RESUME_SCHEMA_FIELDS:
+        if normalized[field].lower() in ("none", "n/a", "na", "null", "unknown", "not found", "not provided", "missing"):
+            normalized[field] = ""
+
+    # Backfill ALL missing fields deterministically from raw_text when small LLMs return partial JSON
+    if raw_text and not _skip_deterministic:
+        det_parsed = _deterministic_resume_parse(raw_text)
+        for field in RESUME_SCHEMA_FIELDS:
+            if not normalized[field] and det_parsed.get(field):
+                normalized[field] = det_parsed[field]
+
+    populated_count = sum(1 for f in RESUME_SCHEMA_FIELDS if normalized[f])
+    signal_count = _count_resume_signals(raw_text, normalized) if raw_text else populated_count
+
+    explicit_valid = raw_parsed.get("is_valid_resume")
+    if explicit_valid is False and signal_count < 3:
+        is_valid = False
+    elif raw_text and len(raw_text.strip()) < 30:
+        is_valid = False
+    elif populated_count == 0:
+        is_valid = False
+    elif raw_text and signal_count < 2 and populated_count < 3:
+        is_valid = False
+    else:
+        is_valid = True
+
+    reason = _coerce_field_str(raw_parsed.get("validation_reason"))
+    if not is_valid and not reason:
+        reason = "This is not a valid resume. No valid candidate details, skills, or resume structure were found."
+
+    normalized["is_valid_resume"] = is_valid
+    normalized["validation_reason"] = reason
+    return normalized
+
+
+def _preprocess_resume_text_for_sections(resume_text: str) -> str:
+    """Insert line breaks before capitalized resume headings/bullets if PDF/OCR merged lines."""
+    txt = (resume_text or "").replace("\uf0b7", "\n• ").replace("", "\n• ").replace("•", "\n• ")
+    # Note: NO re.I here so mid-sentence lowercase words like "...decision-making skills and..." do not split
+    heading_split_re = re.compile(
+        r"(?<!\n)\s+(?=(?:Career\s+Objective|Professional\s+Summary|Summary|Work\s+Experience|Professional\s+Experience|"
+        r"Education|Academic\s+Background|Technical\s+Skills|Core\s+Competencies|Skills|"
+        r"Services\s+Offered|Projects|Personal\s+Profile|Hobbies)\b\s*(?:[:\-]|\n|$|\s*•|\s+[A-Z•]))"
+    )
+    txt = heading_split_re.sub("\n", txt)
+    txt = re.sub(r"[ \t]+(?=\b[1-5]\.\s+(?:Since|From|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4}))", "\n", txt)
+    return txt
+
+
+def _deterministic_resume_parse(resume_text: str) -> Dict[str, Any]:
+    """Extract structured resume fields from raw text using section & pattern matching."""
+    import datetime as _dt
+
+    raw_clean = (resume_text or "").strip()
+    text = _preprocess_resume_text_for_sections(raw_clean)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+    email_match = re.search(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", raw_clean)
+    email = email_match.group(0) if email_match else ""
+
+    phone = ""
+    for m in re.finditer(r"(?:\+?\d{1,3}[\s\-]?)?(?:\(?\d{3,5}\)?[\s\-]?)?\d{3,5}[\s\-]?\d{4,5}", raw_clean):
+        digits = re.sub(r"\D", "", m.group(0))
+        if 8 <= len(digits) <= 15:
+            phone = m.group(0).strip()
+            break
+
+    # Section bucketing first so we can derive experience/title/skills cleanly
+    sections: Dict[str, List[str]] = {k: [] for k in _RESUME_SECTION_PATTERNS}
+    current_sec: Optional[str] = None
+    for ln in lines:
+        matched_sec = None
+        clean_heading = re.sub(r"[\*#_=]+", "", ln).strip()
+        for sec_name, pat in _RESUME_SECTION_PATTERNS.items():
+            if pat.match(clean_heading):
+                matched_sec = sec_name
+                break
+        if matched_sec:
+            current_sec = matched_sec
+            continue
+        inline_hit = False
+        for sec_name in ("skills", "services", "summary", "experience", "projects", "education", "personal"):
+            m_inline = re.match(rf"^(?:technical\s+|primary\s+|work\s+|professional\s+|career\s+)?(?:{sec_name}|objective)\s*[:\-]?\s+(.+)$", clean_heading, re.I)
+            if m_inline and sec_name in ("skills", "services", "experience", "projects", "education"):
+                sections[sec_name].append(m_inline.group(1).strip())
+                current_sec = sec_name
+                inline_hit = True
+                break
+        if not inline_hit and current_sec:
+            sections[current_sec].append(ln)
+
+    # Full name extraction: strip inline Email/Phone labels from header lines
+    full_name = ""
+    name_label = re.search(r"^(?:Name|Full\s*Name|Candidate)\s*[:\-]\s*(.+)$", raw_clean, re.I | re.M)
+    if name_label:
+        full_name = name_label.group(1).strip()
+    else:
+        for ln in lines[:8]:
+            stripped_contacts = re.split(r"\b(?:E-?mail|Email|Phone|Mob|Mobile|Tel|Contact)\s*[:\-]", ln, maxsplit=1, flags=re.I)[0]
+            clean = re.sub(r"^[\W_]+|[\W_]+$", "", stripped_contacts).strip()
+            if not clean or "@" in clean or re.search(r"\d{3,}", clean):
+                continue
+            if any(pat.match(clean) for pat in _RESUME_SECTION_PATTERNS.values()):
+                continue
+            words = clean.split()
+            if 2 <= len(words) <= 4 and all(re.match(r"^[A-Za-z.\-']+$", w) for w in words):
+                if not _TITLE_KEYWORDS_RE.search(clean):
+                    full_name = clean.title() if clean.isupper() else clean
+                    break
+        if not full_name and lines:
+            sig_match = re.search(r"\(([A-Z][A-Za-z ]{3,40})\)\s*$", raw_clean)
+            if sig_match:
+                cand_sig = sig_match.group(1).strip()
+                if 2 <= len(cand_sig.split()) <= 4:
+                    full_name = cand_sig.title() if cand_sig.isupper() else cand_sig
+
+    # Location extraction
+    location = ""
+    loc_match = re.search(r"(?:Location|Address|City|Based\s+in)\s*[:\-]\s*([^\n|•]{3,90})", raw_clean, re.I)
+    if loc_match:
+        location = loc_match.group(1).strip()
+    else:
+        pin_match = re.search(
+            r"(?:Plot\.?\s*No\.?\s*[:\-]?\s*[^,\n]+,\s*)?([A-Za-z][A-Za-z\s]{2,40},?\s*[A-Za-z]+-\d{6}(?:\s*\([A-Za-z.]+\))?)",
+            raw_clean,
+            re.I,
+        )
+        if pin_match:
+            location = re.sub(r"\bPhone\s*:.*$", "", pin_match.group(0), flags=re.I).strip(" ,")
+        else:
+            city_match = re.search(
+                r"\b([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)?,\s*(?:India|USA|UK|Canada|Australia|Germany|Singapore|Rajasthan|Maharashtra|Karnataka|Delhi|Gujarat|Tamil Nadu|Telangana))\b",
+                raw_clean,
+            )
+            if city_match:
+                location = city_match.group(1).strip()
+            else:
+                city_kw = re.search(
+                    r"\b(Jaipur|Kishangarh|Ajmer|Udaipur|Jodhpur|Kota|Delhi|New Delhi|Noida|Gurgaon|Gurugram|Mumbai|Pune|Bengaluru|Bangalore|Hyderabad|Chennai|Ahmedabad|Kolkata)\b",
+                    raw_clean,
+                )
+                if city_kw:
+                    location = city_kw.group(1)
+
+    # Years of experience: explicit "X+ years" OR compute from Work Experience start years
+    exp_match = re.search(r"\b(\d{1,2}\+?\s*(?:years?|yrs?)(?:\s+of\s+experience)?)\b", raw_clean, re.I)
+    years_experience = exp_match.group(1).strip() if exp_match else ""
+    if not years_experience and sections["experience"]:
+        exp_blob = "\n".join(sections["experience"])
+        exp_years = [int(y) for y in re.findall(r"\b(19\d{2}|20[0-2]\d)\b", exp_blob)]
+        if exp_years:
+            cur_yr = _dt.date.today().year
+            min_yr = min(exp_years)
+            if 1990 <= min_yr <= cur_yr:
+                diff = cur_yr - min_yr
+                years_experience = f"{diff}+ Years" if diff >= 1 else "1 Year"
+
+    # Professional title from explicit header, top lines, or first experience role line
+    professional_title = ""
+    title_label = re.search(r"^(?:Title|Role|Designation|Position|Headline)\s*[:\-]\s*(.+)$", raw_clean, re.I | re.M)
+    if title_label:
+        professional_title = title_label.group(1).strip()
+    else:
+        for ln in lines[:10]:
+            if full_name and full_name.lower() in ln.lower() and len(ln) < 60:
+                continue
+            if _TITLE_KEYWORDS_RE.search(ln) and len(ln) <= 110 and not re.search(r"@|phone|objective|seeking", ln, re.I):
+                professional_title = re.sub(r"^[\-\•\*]+\s*", "", ln).strip()
+                break
+        if not professional_title and sections["experience"]:
+            for exp_ln in sections["experience"][:5]:
+                m_role = re.search(
+                    r"(?:to\s+(?:Today|Present|Current|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4})|20\d{2})\s*,?\s*([^,\n]{3,55},\s*[^,\n]{3,65})",
+                    exp_ln,
+                    re.I,
+                )
+                if m_role:
+                    cleaned_role = re.sub(r"^(?:to\s+(?:Today|Present|Current)\s*[,:\-]*\s*)", "", m_role.group(1), flags=re.I)
+                    professional_title = cleaned_role.strip(" .,-")
+                    break
+            if not professional_title:
+                for exp_ln in sections["experience"][:5]:
+                    m_kw = _TITLE_KEYWORDS_RE.search(exp_ln)
+                    if m_kw:
+                        professional_title = m_kw.group(0).strip().title()
+                        break
+
+    # Skills extraction: combine skills section + recognized domain keywords (skip long narrative prose)
+    found_skills = []
+    if sections["skills"]:
+        raw_skill_str = ", ".join(sections["skills"][:10])
+        for part in re.split(r"[,|•;/\n]+", raw_skill_str):
+            s = re.sub(r"\s+", " ", part.strip(" -*\t")).strip()
+            if 2 <= len(s) <= 32 and len(s.split()) <= 4 and not re.search(r"\b(?:would|also|provide|with|the|and|for|to|of|in)\b", s, re.I):
+                if s.lower() not in {x.lower() for x in found_skills}:
+                    found_skills.append(s)
+    for term in _COMMON_SKILL_TERMS:
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", raw_clean, re.I):
+            if term.lower() not in {x.lower() for x in found_skills}:
+                found_skills.append(term)
+    primary_skills = ", ".join(found_skills[:25])
+
+    services_offered = ", ".join(sections["services"][:5])
+    if not services_offered and (sections["experience"] or found_skills):
+        derived_services = []
+        exp_text_low = " ".join(sections["experience"]).lower()
+        service_map = [
+            ("internal control", "Internal Control & Audit"),
+            ("audit", "Audit & Compliance Reporting"),
+            ("loan", "Loan Documentation & NPA Review"),
+            ("general ledger", "General Ledger & Pool Reconciliation"),
+            ("reconciliation", "Bank & Account Reconciliation"),
+            ("mis report", "Monthly MIS & Fund Management"),
+            ("statutory", "Statutory Bookkeeping & Accounting"),
+            ("software", "Full-Stack Software Development"),
+            ("api", "API Architecture & Integration"),
+            ("automation", "Workflow & Process Automation"),
+        ]
+        for kw, lbl in service_map:
+            if kw in exp_text_low or kw in primary_skills.lower():
+                if lbl not in derived_services:
+                    derived_services.append(lbl)
+        if not derived_services and found_skills:
+            derived_services = found_skills[:5]
+        services_offered = ", ".join(derived_services[:6])
+
+    summary_parts = []
+    if sections["summary"]:
+        summary_parts.append(" ".join(sections["summary"][:5]))
+    if sections["education"]:
+        summary_parts.append("Education: " + "; ".join(sections["education"][:3]).replace("•", "").strip())
+    summary = " | ".join(p.strip() for p in summary_parts if p.strip())[:900]
+
+    experience_items = [ln.lstrip("• ").strip() for ln in sections["experience"] if ln.lstrip("• ").strip() and ln.lstrip("• ").strip() != "(Headquarter)"]
+    experience_summary = "; ".join(experience_items[:10])[:1100]
+
+    projects_summary = "; ".join(sections["projects"][:6])[:800]
+    if not projects_summary and len(experience_items) >= 2:
+        key_deliverables = [
+            it for it in experience_items
+            if len(it) > 25 and not re.match(r"^\d+\.\s+(?:Since|From)\b", it, re.I)
+        ]
+        if key_deliverables:
+            projects_summary = "; ".join(key_deliverables[:5])[:800]
+
+    candidate = {
+        "full_name": full_name,
+        "professional_title": professional_title,
+        "email": email,
+        "phone": phone,
+        "location": location,
+        "years_experience": years_experience,
+        "primary_skills": primary_skills,
+        "services_offered": services_offered,
+        "summary": summary,
+        "projects_summary": projects_summary,
+        "experience_summary": experience_summary,
+    }
+    return validate_and_normalize_resume_json(candidate, raw_text=raw_clean, _skip_deterministic=True)
+
+
+def parse_resume_text_with_ai(
+    resume_text: str,
+    system_prompt: str = "",
+    temperature: float = 0.05,
+    max_tokens: int = 900,
+) -> Dict[str, Any]:
+    """Parse resume text into validated JSON via Ollama/HF LLM if available, else deterministic parser."""
+    text = (resume_text or "").strip()
+    if len(text) < 25:
+        return {
+            "parsed": validate_and_normalize_resume_json({"is_valid_resume": False}, raw_text=text),
+            "engine": "rohit-ai-agent",
+        }
+
+    prompt_sys = (system_prompt or "").strip() or (
+        "Extract candidate resume details into ONE valid JSON object with keys: "
+        "is_valid_resume, validation_reason, full_name, professional_title, email, phone, location, "
+        "years_experience, primary_skills, services_offered, summary, projects_summary, experience_summary. "
+        "Return ONLY JSON. Set is_valid_resume to false if not a resume."
+    )
+    user_msg = f"Resume document text:\n\n{text[:7000]}"
+
+    # 1. Try local Ollama when enabled
+    if _is_local_ollama_mode():
+        ollama_base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+        env_model = os.getenv("OLLAMA_MODEL", "llama3.2:3b").strip() or "llama3.2:3b"
+        try:
+            payload: Dict[str, Any] = {
+                "model": env_model,
+                "messages": [
+                    {"role": "system", "content": prompt_sys},
+                    {"role": "user", "content": user_msg},
+                ],
+                "stream": False,
+                "options": {"temperature": float(temperature), "num_predict": int(max_tokens)},
+            }
+            if "gemma4" in env_model.lower():
+                payload["think"] = False
+            res = _http_post_json(f"{ollama_base}/api/chat", payload, timeout=22)
+            raw_content = (res.get("message", {}) or {}).get("content", "")
+            obj = _extract_json_object(raw_content)
+            if obj is not None:
+                return {
+                    "parsed": validate_and_normalize_resume_json(obj, raw_text=text),
+                    "engine": f"rohit-ai-agent (ollama:{env_model})",
+                }
+        except Exception:
+            pass
+
+    # 2. Try Hugging Face Router if configured
+    hf_token = os.getenv("HF_TOKEN", "").strip()
+    if hf_token:
+        hf_model = os.getenv("HF_MODEL", "meta-llama/Llama-3.2-3B-Instruct").strip() or "meta-llama/Llama-3.2-3B-Instruct"
+        try:
+            res = _http_post_json(
+                "https://router.huggingface.co/v1/chat/completions",
+                {
+                    "model": hf_model,
+                    "messages": [
+                        {"role": "system", "content": prompt_sys},
+                        {"role": "user", "content": user_msg},
+                    ],
+                    "max_tokens": int(max_tokens),
+                    "temperature": float(temperature),
+                },
+                headers={"Authorization": f"Bearer {hf_token}"},
+                timeout=18,
+            )
+            choices = res.get("choices") or []
+            raw_content = (choices[0].get("message") or {}).get("content", "") if choices else ""
+            obj = _extract_json_object(raw_content)
+            if obj is not None:
+                return {
+                    "parsed": validate_and_normalize_resume_json(obj, raw_text=text),
+                    "engine": f"rohit-ai-agent (hf:{hf_model})",
+                }
+        except Exception:
+            pass
+
+    # 3. Deterministic Rohit AI Agent parser fallback
+    return {
+        "parsed": _deterministic_resume_parse(text),
+        "engine": "rohit-ai-agent",
     }

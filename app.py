@@ -1,5 +1,7 @@
 import datetime
 import functools
+import hashlib
+import hmac
 import io
 import json
 import os
@@ -28,7 +30,15 @@ def _load_local_env(env_path: str = ".env") -> None:
 
 _load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
-from rag_engine import generate_chat_reply, _is_local_ollama_mode, build_knowledge_chunks
+from rag_engine import (
+    generate_chat_reply,
+    _is_local_ollama_mode,
+    build_knowledge_chunks,
+    extract_text_from_uploaded_file,
+    parse_resume_text_with_ai,
+    validate_and_normalize_resume_json,
+    RESUME_SCHEMA_FIELDS,
+)
 import db
 
 app = Flask(__name__,
@@ -123,6 +133,7 @@ user_data = {
                 "Local LLM pipelines using Ollama (Llama 3.2, DeepSeek) running 100% on-premises",
                 "LangGraph state machine graph architectures for multi-step agentic execution",
                 "Google DeepMind Antigravity multi-agent workflows (19 specialized SDLC agents)",
+                "Zero-server browser AI using WebLLM (WebGPU) & WebMCP client tool execution in Web Workers",
                 "Document intelligence, automated email task ingestion, and private RAG vector search"
             ],
             "engagement": "Fixed Scope Sprint / Monthly Retainer",
@@ -219,9 +230,9 @@ user_data = {
         {"value": "8+", "label": "AI Applications"}
     ],
     "skills": {
-        "AI & Agentic SDLC": ["Antigravity Agentic Workflows", "Human & Agentic Development", "Multi-Agent Systems", "LangGraph", "Ollama & Llama", "LangChain", "Gemini API", "Claude API", "RAG Architectures"],
+        "AI & Agentic SDLC": ["Antigravity Agentic Workflows", "Human & Agentic Development", "WebLLM (WebGPU Browser AI)", "WebMCP (Model Context Protocol)", "Multi-Agent Systems", "LangGraph", "Ollama & Llama", "LangChain", "Gemini API", "Claude API", "RAG Architectures"],
         "Backend & Security": [".NET Core & C#", "Zero-Trust Architecture", "PHP 8.5.9 & Laravel 13.39.0", "Python (FastAPI, Flask)", "Mobile OTP & SMS Gateways", "REST/SOAP APIs"],
-        "Frontend & UI/UX": ["Angular (SPA)", "Bootstrap 5", "TypeScript", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
+        "Frontend & UI/UX": ["Angular (SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
         "Databases & Procedures": ["SQL Server (Strict Stored Procedures)", "MariaDB 12.3.3 & MySQL", "PostgreSQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
         "DevOps & Governance": ["User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker", "Git CI/CD", "Pentaho BI & Tableau"]
     },
@@ -786,6 +797,7 @@ user_data = {
         "Full-Stack Software Development",
         "AI Automation",
         "Agentic AI Development",
+        "WebLLM & WebMCP Browser AI",
         "Python Development",
         "PHP and Laravel Development",
         ".NET Core API Development",
@@ -1139,51 +1151,434 @@ def admin_root():
     return redirect(url_for("admin_resumes"))
 
 
+PER_PAGE_OPTIONS = (5, 10, 25, 50)
+
+
+def _safe_int(val, default: int, low: int, high: int) -> int:
+    try:
+        num = int(val)
+    except (TypeError, ValueError):
+        return default
+    return max(low, min(high, num))
+
+
+def _parse_pagination_args(prefix: str, default_per_page: int = 10) -> tuple:
+    page = _safe_int(request.args.get(f"{prefix}_page"), 1, 1, 100000)
+    per_page = _safe_int(request.args.get(f"{prefix}_per_page"), default_per_page, 5, 100)
+    return page, per_page
+
+
+def _build_page_range(current_page: int, total_pages: int, window: int = 2) -> list:
+    """Return page numbers with None representing an ellipsis gap."""
+    if total_pages <= 1:
+        return [1]
+    pages = sorted({
+        1,
+        total_pages,
+        *range(max(1, current_page - window), min(total_pages, current_page + window) + 1),
+    })
+    result = []
+    prev = None
+    for p in pages:
+        if prev is not None and p - prev > 1:
+            result.append(None)
+        result.append(p)
+        prev = p
+    return result
+
+
+def _empty_pagination(per_page: int = 10) -> dict:
+    return {
+        "items": [],
+        "page": 1,
+        "per_page": per_page,
+        "total": 0,
+        "total_pages": 1,
+        "has_prev": False,
+        "has_next": False,
+        "start_idx": 0,
+        "end_idx": 0,
+        "pages": [1],
+    }
+
+
+def _build_excel_workbook(
+    sheet_title: str,
+    headers: list,
+    data_rows: list,
+    col_widths: list,
+    meta_rows: list,
+) -> io.BytesIO:
+    """Build a styled Excel workbook with a primary data sheet and metadata sheet."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = sheet_title
+
+    header_fill = PatternFill(start_color="0C2340", end_color="0C2340", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    cell_font = Font(name="Calibri", size=10, color="0F172A")
+    thin_border = Border(
+        left=Side(style="thin", color="CBD5E1"),
+        right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"),
+        bottom=Side(style="thin", color="CBD5E1"),
+    )
+
+    ws.append(headers)
+    ws.row_dimensions[1].height = 24
+    for col_idx in range(1, len(headers) + 1):
+        c = ws.cell(row=1, column=col_idx)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = thin_border
+
+    for row in data_rows:
+        ws.append(row)
+
+    for row_idx in range(2, ws.max_row + 1):
+        for col_idx in range(1, len(headers) + 1):
+            c = ws.cell(row=row_idx, column=col_idx)
+            c.font = cell_font
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+            c.border = thin_border
+
+    for idx, width in enumerate(col_widths, start=1):
+        col_letter = ws.cell(row=1, column=idx).column_letter
+        ws.column_dimensions[col_letter].width = width
+
+    ws.freeze_panes = "A2"
+
+    meta_ws = wb.create_sheet("Export Metadata")
+    meta_ws.append(["Field", "Value"])
+    for col_idx in (1, 2):
+        c = meta_ws.cell(row=1, column=col_idx)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center", vertical="center")
+        c.border = thin_border
+    for mr in meta_rows:
+        meta_ws.append(list(mr))
+    for row_idx in range(2, meta_ws.max_row + 1):
+        for col_idx in (1, 2):
+            c = meta_ws.cell(row=row_idx, column=col_idx)
+            c.font = cell_font
+            c.border = thin_border
+    meta_ws.column_dimensions["A"].width = 28
+    meta_ws.column_dimensions["B"].width = 45
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return output
+
+
+def _send_excel_response(output: io.BytesIO, filename_prefix: str):
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    return send_file(
+        output,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=f"rohitjain_{filename_prefix}_{ts}.xlsx",
+    )
+
+
 @app.route('/admin/resumes', methods=['GET'])
 @admin_required
 def admin_resumes():
     q = (request.args.get("q") or "").strip()
     status_filter = (request.args.get("status") or "all").strip().lower()
-    resumes = db.list_resumes(search_q=q, status_filter=status_filter)
-    users_list = db.list_users() if g.current_user.get("role") == "super_admin" else []
-    audit_logs = db.list_audit_logs(15)
+
+    r_page, r_per_page = _parse_pagination_args("resumes")
+    resumes_pag = db.list_resumes_paginated(
+        search_q=q,
+        status_filter=status_filter,
+        page=r_page,
+        per_page=r_per_page,
+    )
+    resumes_pag["pages"] = _build_page_range(resumes_pag["page"], resumes_pag["total_pages"])
+
+    is_super_admin = g.current_user.get("role") == "super_admin"
+    if is_super_admin:
+        u_page, u_per_page = _parse_pagination_args("users")
+        users_pag = db.list_users_paginated(page=u_page, per_page=u_per_page)
+        users_pag["pages"] = _build_page_range(users_pag["page"], users_pag["total_pages"])
+
+        l_page, l_per_page = _parse_pagination_args("logs")
+        logs_pag = db.list_audit_logs_paginated(page=l_page, per_page=l_per_page)
+        logs_pag["pages"] = _build_page_range(logs_pag["page"], logs_pag["total_pages"])
+    else:
+        users_pag = _empty_pagination()
+        logs_pag = _empty_pagination()
+
     health = db.get_db_health()
     webllm_settings = db.get_webllm_settings()
+    resume_webllm_settings = db.get_resume_webllm_settings()
+
+    base_args = {
+        "q": q or None,
+        "status": status_filter if status_filter != "all" else None,
+        "resumes_page": resumes_pag["page"],
+        "resumes_per_page": resumes_pag["per_page"],
+    }
+    if is_super_admin:
+        base_args.update({
+            "users_page": users_pag["page"],
+            "users_per_page": users_pag["per_page"],
+            "logs_page": logs_pag["page"],
+            "logs_per_page": logs_pag["per_page"],
+        })
+
+    def page_url(_anchor=None, **overrides):
+        merged = {**base_args, **overrides}
+        cleaned = {k: v for k, v in merged.items() if v not in ("", None)}
+        if _anchor:
+            cleaned["_anchor"] = _anchor
+        return url_for("admin_resumes", **cleaned)
+
     return render_template(
         "admin_resumes.html",
         current_user=g.current_user,
-        resumes=resumes,
-        users_list=users_list,
-        audit_logs=audit_logs,
+        resumes=resumes_pag["items"],
+        resumes_pag=resumes_pag,
+        users_list=users_pag["items"],
+        users_pag=users_pag,
+        audit_logs=logs_pag["items"],
+        logs_pag=logs_pag,
+        per_page_options=PER_PAGE_OPTIONS,
+        page_url=page_url,
         db_health=health,
         webllm_settings=webllm_settings,
+        resume_webllm_settings=resume_webllm_settings,
         search_q=q,
         status_filter=status_filter,
     )
 
 
-@app.route('/admin/webllm-settings', methods=['POST'])
-@admin_required
-def admin_webllm_settings():
+def _save_webllm_settings_form(setting_id: int, action_name: str, label: str, anchor: str):
     try:
-        saved = db.update_webllm_settings(request.form, updated_by=g.current_user["username"])
+        saved = db.update_webllm_settings(request.form, updated_by=g.current_user["username"], setting_id=setting_id)
         db.log_admin_action(
             g.current_user["id"],
             g.current_user["username"],
-            "UPDATE_WEBLLM_SETTINGS",
+            action_name,
             (
                 f"model={saved['model_id']}, temp={saved['temperature']}, "
                 f"max_tokens={saved['max_tokens']}, top_p={saved['top_p']}, "
-                f"rag={saved['enable_profile_rag']}"
+                f"flag={saved['enable_profile_rag']}"
             ),
         )
         flash(
-            f"WebLLM settings saved (Model: {saved['model_id']}, Temp: {saved['temperature']}, Max Tokens: {saved['max_tokens']}).",
+            f"{label} saved (Model: {saved['model_id']}, Temp: {saved['temperature']}, Max Tokens: {saved['max_tokens']}).",
             "success",
         )
     except Exception as exc:
-        flash(f"Failed to update WebLLM settings: {exc}", "danger")
-    return redirect(url_for("admin_resumes"))
+        flash(f"Failed to update {label}: {exc}", "danger")
+    return redirect(url_for("admin_resumes", _anchor=anchor))
+
+
+@app.route('/admin/webllm-settings', methods=['POST'])
+@admin_required
+def admin_webllm_settings():
+    return _save_webllm_settings_form(1, "UPDATE_WEBLLM_SETTINGS", "WebLLM Chat settings", "webllm-chat-section")
+
+
+@app.route('/admin/resume-webllm-settings', methods=['POST'])
+@admin_required
+def admin_resume_webllm_settings():
+    return _save_webllm_settings_form(
+        2,
+        "UPDATE_RESUME_WEBLLM_SETTINGS",
+        "Resume Upload WebLLM settings",
+        "resume-webllm-section",
+    )
+
+
+def _make_resume_update_token(resume_id: int) -> str:
+    secret = str(app.secret_key).encode("utf-8")
+    msg = f"widget-resume-update:{resume_id}".encode("utf-8")
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+
+
+def _verify_resume_update_token(resume_id: int, token: str) -> bool:
+    if not token:
+        return False
+    expected = _make_resume_update_token(resume_id)
+    return hmac.compare_digest(expected, str(token).strip())
+
+
+def _serialize_resume_record(rec: dict) -> dict:
+    out = dict(rec)
+    for dt_key in ("created_at", "updated_at"):
+        if out.get(dt_key) is not None and hasattr(out[dt_key], "isoformat"):
+            out[dt_key] = out[dt_key].isoformat()
+    return out
+
+
+@app.route('/api/resume-widget/config', methods=['GET'])
+def api_resume_widget_config():
+    cfg = db.get_resume_webllm_settings()
+    return jsonify({
+        "model_id": cfg["model_id"],
+        "temperature": cfg["temperature"],
+        "top_p": cfg["top_p"],
+        "max_tokens": cfg["max_tokens"],
+        "repetition_penalty": cfg["repetition_penalty"],
+        "approx_asset_size_label": cfg["approx_asset_size_label"],
+        "system_prompt": cfg["system_prompt"],
+        "allow_fallback": bool(cfg.get("enable_profile_rag", True)),
+    }), 200
+
+
+@app.route('/api/resumes/extract-text', methods=['POST'])
+def api_resumes_extract_text():
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        return jsonify({"ok": False, "error": "Please select a resume file to upload."}), 400
+    raw_bytes = uploaded.read(5 * 1024 * 1024 + 1)
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        return jsonify({"ok": False, "error": "File size exceeds 5 MB limit."}), 400
+
+    text = extract_text_from_uploaded_file(uploaded.filename, raw_bytes)
+    if not text or len(text.strip()) < 25:
+        return jsonify({
+            "ok": False,
+            "invalid_resume": True,
+            "error": "Rohit AI Agent: This is not a valid resume. Could not extract readable resume text from the file.",
+        }), 400
+    return jsonify({"ok": True, "filename": uploaded.filename, "text": text[:12000]}), 200
+
+
+@app.route('/api/resumes/ai-parse', methods=['POST'])
+def api_resumes_ai_parse():
+    payload = request.get_json(silent=True) or {}
+    resume_text = (payload.get("resume_text") or "").strip()
+    cfg = db.get_resume_webllm_settings()
+    if not cfg.get("enable_profile_rag", True):
+        return jsonify({
+            "ok": False,
+            "error": "Rohit AI Agent: Server fallback parser is disabled in Admin WebLLM settings. Please run in a WebGPU-enabled browser.",
+        }), 400
+
+    result = parse_resume_text_with_ai(
+        resume_text=resume_text,
+        system_prompt=cfg.get("system_prompt", ""),
+        temperature=float(cfg.get("temperature", 0.05)),
+        max_tokens=int(cfg.get("max_tokens", 900)),
+    )
+    return jsonify({"ok": True, "parsed": result["parsed"], "engine": result["engine"]}), 200
+
+
+@app.route('/api/resumes/upload-submit', methods=['POST'])
+def api_resumes_upload_submit():
+    payload = request.get_json(silent=True) or {}
+    raw_text = (payload.get("raw_text") or "").strip()
+    parser_engine = (payload.get("parser_engine") or "webllm").strip()[:40]
+    manual_confirmed = bool(payload.get("manual_confirmed"))
+
+    normalized = validate_and_normalize_resume_json(payload, raw_text="" if manual_confirmed else raw_text)
+    if not normalized.get("is_valid_resume"):
+        return jsonify({
+            "ok": False,
+            "invalid_resume": True,
+            "error": normalized.get("validation_reason")
+            or "Rohit AI Agent: This is not a valid resume. No valid candidate information was found.",
+        }), 400
+
+    missing_required = [f for f in ("full_name", "professional_title") if not normalized.get(f)]
+    missing_optional = [
+        f for f in RESUME_SCHEMA_FIELDS
+        if f not in ("full_name", "professional_title") and not normalized.get(f)
+    ]
+
+    if missing_required:
+        return jsonify({
+            "ok": True,
+            "saved": False,
+            "needs_manual_completion": True,
+            "missing_required": missing_required,
+            "missing_optional": missing_optional,
+            "extracted": {f: normalized.get(f, "") for f in RESUME_SCHEMA_FIELDS},
+            "message": "Rohit AI Agent detected a valid resume, but some required details were not found. Please add them below to save.",
+        }), 200
+
+    source_tag = "widget_webllm" if "webllm" in parser_engine.lower() else "widget_ai"
+    record_data = {f: normalized.get(f, "") for f in RESUME_SCHEMA_FIELDS}
+    record_data.update({
+        "resume_pdf_url": (payload.get("resume_pdf_url") or "").strip(),
+        "source": source_tag,
+        "status": "active",
+    })
+
+    created = db.create_resume(record_data, user_id=None)
+    try:
+        db.log_admin_action(
+            None,
+            "public_widget",
+            "WIDGET_UPLOAD_RESUME",
+            f"Saved resume id={created['id']} ({created['full_name']}) via {parser_engine}",
+        )
+    except Exception:
+        pass
+
+    return jsonify({
+        "ok": True,
+        "saved": True,
+        "resume_id": created["id"],
+        "update_token": _make_resume_update_token(created["id"]),
+        "resume": _serialize_resume_record(created),
+        "missing_fields": missing_optional,
+        "parser_engine": parser_engine,
+        "message": f"Resume #{created['id']} analyzed by Rohit AI Agent and saved successfully!",
+    }), 201
+
+
+@app.route('/api/resumes/upload-update/<int:resume_id>', methods=['POST'])
+def api_resumes_upload_update(resume_id: int):
+    payload = request.get_json(silent=True) or {}
+    token = (payload.get("update_token") or "").strip()
+    if not _verify_resume_update_token(resume_id, token):
+        return jsonify({"ok": False, "error": "Unauthorized or invalid update token."}), 403
+
+    existing = db.get_resume(resume_id)
+    if not existing:
+        return jsonify({"ok": False, "error": f"Resume #{resume_id} not found."}), 404
+
+    merged = {
+        f: (payload.get(f) if payload.get(f) is not None else existing.get(f, ""))
+        for f in RESUME_SCHEMA_FIELDS
+    }
+    if not str(merged["full_name"]).strip() or not str(merged["professional_title"]).strip():
+        return jsonify({"ok": False, "error": "Full Name and Professional Title are required."}), 400
+
+    merged["resume_pdf_url"] = (
+        payload.get("resume_pdf_url")
+        if payload.get("resume_pdf_url") is not None
+        else existing.get("resume_pdf_url", "")
+    )
+    merged["status"] = existing.get("status", "active")
+
+    updated = db.update_resume(resume_id, merged)
+    try:
+        db.log_admin_action(
+            None,
+            "public_widget",
+            "WIDGET_UPDATE_RESUME",
+            f"Updated missing fields for resume id={resume_id} ({updated['full_name']})",
+        )
+    except Exception:
+        pass
+
+    missing_remaining = [
+        f for f in RESUME_SCHEMA_FIELDS
+        if not str((updated or {}).get(f) or "").strip()
+    ]
+    return jsonify({
+        "ok": True,
+        "resume": _serialize_resume_record(updated),
+        "missing_fields": missing_remaining,
+        "message": f"Resume #{resume_id} details updated successfully!",
+    }), 200
 
 
 @app.route('/admin/resumes/add', methods=['POST'])
@@ -1267,16 +1662,28 @@ def admin_users_add():
     return redirect(url_for("admin_resumes"))
 
 
+def _base_export_meta(total_records: int, extra_rows: list = None) -> list:
+    rows = [
+        ("Exported By User ID", g.current_user["id"]),
+        ("Exported By Username", g.current_user["username"]),
+        ("User Role", g.current_user["role"]),
+        ("Database", db.get_db_config()["dbname"]),
+    ]
+    if extra_rows:
+        rows.extend(extra_rows)
+    rows.extend([
+        ("Total Records Exported", total_records),
+        ("Exported At (UTC)", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")),
+    ])
+    return rows
+
+
 @app.route('/admin/resumes/export', methods=['GET'])
 @admin_required
 def admin_resumes_export():
     q = (request.args.get("q") or "").strip()
     status_filter = (request.args.get("status") or "all").strip().lower()
     rows = db.list_resumes(search_q=q, status_filter=status_filter)
-
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Resumes Data"
 
     headers = [
         "ID",
@@ -1297,29 +1704,8 @@ def admin_resumes_export():
         "Created By",
         "Created At",
     ]
-
-    header_fill = PatternFill(start_color="0C2340", end_color="0C2340", fill_type="solid")
-    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    cell_font = Font(name="Calibri", size=10, color="0F172A")
-    thin_border = Border(
-        left=Side(style="thin", color="CBD5E1"),
-        right=Side(style="thin", color="CBD5E1"),
-        top=Side(style="thin", color="CBD5E1"),
-        bottom=Side(style="thin", color="CBD5E1"),
-    )
-
-    ws.append(headers)
-    ws.row_dimensions[1].height = 24
-    for col_idx in range(1, len(headers) + 1):
-        c = ws.cell(row=1, column=col_idx)
-        c.fill = header_fill
-        c.font = header_font
-        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        c.border = thin_border
-
-    for r in rows:
-        created_at_str = r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("created_at") else ""
-        ws.append([
+    data_rows = [
+        [
             r.get("id"),
             r.get("full_name", ""),
             r.get("professional_title", ""),
@@ -1336,44 +1722,16 @@ def admin_resumes_export():
             r.get("source", ""),
             r.get("status", ""),
             r.get("created_by_username") or f"user#{r.get('created_by_user_id') or ''}",
-            created_at_str,
-        ])
-
-    for row_idx in range(2, ws.max_row + 1):
-        for col_idx in range(1, len(headers) + 1):
-            c = ws.cell(row=row_idx, column=col_idx)
-            c.font = cell_font
-            c.alignment = Alignment(vertical="top", wrap_text=True)
-            c.border = thin_border
-
-    col_widths = [8, 28, 36, 26, 18, 24, 14, 42, 42, 48, 42, 42, 32, 14, 14, 16, 22]
-    for idx, width in enumerate(col_widths, start=1):
-        col_letter = ws.cell(row=1, column=idx).column_letter
-        ws.column_dimensions[col_letter].width = width
-
-    ws.freeze_panes = "A2"
-
-    # Second metadata sheet
-    meta_ws = wb.create_sheet("Export Metadata")
-    meta_ws.append(["Field", "Value"])
-    meta_rows = [
-        ("Exported By User ID", g.current_user["id"]),
-        ("Exported By Username", g.current_user["username"]),
-        ("User Role", g.current_user["role"]),
-        ("Database", db.get_db_config()["dbname"]),
-        ("Search Query", q or "(none)"),
-        ("Status Filter", status_filter),
-        ("Total Records Exported", len(rows)),
-        ("Exported At (UTC)", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")),
+            r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("created_at") else "",
+        ]
+        for r in rows
     ]
-    for mr in meta_rows:
-        meta_ws.append(list(mr))
-    meta_ws.column_dimensions["A"].width = 28
-    meta_ws.column_dimensions["B"].width = 45
-
-    output = io.BytesIO()
-    wb.save(output)
-    output.seek(0)
+    col_widths = [8, 28, 36, 26, 18, 24, 14, 42, 42, 48, 42, 42, 32, 14, 14, 16, 22]
+    meta_rows = _base_export_meta(
+        len(rows),
+        [("Search Query", q or "(none)"), ("Status Filter", status_filter)],
+    )
+    output = _build_excel_workbook("Resumes Data", headers, data_rows, col_widths, meta_rows)
 
     db.log_admin_action(
         g.current_user["id"],
@@ -1381,13 +1739,141 @@ def admin_resumes_export():
         "EXPORT_EXCEL",
         f"Exported {len(rows)} resume(s) (q='{q}', status='{status_filter}')",
     )
+    return _send_excel_response(output, "resumes_export")
 
-    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    return send_file(
-        output,
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        as_attachment=True,
-        download_name=f"rohitjain_resumes_export_{ts}.xlsx",
+
+@app.route('/admin/users/export', methods=['GET'])
+@super_admin_required
+def admin_users_export():
+    rows = db.list_users()
+    headers = [
+        "ID",
+        "Username",
+        "Full Name",
+        "Email",
+        "Role",
+        "Active",
+        "Created At",
+        "Last Login At",
+    ]
+    data_rows = [
+        [
+            u.get("id"),
+            u.get("username", ""),
+            u.get("full_name", ""),
+            u.get("email", ""),
+            u.get("role", ""),
+            "Yes" if u.get("is_active") else "No",
+            u["created_at"].strftime("%Y-%m-%d %H:%M:%S") if u.get("created_at") else "",
+            u["last_login_at"].strftime("%Y-%m-%d %H:%M:%S") if u.get("last_login_at") else "",
+        ]
+        for u in rows
+    ]
+    col_widths = [8, 22, 28, 32, 16, 10, 22, 22]
+    meta_rows = _base_export_meta(len(rows), [("Dataset", "Users (Super Admin Console)")])
+    output = _build_excel_workbook("Users Data", headers, data_rows, col_widths, meta_rows)
+
+    db.log_admin_action(
+        g.current_user["id"],
+        g.current_user["username"],
+        "EXPORT_USERS_EXCEL",
+        f"Exported {len(rows)} user(s)",
+    )
+    return _send_excel_response(output, "users_export")
+
+
+@app.route('/admin/audit-logs/export', methods=['GET'])
+@super_admin_required
+def admin_audit_logs_export():
+    rows = db.list_audit_logs(limit=None)
+    headers = [
+        "ID",
+        "User ID",
+        "Username",
+        "Action",
+        "Details",
+        "Created At",
+    ]
+    data_rows = [
+        [
+            log.get("id"),
+            log.get("user_id") or "",
+            log.get("username", ""),
+            log.get("action", ""),
+            log.get("details", ""),
+            log["created_at"].strftime("%Y-%m-%d %H:%M:%S") if log.get("created_at") else "",
+        ]
+        for log in rows
+    ]
+    col_widths = [10, 12, 22, 26, 60, 22]
+    meta_rows = _base_export_meta(len(rows), [("Dataset", "Admin Activity Logs")])
+    output = _build_excel_workbook("Admin Activity Logs", headers, data_rows, col_widths, meta_rows)
+
+    db.log_admin_action(
+        g.current_user["id"],
+        g.current_user["username"],
+        "EXPORT_AUDIT_LOGS_EXCEL",
+        f"Exported {len(rows)} audit log(s)",
+    )
+    return _send_excel_response(output, "audit_logs_export")
+
+
+@app.context_processor
+def inject_visitor_stats():
+    try:
+        return {"visitor_stats": db.get_visitor_counter_summary()}
+    except Exception:
+        return {"visitor_stats": {"unique_visitors": 0, "total_page_views": 0}}
+
+
+@app.route('/api/analytics/summary', methods=['GET'])
+def api_analytics_summary():
+    return jsonify(db.get_visitor_counter_summary())
+
+
+@app.route('/api/analytics/visit', methods=['POST'])
+def api_analytics_visit():
+    data = request.get_json(silent=True) or {}
+    visitor_token = (data.get("visitor_token") or "").strip()
+    page_path = (data.get("page_path") or "/").strip()
+    page_label = (data.get("page_label") or "").strip()
+    try:
+        stats = db.record_page_visit(visitor_token=visitor_token, page_path=page_path, page_label=page_label)
+        return jsonify(stats)
+    except Exception:
+        return jsonify(db.get_visitor_counter_summary())
+
+
+@app.route('/api/analytics/track', methods=['POST'])
+def api_analytics_track():
+    data = request.get_json(silent=True)
+    if data is None and request.data:
+        try:
+            data = json.loads(request.data.decode("utf-8"))
+        except Exception:
+            data = {}
+    data = data or {}
+    page_path = (data.get("page_path") or "/").strip()
+    items = data.get("items") or []
+    try:
+        db.record_analytics_batch(page_path=page_path, items=items)
+    except Exception:
+        pass
+    return jsonify({"ok": True})
+
+
+@app.route('/admin/analytics', methods=['GET'])
+@admin_required
+def admin_analytics():
+    page_filter = (request.args.get("page") or "all").strip()
+    search_q = (request.args.get("q") or "").strip()
+    analytics_data = db.get_analytics_dashboard_data(page_filter=page_filter, search_q=search_q)
+    return render_template(
+        "admin_analytics.html",
+        current_user=g.current_user,
+        analytics=analytics_data,
+        page_filter=page_filter,
+        search_q=search_q,
     )
 
 

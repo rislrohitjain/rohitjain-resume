@@ -1,0 +1,244 @@
+<!-- Website Visitor Counter + Section/Item Engagement Time Tracker -->
+<script>
+(function() {
+    if (window.__rohitAnalyticsMounted) return;
+    window.__rohitAnalyticsMounted = true;
+
+    var VISITOR_KEY = 'rohit_portfolio_visitor_token_v1';
+    function getVisitorToken() {
+        try {
+            var tok = localStorage.getItem(VISITOR_KEY);
+            if (!tok) {
+                tok = 'rv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem(VISITOR_KEY, tok);
+            }
+            return tok;
+        } catch (e) {
+            return 'rv-session';
+        }
+    }
+
+    var pagePath = window.location.pathname || '/';
+    var pageTitle = (document.title || 'Portfolio Page').split('|')[0].trim() || pagePath;
+    var visitorToken = getVisitorToken();
+
+    // Pending delta counters keyed by item_key -> { item_label, seconds, views }
+    var pending = {};
+    var seenViewKeys = {};
+
+    function ensureBucket(key, label) {
+        if (!pending[key]) {
+            pending[key] = { item_key: key, item_label: label || key, seconds: 0, views: 0 };
+        } else if (label && pending[key].item_label === key) {
+            pending[key].item_label = label;
+        }
+        return pending[key];
+    }
+
+    function markItemView(key, label) {
+        if (!key) return;
+        var b = ensureBucket(key, label);
+        b.views += 1;
+    }
+
+    function addItemSecond(key, label) {
+        if (!key) return;
+        var b = ensureBucket(key, label);
+        b.seconds += 1;
+        if (!seenViewKeys[key]) {
+            seenViewKeys[key] = true;
+            if (b.views === 0) b.views = 1;
+        }
+    }
+
+    var SECTION_LABELS = {
+        'sec-services': 'Section: Services & Hiring',
+        'sec-projects': 'Section: Enterprise Projects',
+        'sec-events': 'Section: Honors & Events',
+        'sec-skills': 'Section: Technical Stack',
+        'sec-agents': 'Section: 19-Agent AI Team',
+        'sec-milestones': 'Section: Career & Education',
+        'sec-studio': 'Section: Studio & Map',
+        'sec-contact': 'Section: Direct Contact',
+        'sec-help': 'Section: FAQ Help Center'
+    };
+
+    function getActiveItems() {
+        var active = [];
+        // 1. Whole page
+        active.push({ key: '__page__', label: pageTitle + ' (' + pagePath + ')' });
+
+        // 2. Active main section tab on /
+        var activeSection = document.querySelector('#mainSectionTabContent > .tab-pane.active, #mainSectionTabContent > .tab-pane.show');
+        if (activeSection && activeSection.id) {
+            var secKey = 'section:' + activeSection.id.replace(/^sec-/, '');
+            active.push({ key: secKey, label: SECTION_LABELS[activeSection.id] || ('Section: ' + activeSection.id) });
+
+            // 3. Active project sub-tab if Projects section is active
+            if (activeSection.id === 'sec-projects') {
+                var activeProj = document.querySelector('#projectTabContent > .tab-pane.active, #projectTabContent > .tab-pane.show');
+                if (activeProj && activeProj.id) {
+                    var projId = activeProj.id.replace(/^pane-/, '');
+                    var projBtn = document.getElementById('tab-btn-' + projId);
+                    var projTitle = projBtn ? projBtn.innerText.replace(/#\d+\s*$/, '').trim() : projId;
+                    active.push({ key: 'project:' + projId, label: 'Project: ' + projTitle });
+                }
+            }
+        }
+
+        // 4. Floating Ask Rohit AI chat widget if open
+        var chatPanel = document.getElementById('rohitAiChatPanel');
+        if (chatPanel && chatPanel.classList.contains('open')) {
+            active.push({ key: 'widget:ask-rohit-ai', label: 'Ask Rohit AI Widget' });
+        }
+
+        // 5. Client AI Support page sections/items
+        if (pagePath === '/client-ai-support') {
+            var chatBody = document.getElementById('clientChatBody');
+            if (chatBody && !chatBody.classList.contains('d-none')) {
+                active.push({ key: 'client-ai:chat-box', label: 'Client AI: WebLLM + WebMCP Chat Box' });
+            }
+            var pipeBody = document.getElementById('pipelineBody');
+            if (pipeBody && !pipeBody.classList.contains('d-none')) {
+                active.push({ key: 'client-ai:pipeline', label: 'Client AI: 5-Stage Boot Pipeline' });
+            }
+            var gpuBody = document.getElementById('webgpuSpecsBody');
+            if (gpuBody && !gpuBody.classList.contains('d-none')) {
+                active.push({ key: 'client-ai:webgpu-specs', label: 'Client AI: WebGPU Hardware Specs' });
+            }
+        }
+
+        // 6. Explicitly marked [data-track-item] blocks visible in viewport
+        document.querySelectorAll('[data-track-item]').forEach(function(el) {
+            if (el.offsetParent === null) return;
+            var rect = el.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight)) {
+                var k = el.getAttribute('data-track-item');
+                var lbl = el.getAttribute('data-track-label') || k;
+                if (k) active.push({ key: k, label: lbl });
+            }
+        });
+
+        return active;
+    }
+
+    function updateVisitorCounterDom(stats) {
+        if (!stats) return;
+        if (typeof stats.unique_visitors === 'number') {
+            document.querySelectorAll('.js-site-visitors-count').forEach(function(el) {
+                el.textContent = stats.unique_visitors.toLocaleString();
+            });
+        }
+        if (typeof stats.total_page_views === 'number') {
+            document.querySelectorAll('.js-site-views-count').forEach(function(el) {
+                el.textContent = stats.total_page_views.toLocaleString();
+            });
+        }
+    }
+
+    function recordInitialVisit() {
+        fetch('/api/analytics/visit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                visitor_token: visitorToken,
+                page_path: pagePath,
+                page_label: pageTitle + ' (' + pagePath + ')'
+            })
+        })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+            if (data) updateVisitorCounterDom(data);
+        })
+        .catch(function() {});
+
+        // Seed initial active section/item views once
+        getActiveItems().forEach(function(item) {
+            if (item.key !== '__page__') {
+                seenViewKeys[item.key] = true;
+                markItemView(item.key, item.label);
+            }
+        });
+    }
+
+    function flushAnalytics(useBeacon) {
+        var keys = Object.keys(pending);
+        if (keys.length === 0) return;
+        var batch = [];
+        keys.forEach(function(k) {
+            var item = pending[k];
+            if (item && (item.seconds > 0 || item.views > 0)) {
+                batch.push(item);
+            }
+        });
+        pending = {};
+        if (batch.length === 0) return;
+
+        var payloadStr = JSON.stringify({
+            visitor_token: visitorToken,
+            page_path: pagePath,
+            items: batch
+        });
+
+        if (useBeacon && navigator.sendBeacon) {
+            try {
+                var blob = new Blob([payloadStr], { type: 'application/json' });
+                if (navigator.sendBeacon('/api/analytics/track', blob)) return;
+            } catch (e) {}
+        }
+
+        fetch('/api/analytics/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payloadStr,
+            keepalive: true
+        }).catch(function() {});
+    }
+
+    // Track 1s active tick only when browser tab is visible
+    setInterval(function() {
+        if (document.visibilityState !== 'visible') return;
+        var items = getActiveItems();
+        items.forEach(function(it) {
+            addItemSecond(it.key, it.label);
+        });
+    }, 1000);
+
+    // Track explicit tab / nav / item clicks cleanly
+    document.addEventListener('shown.bs.tab', function(e) {
+        var target = e.target;
+        if (!target) return;
+        var bsTarget = target.getAttribute('data-bs-target') || '';
+        if (bsTarget.indexOf('#sec-') === 0) {
+            var id = bsTarget.slice(1);
+            markItemView('section:' + id.replace(/^sec-/, ''), SECTION_LABELS[id] || ('Section: ' + id));
+        } else if (bsTarget.indexOf('#pane-') === 0) {
+            var pid = bsTarget.slice(6);
+            var label = target.innerText.replace(/#\d+\s*$/, '').trim() || pid;
+            markItemView('project:' + pid, 'Project: ' + label);
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        var tracked = e.target && e.target.closest ? e.target.closest('[data-track-click]') : null;
+        if (tracked) {
+            var k = tracked.getAttribute('data-track-click');
+            var lbl = tracked.getAttribute('data-track-label') || k;
+            if (k) markItemView(k, lbl);
+        }
+    });
+
+    // Periodic flush + exit flush
+    setInterval(function() { flushAnalytics(false); }, 10000);
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') flushAnalytics(true);
+    });
+    window.addEventListener('pagehide', function() { flushAnalytics(true); });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', recordInitialVisit);
+    } else {
+        recordInitialVisit();
+    }
+})();
+</script>

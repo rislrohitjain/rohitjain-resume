@@ -538,6 +538,9 @@
             <span id="totalBootTimePill" class="status-pill font-mono">
                 <i class="bi bi-stopwatch-fill text-info"></i> Boot: -- ms
             </span>
+            <span class="status-pill font-mono" title="Live Website Visitors">
+                <i class="bi bi-people-fill text-info"></i> Visitors: <span class="js-site-visitors-count">{{ visitor_stats.unique_visitors if visitor_stats else 0 }}</span>
+            </span>
             <button type="button" id="clearCacheBtn" class="btn btn-sm btn-outline-danger font-mono rounded-pill px-3" onclick="clearLocalModelCache()">
                 <i class="bi bi-trash3 me-1"></i> Clear Local Model Cache
             </button>
@@ -1247,7 +1250,7 @@
                 return;
             }
             if (currentStreamingBubble) {
-                currentStreamingBubble.innerHTML = renderSimpleMarkdown(currentStreamingRawText);
+                currentStreamingBubble.innerHTML = renderSimpleMarkdown(cleanLlmResponseText(currentStreamingRawText));
                 scrollChatBottom();
             }
             return;
@@ -1255,8 +1258,9 @@
         if (type === 'chat_done') {
             state.isGenerating = false;
             toggleGeneratingUi(false);
+            const finalClean = cleanLlmResponseText(payload.fullText || currentStreamingRawText);
             if (!state.loopAborted && currentStreamingBubble) {
-                currentStreamingBubble.innerHTML = renderSimpleMarkdown(payload.fullText || currentStreamingRawText);
+                currentStreamingBubble.innerHTML = renderSimpleMarkdown(finalClean);
             }
             document.getElementById('tokensPerSecStat').textContent = payload.tokensPerSec ?? '0.0';
             document.getElementById('lastLatencyStat').textContent = payload.latencyMs ?? '--';
@@ -1326,6 +1330,23 @@
         if (/(.{6,30})\1{3,}/.test(s)) return true;
         if (/Experience\s*\(In-Person\)/i.test(s) && /Experience\s*\(Online\)/i.test(s)) return true;
         return false;
+    }
+
+    function cleanLlmResponseText(text) {
+        let out = String(text || '').trim();
+        if (!out) return '';
+        const fillerPatterns = [
+            /I['’]ve added the code to your response\.?/gi,
+            /Please go ahead and paste it into this chat[^.\n]*\.?/gi,
+            /(?:,?\s*or )?use Ctrl\+Enter on your keyboard[^.\n]*\.?/gi,
+            /to copy it directly\.?/gi,
+            /^(?:Based on|According to) the (?:provided|above) (?:information|context|facts)[,:]?\s*/gim,
+            /^I['’]ve been provided with the following information[^.\n]*\.?\s*/gim
+        ];
+        for (const pat of fillerPatterns) {
+            out = out.replace(pat, '');
+        }
+        return out.replace(/\n{3,}/g, '\n\n').trim();
     }
 
     function isExperienceTableQuery(text) {
@@ -1999,17 +2020,11 @@
         } else if (isExperienceTableQuery(userPrompt)) {
             const tableMd = buildVerifiedExperienceTableMarkdown(toolResults);
             if (tableMd) {
-                replyText = tableMd + `\n\n*Verified directly via client-side WebMCP \`search_rohit_profile()\` (${state.engineReady ? 'exact structured table' : 'Browser-Local WebMCP + RAG'}).*`;
+                replyText = tableMd;
             }
         }
         if (!replyText) {
             const parts = [];
-            if (isFollowUpPrompt(userPrompt) && state.messages.length >= 2) {
-                const prevUser = state.messages.filter((m) => m.role === 'user').slice(-1)[0];
-                if (prevUser) {
-                    parts.push(`*Continuing context from:* \`${prevUser.content.slice(0, 90)}${prevUser.content.length > 90 ? '...' : ''}\``);
-                }
-            }
             for (const entry of (toolResults || [])) {
                 const out = entry.output || {};
                 if (entry.tool === 'search_rohit_profile' && Array.isArray(out.matchedFacts)) {
@@ -2028,8 +2043,6 @@
             if (parts.length === 0) {
                 parts.push(`No matching local facts were found. Reach Rohit Jain directly via **Call / WhatsApp +91 89469 19241** or **engrohitjain5@gmail.com**.`);
             }
-            const modeNote = reasonLabel || (state.webgpuSupported ? 'approve WebGPU assets above for generative streaming' : 'WebGPU unavailable in this browser');
-            parts.push(`\n*Mode: Browser-Local WebMCP + RAG (${modeNote}).*`);
             replyText = parts.join('\n\n');
         }
 
@@ -2134,7 +2147,7 @@
         if (plainCtx) {
             systemPrompt += '\n\nRelevant Verified Context:\n' + plainCtx;
         }
-        systemPrompt += '\nRespond directly using clean Markdown bullet points or a clean Markdown table when requested. Never output raw JSON, never repeat digits/words, and never discuss pricing.';
+        systemPrompt += '\nAnswer directly with verified facts only. Never add extra intro/closing filler, copy/paste remarks, Ctrl+Enter mentions, raw JSON, or references to prompts/context. Never repeat digits/words and never discuss pricing.';
 
         const turns = Number(WEBLLM_SETTINGS.context_window_turns || 10);
         const convo = [
@@ -2151,10 +2164,11 @@
                 maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 600),
                 repetitionPenalty: Math.max(1.15, Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.15)),
             });
-            const replyText = (done && done.fullText) ? done.fullText : currentStreamingRawText;
-            if (state.loopAborted || hasRepetitionCorruption(replyText)) {
+            const rawReply = (done && done.fullText) ? done.fullText : currentStreamingRawText;
+            const replyText = cleanLlmResponseText(rawReply);
+            if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText) {
                 botDiv.remove();
-                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'anti-hallucination guard recovered verified response');
+                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory);
             } else {
                 attachCopyButton(botDiv, () => replyText);
                 if (pushToHistory && replyText) {
@@ -2166,11 +2180,12 @@
         } catch (err) {
             if (state.loopAborted) {
                 botDiv.remove();
-                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'anti-hallucination guard recovered verified response');
-            } else if (pushToHistory && currentStreamingRawText && currentStreamingRawText.trim().length > 0 && !hasRepetitionCorruption(currentStreamingRawText)) {
-                attachCopyButton(botDiv, () => currentStreamingRawText.trim());
+                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory);
+            } else if (pushToHistory && cleanLlmResponseText(currentStreamingRawText).length > 0 && !hasRepetitionCorruption(currentStreamingRawText)) {
+                const cleanPartial = cleanLlmResponseText(currentStreamingRawText);
+                attachCopyButton(botDiv, () => cleanPartial);
                 state.messages.push({ role: 'user', content: userPrompt });
-                state.messages.push({ role: 'assistant', content: currentStreamingRawText.trim() });
+                state.messages.push({ role: 'assistant', content: cleanPartial });
                 saveChatHistory();
             } else {
                 botDiv.textContent = 'Inference stopped or failed: ' + err.message;
@@ -2243,6 +2258,8 @@
     runInspectionPipeline();
 })();
 </script>
+
+{% include 'partials/visitor_tracker.html' %}
 
 </body>
 </html>

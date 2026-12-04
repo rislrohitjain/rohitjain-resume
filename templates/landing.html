@@ -143,7 +143,7 @@
     </nav>
 
     {% if page_type == 'services' %}
-    <section class="site-card p-4 p-md-5 mb-4">
+    <section class="site-card p-4 p-md-5 mb-4" data-track-item="landing:services-overview" data-track-label="Services Overview">
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
                 <span class="badge bg-primary-subtle text-primary font-mono mb-2 px-3 py-2 rounded-pill">Jaipur, Rajasthan, India &bull; Serving India &amp; Worldwide</span>
@@ -179,7 +179,7 @@
     <section class="row g-4">
         {% for svc in user.services %}
         <div class="col-lg-6">
-            <div class="site-card p-4 h-100">
+            <div class="site-card p-4 h-100" data-track-item="service:{{ svc.id }}" data-track-label="Service: {{ svc.title }}">
                 <h2 class="h5 fw-bold mb-2"><i class="bi {{ svc.icon }} text-primary me-2"></i>{{ svc.title }}</h2>
                 <p class="small text-secondary mb-3">{{ svc.tagline }}</p>
                 <ul class="small mb-3">
@@ -194,7 +194,7 @@
     </section>
 
     {% elif page_type == 'service_detail' %}
-    <article class="site-card p-4 p-md-5 mb-4">
+    <article class="site-card p-4 p-md-5 mb-4" data-track-item="service-detail:{{ service_page.slug }}" data-track-label="Service Page: {{ service_page.h1 }}">
         <div class="row align-items-center g-4 mb-4">
             <div class="col-lg-8">
                 <span class="badge bg-primary-subtle text-primary font-mono mb-2 px-3 py-2 rounded-pill">{{ service_page.badge }}</span>
@@ -234,7 +234,7 @@
         <div class="row g-4">
             {% for proj in user.projects %}
             <div class="col-12">
-                <div class="p-4 rounded-3 bg-light border">
+                <div class="p-4 rounded-3 bg-light border" data-track-item="project:{{ proj.id }}" data-track-label="Project: {{ proj.title }}">
                     <span class="badge bg-primary-subtle text-primary font-mono mb-2">{{ proj.badge }}</span>
                     <h2 class="h5 fw-bold mb-2">{{ proj.title }}</h2>
                     <p class="small text-secondary mb-3">{{ proj.summary }}</p>
@@ -289,8 +289,15 @@
             <a href="/services/python-ai-automation-india" class="text-warning text-decoration-none">Python &amp; AI India</a>
             <a href="/services/agentic-ai-rag-development" class="text-warning text-decoration-none">Agentic AI &amp; RAG</a>
             <a href="/projects" class="text-warning text-decoration-none">Projects</a>
+            <a href="/client-ai-support" class="text-info text-decoration-none">WebLLM + WebMCP AI</a>
             <a href="/contact" class="text-warning text-decoration-none">Contact</a>
             <a href="/login" class="text-info text-decoration-none">Admin Login</a>
+        </div>
+        <div class="mb-2">
+            <span class="badge bg-secondary bg-opacity-25 border border-info text-info font-mono px-2 py-1" style="font-size: 0.74rem;">
+                <i class="bi bi-people-fill me-1"></i> Visitors: <span class="js-site-visitors-count">{{ visitor_stats.unique_visitors if visitor_stats else 0 }}</span>
+                &bull; Page Views: <span class="js-site-views-count">{{ visitor_stats.total_page_views if visitor_stats else 0 }}</span>
+            </span>
         </div>
         <div class="text-secondary" style="font-size: 0.76rem;">
             Some workflows and content on this site use AI and can make mistakes. Please verify critical details directly.
@@ -298,5 +305,6 @@
     </div>
 </footer>
 {% include 'partials/chat_widget.html' %}
+{% include 'partials/visitor_tracker.html' %}
 </body>
 </html>

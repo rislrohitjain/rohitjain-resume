@@ -32,6 +32,9 @@
             </a>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="{{ url_for('admin_analytics') }}" class="btn btn-sm btn-info text-dark fw-bold font-mono">
+                <i class="bi bi-bar-chart-line-fill me-1"></i> Analytics
+            </a>
             <a href="/" class="btn btn-sm btn-outline-light font-mono">View Portfolio</a>
             <a href="{{ url_for('logout') }}" class="btn btn-sm btn-warning text-dark fw-bold font-mono">
                 <i class="bi bi-box-arrow-right me-1"></i> Logout
@@ -57,7 +60,7 @@
         <div class="col-6 col-md-3">
             <div class="admin-card p-3">
                 <div class="small font-mono text-muted">Total Resumes</div>
-                <div class="fs-3 fw-bold text-primary">{{ resumes|length }}</div>
+                <div class="fs-3 fw-bold text-primary">{{ resumes_pag.total }}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
@@ -80,9 +83,68 @@
         </div>
     </div>
 
+    {% macro render_pagination(pag, page_param, per_page_param, anchor_id, item_label) %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="small font-mono text-muted">
+                Showing {{ pag.start_idx }}&ndash;{{ pag.end_idx }} of {{ pag.total }} {{ item_label }}
+                (Page {{ pag.page }} of {{ pag.total_pages }})
+            </span>
+            <form method="GET" action="{{ url_for('admin_resumes') }}#{{ anchor_id }}" class="d-inline-flex align-items-center gap-1">
+                <input type="hidden" name="{{ page_param }}" value="1">
+                {% if search_q %}<input type="hidden" name="q" value="{{ search_q }}">{% endif %}
+                {% if status_filter and status_filter != 'all' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+                {% if page_param != 'resumes_page' %}<input type="hidden" name="resumes_page" value="{{ resumes_pag.page }}">{% endif %}
+                {% if per_page_param != 'resumes_per_page' %}<input type="hidden" name="resumes_per_page" value="{{ resumes_pag.per_page }}">{% endif %}
+                {% if current_user.role == 'super_admin' %}
+                    {% if page_param != 'users_page' %}<input type="hidden" name="users_page" value="{{ users_pag.page }}">{% endif %}
+                    {% if per_page_param != 'users_per_page' %}<input type="hidden" name="users_per_page" value="{{ users_pag.per_page }}">{% endif %}
+                    {% if page_param != 'logs_page' %}<input type="hidden" name="logs_page" value="{{ logs_pag.page }}">{% endif %}
+                    {% if per_page_param != 'logs_per_page' %}<input type="hidden" name="logs_per_page" value="{{ logs_pag.per_page }}">{% endif %}
+                {% endif %}
+                <label class="small font-mono text-muted mb-0" for="select-{{ per_page_param }}">Rows:</label>
+                <select id="select-{{ per_page_param }}" name="{{ per_page_param }}" class="form-select form-select-sm font-mono py-0" style="width: auto;" onchange="this.form.submit()">
+                    {% for opt in per_page_options %}
+                    <option value="{{ opt }}" {% if pag.per_page == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        {% if pag.total_pages > 1 %}
+        <nav aria-label="{{ item_label }} pagination">
+            <ul class="pagination pagination-sm mb-0 font-mono">
+                <li class="page-item {% if not pag.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ page_url(_anchor=anchor_id, **{page_param: pag.page - 1}) if pag.has_prev else '#' }}" aria-label="Previous">&laquo;</a>
+                </li>
+                {% for p in pag.pages %}
+                    {% if p is none %}
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                    {% else %}
+                    <li class="page-item {% if p == pag.page %}active{% endif %}">
+                        <a class="page-link" href="{{ page_url(_anchor=anchor_id, **{page_param: p}) }}">{{ p }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not pag.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ page_url(_anchor=anchor_id, **{page_param: pag.page + 1}) if pag.has_next else '#' }}" aria-label="Next">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    {% endmacro %}
+
     <!-- Filter & Action Bar -->
     <div class="admin-card p-3 p-md-4 mb-4">
-        <form method="GET" action="{{ url_for('admin_resumes') }}" class="row g-2 align-items-end">
+        <form method="GET" action="{{ url_for('admin_resumes') }}#resumes-section" class="row g-2 align-items-end">
+            <input type="hidden" name="resumes_page" value="1">
+            <input type="hidden" name="resumes_per_page" value="{{ resumes_pag.per_page }}">
+            {% if current_user.role == 'super_admin' %}
+            <input type="hidden" name="users_page" value="{{ users_pag.page }}">
+            <input type="hidden" name="users_per_page" value="{{ users_pag.per_page }}">
+            <input type="hidden" name="logs_page" value="{{ logs_pag.page }}">
+            <input type="hidden" name="logs_per_page" value="{{ logs_pag.per_page }}">
+            {% endif %}
             <div class="col-md-5">
                 <label class="form-label small font-mono fw-bold mb-1">Search Resumes</label>
                 <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm font-mono" placeholder="Search by name, title, email, skills, location...">
@@ -102,7 +164,7 @@
                 </button>
                 <a href="{{ url_for('admin_resumes') }}" class="btn btn-sm btn-outline-secondary font-mono">Reset</a>
                 <a href="{{ url_for('admin_resumes_export', q=search_q, status=status_filter) }}" class="btn btn-sm btn-success fw-bold font-mono">
-                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel (.xlsx)
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Resumes (.xlsx)
                 </a>
                 <button type="button" class="btn btn-sm btn-dark fw-bold font-mono" data-bs-toggle="modal" data-bs-target="#addResumeModal">
                     <i class="bi bi-plus-circle me-1"></i> Add Resume
@@ -112,10 +174,15 @@
     </div>
 
     <!-- Resumes Listing Table -->
-    <div class="admin-card p-3 p-md-4 mb-4">
+    <div id="resumes-section" class="admin-card p-3 p-md-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <h5 class="fw-bold mb-0"><i class="bi bi-table text-primary me-2"></i>Resumes Data Listing</h5>
-            <span class="small font-mono text-muted">Showing {{ resumes|length }} record(s)</span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="small font-mono text-muted">Showing {{ resumes_pag.start_idx }}&ndash;{{ resumes_pag.end_idx }} of {{ resumes_pag.total }} record(s)</span>
+                <a href="{{ url_for('admin_resumes_export', q=search_q, status=status_filter) }}" class="btn btn-sm btn-outline-success fw-bold font-mono">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+                </a>
+            </div>
         </div>
         <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle mb-0">
@@ -163,6 +230,9 @@
                             <span class="badge bg-secondary font-mono">archived</span>
                             {% else %}
                             <span class="badge bg-success font-mono">{{ r.status }}</span>
+                            {% endif %}
+                            {% if r.source %}
+                            <div class="mt-1"><span class="badge bg-light text-dark border font-mono" style="font-size: 0.65rem;">{{ r.source }}</span></div>
                             {% endif %}
                         </td>
                         <td class="small font-mono text-muted">
@@ -264,9 +334,9 @@
                 </tbody>
             </table>
         </div>
+        {{ render_pagination(resumes_pag, 'resumes_page', 'resumes_per_page', 'resumes-section', 'record(s)') }}
     </div>
 
-    <!-- Client Machine AI (WebLLM) Tuning & Grounding Settings -->
     {% set known_models = [
         ('SmolLM2-360M-Instruct-q4f16_1-MLC', '~230 MB (376 MB VRAM) — Ultra-Fast Small Recommended'),
         ('SmolLM2-135M-Instruct-q0f16-MLC', '~270 MB (360 MB VRAM) — Smallest 135M'),
@@ -278,30 +348,39 @@
         ('Phi-3.5-mini-instruct-q4f16_1-MLC', '~2.2 GB (3.6 GB VRAM) — Phi 3.5 Mini')
     ] %}
     {% set known_model_ids = known_models|map(attribute=0)|list %}
-    <div class="admin-card p-3 p-md-4 mb-4">
+
+    <script>
+        function syncAssetLabelFromPreset(sel, targetInputId) {
+            var opt = sel.options[sel.selectedIndex];
+            var sz = opt ? opt.getAttribute('data-size') : '';
+            var inp = document.getElementById(targetInputId);
+            if (sz && inp) inp.value = sz;
+        }
+    </script>
+
+    {% macro render_webllm_card(section_id, icon_cls, title, subtitle, action_url, cfg, test_url, test_label, switch_label, prompt_label, save_label, prefix) %}
+    <div id="{{ section_id }}" class="admin-card p-3 p-md-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
                 <h5 class="fw-bold mb-0">
-                    <i class="bi bi-sliders text-info me-2"></i>Client Machine AI (WebLLM) Model &amp; Response Tuning
+                    <i class="bi {{ icon_cls }} me-2"></i>{{ title }}
                 </h5>
-                <div class="small font-mono text-muted">
-                    Controls browser WebGPU model, temperature, response length (`max_tokens`), top-p, repetition penalty, and grounded portfolio RAG on <code>/client-ai-support</code>.
-                </div>
+                <div class="small font-mono text-muted">{{ subtitle|safe }}</div>
             </div>
-            <a href="/client-ai-support" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark font-mono">
-                <i class="bi bi-box-arrow-up-right me-1"></i> Test /client-ai-support
+            <a href="{{ test_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark font-mono">
+                <i class="bi bi-box-arrow-up-right me-1"></i> {{ test_label }}
             </a>
         </div>
 
-        <form method="POST" action="{{ url_for('admin_webllm_settings') }}" class="row g-3">
+        <form method="POST" action="{{ action_url }}" class="row g-3">
             <div class="col-md-5">
                 <label class="form-label small font-mono fw-bold mb-1">WebLLM Model Preset</label>
-                <select name="model_id" id="adminWebllmModelSelect" class="form-select form-select-sm font-mono" onchange="syncAssetLabelFromPreset(this)">
+                <select name="model_id" id="{{ prefix }}WebllmModelSelect" class="form-select form-select-sm font-mono" onchange="syncAssetLabelFromPreset(this, '{{ prefix }}AssetSizeInput')">
                     {% for m_id, m_desc in known_models %}
-                    <option value="{{ m_id }}" data-size="{{ m_desc.split(' — ')[0] }}" {% if webllm_settings.model_id == m_id %}selected{% endif %}>{{ m_id }} ({{ m_desc }})</option>
+                    <option value="{{ m_id }}" data-size="{{ m_desc.split(' — ')[0] }}" {% if cfg.model_id == m_id %}selected{% endif %}>{{ m_id }} ({{ m_desc }})</option>
                     {% endfor %}
-                    {% if webllm_settings.model_id not in known_model_ids %}
-                    <option value="{{ webllm_settings.model_id }}" data-size="{{ webllm_settings.approx_asset_size_label }}" selected>{{ webllm_settings.model_id }} (Custom)</option>
+                    {% if cfg.model_id not in known_model_ids %}
+                    <option value="{{ cfg.model_id }}" data-size="{{ cfg.approx_asset_size_label }}" selected>{{ cfg.model_id }} (Custom)</option>
                     {% endif %}
                 </select>
             </div>
@@ -311,73 +390,103 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label small font-mono fw-bold mb-1">Approx Asset Size Label</label>
-                <input type="text" name="approx_asset_size_label" id="adminAssetSizeInput" value="{{ webllm_settings.approx_asset_size_label }}" class="form-control form-control-sm font-mono" placeholder="~230 MB (376 MB VRAM)">
+                <input type="text" name="approx_asset_size_label" id="{{ prefix }}AssetSizeInput" value="{{ cfg.approx_asset_size_label }}" class="form-control form-control-sm font-mono" placeholder="~1.05 GB (1.6 GB VRAM)">
             </div>
-            <script>
-                function syncAssetLabelFromPreset(sel) {
-                    var opt = sel.options[sel.selectedIndex];
-                    var sz = opt ? opt.getAttribute('data-size') : '';
-                    var inp = document.getElementById('adminAssetSizeInput');
-                    if (sz && inp) inp.value = sz;
-                }
-            </script>
 
             <div class="col-md-2 col-sm-6">
                 <label class="form-label small font-mono fw-bold mb-1">Temperature (0–1.5)</label>
-                <input type="number" step="0.05" min="0" max="1.5" name="temperature" value="{{ webllm_settings.temperature }}" class="form-control form-control-sm font-mono" required>
+                <input type="number" step="0.05" min="0" max="1.5" name="temperature" value="{{ cfg.temperature }}" class="form-control form-control-sm font-mono" required>
             </div>
             <div class="col-md-2 col-sm-6">
                 <label class="form-label small font-mono fw-bold mb-1">Response Length (Tokens)</label>
-                <input type="number" step="10" min="64" max="2048" name="max_tokens" value="{{ webllm_settings.max_tokens }}" class="form-control form-control-sm font-mono" required>
+                <input type="number" step="10" min="64" max="2048" name="max_tokens" value="{{ cfg.max_tokens }}" class="form-control form-control-sm font-mono" required>
             </div>
             <div class="col-md-2 col-sm-6">
                 <label class="form-label small font-mono fw-bold mb-1">Top-P (0.1–1.0)</label>
-                <input type="number" step="0.05" min="0.1" max="1.0" name="top_p" value="{{ webllm_settings.top_p }}" class="form-control form-control-sm font-mono" required>
+                <input type="number" step="0.05" min="0.1" max="1.0" name="top_p" value="{{ cfg.top_p }}" class="form-control form-control-sm font-mono" required>
             </div>
             <div class="col-md-2 col-sm-6">
                 <label class="form-label small font-mono fw-bold mb-1">Repetition Penalty</label>
-                <input type="number" step="0.02" min="1.0" max="1.5" name="repetition_penalty" value="{{ webllm_settings.repetition_penalty }}" class="form-control form-control-sm font-mono" required>
+                <input type="number" step="0.02" min="1.0" max="1.5" name="repetition_penalty" value="{{ cfg.repetition_penalty }}" class="form-control form-control-sm font-mono" required>
             </div>
             <div class="col-md-2 col-sm-6">
                 <label class="form-label small font-mono fw-bold mb-1">History Turns (1–20)</label>
-                <input type="number" step="1" min="1" max="20" name="context_window_turns" value="{{ webllm_settings.context_window_turns }}" class="form-control form-control-sm font-mono" required>
+                <input type="number" step="1" min="1" max="20" name="context_window_turns" value="{{ cfg.context_window_turns }}" class="form-control form-control-sm font-mono" required>
             </div>
             <div class="col-md-2 col-sm-6 d-flex align-items-end">
                 <div class="form-check form-switch mb-1">
-                    <input class="form-check-input" type="checkbox" id="enableProfileRagSwitch" name="enable_profile_rag" value="1" {% if webllm_settings.enable_profile_rag %}checked{% endif %}>
-                    <label class="form-check-label small font-mono fw-bold" for="enableProfileRagSwitch">Profile RAG Grounding</label>
+                    <input class="form-check-input" type="checkbox" id="{{ prefix }}Switch" name="enable_profile_rag" value="1" {% if cfg.enable_profile_rag %}checked{% endif %}>
+                    <label class="form-check-label small font-mono fw-bold" for="{{ prefix }}Switch">{{ switch_label }}</label>
                 </div>
             </div>
 
             <div class="col-12">
-                <label class="form-label small font-mono fw-bold mb-1">Grounded System Prompt (Prevents Hallucinations)</label>
-                <textarea name="system_prompt" rows="6" class="form-control form-control-sm font-mono" required>{{ webllm_settings.system_prompt }}</textarea>
+                <label class="form-label small font-mono fw-bold mb-1">{{ prompt_label }}</label>
+                <textarea name="system_prompt" rows="6" class="form-control form-control-sm font-mono" required>{{ cfg.system_prompt }}</textarea>
                 <div class="small text-muted font-mono mt-1">
-                    Last updated by: <strong>{{ webllm_settings.updated_by or 'system' }}</strong>
+                    Last updated by: <strong>{{ cfg.updated_by or 'system' }}</strong>
                 </div>
             </div>
 
             <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <button type="submit" class="btn btn-sm btn-primary font-mono fw-bold">
-                    <i class="bi bi-save-fill me-1"></i> Save WebLLM Tuning Settings
+                    <i class="bi bi-save-fill me-1"></i> {{ save_label }}
                 </button>
-                <button type="submit" name="reset_default" value="1" class="btn btn-sm btn-outline-secondary font-mono" onclick="return confirm('Reset WebLLM settings back to verified defaults?');">
+                <button type="submit" name="reset_default" value="1" class="btn btn-sm btn-outline-secondary font-mono" onclick="return confirm('Reset these WebLLM settings back to verified defaults?');">
                     <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Verified Defaults
                 </button>
             </div>
         </form>
     </div>
+    {% endmacro %}
+
+    <!-- Upload Resume Widget AI (WebLLM) Model Settings -->
+    {{ render_webllm_card(
+        'resume-webllm-section',
+        'bi-file-earmark-arrow-up-fill text-warning',
+        'Upload Resume Widget — WebLLM Model & Parser Settings',
+        'Controls browser WebLLM model, temperature, max tokens, and JSON extraction prompt for the floating right-side <code>Upload Resume</code> widget.',
+        url_for('admin_resume_webllm_settings'),
+        resume_webllm_settings,
+        '/',
+        'Open Site Widget',
+        'AI Fallback (No WebGPU)',
+        'Resume JSON Extraction System Prompt',
+        'Save Resume WebLLM Settings',
+        'resume'
+    ) }}
+
+    <!-- Client Machine AI (WebLLM) Tuning & Grounding Settings -->
+    {{ render_webllm_card(
+        'webllm-chat-section',
+        'bi-sliders text-info',
+        'Client Machine AI (WebLLM) Model & Response Tuning',
+        'Controls browser WebGPU model, temperature, response length (<code>max_tokens</code>), top-p, repetition penalty, and grounded portfolio RAG on <code>/client-ai-support</code>.',
+        url_for('admin_webllm_settings'),
+        webllm_settings,
+        '/client-ai-support',
+        'Test /client-ai-support',
+        'Profile RAG Grounding',
+        'Grounded System Prompt (Prevents Hallucinations)',
+        'Save WebLLM Tuning Settings',
+        'chat'
+    ) }}
 
     {% if current_user.role == 'super_admin' %}
     <div class="row g-4">
         <!-- Super Admin User Management -->
         <div class="col-lg-6">
-            <div class="admin-card p-3 p-md-4 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+            <div id="users-section" class="admin-card p-3 p-md-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h6 class="fw-bold mb-0"><i class="bi bi-shield-lock-fill text-warning me-2"></i>Users (Super Admin Console)</h6>
-                    <button type="button" class="btn btn-sm btn-outline-dark font-mono" data-bs-toggle="modal" data-bs-target="#addUserModal">+ Add User</button>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <a href="{{ url_for('admin_users_export') }}" class="btn btn-sm btn-success fw-bold font-mono">
+                            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-dark font-mono" data-bs-toggle="modal" data-bs-target="#addUserModal">+ Add User</button>
+                    </div>
                 </div>
-                <div class="table-responsive">
+                <div class="table-responsive flex-grow-1">
                     <table class="table table-sm table-bordered mb-0">
                         <thead>
                             <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Last Login</th></tr>
@@ -391,34 +500,50 @@
                                 <td><span class="badge {% if u.role == 'super_admin' %}bg-danger{% else %}bg-primary{% endif %} font-mono">{{ u.role }}</span></td>
                                 <td class="small font-mono">{{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else '—' }}</td>
                             </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Audit Log -->
-        <div class="col-lg-6">
-            <div class="admin-card p-3 p-md-4 h-100">
-                <h6 class="fw-bold mb-3"><i class="bi bi-journal-text text-info me-2"></i>Recent Admin Activity Logs</h6>
-                <div class="table-responsive">
-                    <table class="table table-sm table-bordered mb-0">
-                        <thead>
-                            <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
-                        </thead>
-                        <tbody>
-                            {% for log in audit_logs %}
+                            {% else %}
                             <tr>
-                                <td class="small font-mono">{{ log.created_at.strftime('%m-%d %H:%M') if log.created_at else '' }}</td>
-                                <td class="small font-mono">{{ log.username }}</td>
-                                <td><span class="badge bg-dark font-mono">{{ log.action }}</span></td>
-                                <td class="small">{{ log.details }}</td>
+                                <td colspan="5" class="text-center py-3 text-muted font-mono">No user records found.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {{ render_pagination(users_pag, 'users_page', 'users_per_page', 'users-section', 'user(s)') }}
+            </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="col-lg-6">
+            <div id="audit-logs-section" class="admin-card p-3 p-md-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-journal-text text-info me-2"></i>Admin Activity Logs</h6>
+                    <a href="{{ url_for('admin_audit_logs_export') }}" class="btn btn-sm btn-success fw-bold font-mono">
+                        <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+                    </a>
+                </div>
+                <div class="table-responsive flex-grow-1">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead>
+                            <tr><th>ID</th><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for log in audit_logs %}
+                            <tr>
+                                <td class="small font-mono fw-bold">#{{ log.id }}</td>
+                                <td class="small font-mono text-nowrap">{{ log.created_at.strftime('%m-%d %H:%M') if log.created_at else '' }}</td>
+                                <td class="small font-mono">{{ log.username }}</td>
+                                <td><span class="badge bg-dark font-mono">{{ log.action }}</span></td>
+                                <td class="small">{{ log.details }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-3 text-muted font-mono">No activity logs recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {{ render_pagination(logs_pag, 'logs_page', 'logs_per_page', 'audit-logs-section', 'log(s)') }}
             </div>
         </div>
     </div>

@@ -87,7 +87,7 @@
     }
     .rohit-msg-bot {
         align-self: flex-start;
-        max-width: 90%;
+        max-width: 92%;
         background: rgba(30, 41, 59, 0.85);
         color: #f1f5f9;
         border: 1px solid rgba(148, 163, 184, 0.22);
@@ -95,8 +95,49 @@
         border-radius: 14px 14px 14px 4px;
         font-size: 0.84rem;
         line-height: 1.5;
-        white-space: pre-wrap;
         word-break: break-word;
+    }
+    .rohit-msg-bot-body {
+        white-space: normal;
+        word-break: break-word;
+    }
+    .rohit-msg-bot-body .rohit-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin: 6px 0;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(15, 23, 42, 0.9);
+    }
+    .rohit-msg-bot-body table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.74rem;
+        min-width: 340px;
+    }
+    .rohit-msg-bot-body th,
+    .rohit-msg-bot-body td {
+        padding: 5px 8px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        text-align: left;
+        vertical-align: top;
+    }
+    .rohit-msg-bot-body th {
+        background: rgba(37, 99, 235, 0.25);
+        color: #93c5fd;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .rohit-msg-bot-body code {
+        background: rgba(56, 189, 248, 0.15);
+        color: #7dd3fc;
+        padding: 1px 4px;
+        border-radius: 4px;
+        font-size: 0.82em;
+    }
+    .rohit-msg-bot-body ul {
+        margin: 4px 0 6px 16px;
+        padding: 0;
     }
     .rohit-chip {
         background: rgba(30, 41, 59, 0.9);
@@ -445,6 +486,52 @@
         try { recognition.start(); } catch (e) {}
     };
 
+    function escapeWidgetHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderWidgetMarkdown(text) {
+        var lines = escapeWidgetHtml(text).split('\n');
+        var out = [];
+        var i = 0;
+        function isRow(line) { return /^\s*\|.+\|\s*$/.test(line); }
+        function isSep(line) { return /^\s*\|[\s:\-\|]+\|\s*$/.test(line) && line.indexOf('-') !== -1; }
+        function splitRow(line) {
+            return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function(c) { return c.trim(); });
+        }
+        while (i < lines.length) {
+            if (isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])) {
+                var headers = splitRow(lines[i]);
+                i += 2;
+                var bodyRows = [];
+                while (i < lines.length && isRow(lines[i])) {
+                    bodyRows.push(splitRow(lines[i]));
+                    i++;
+                }
+                var ths = headers.map(function(h) { return '<th>' + h + '</th>'; }).join('');
+                var trs = bodyRows.map(function(row) {
+                    var tds = headers.map(function(_, idx) { return '<td>' + (row[idx] || '') + '</td>'; }).join('');
+                    return '<tr>' + tds + '</tr>';
+                }).join('');
+                out.push('<div class="rohit-table-wrap"><table><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table></div>');
+            } else {
+                out.push(lines[i]);
+                i++;
+            }
+        }
+        var html = out.join('\n');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/(?:^|\n)[\-\*]\s+(.*)/g, '\n<li>$1</li>');
+        html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+        html = html.replace(/<\/ul>\s*<ul>/g, '');
+        return html.replace(/\n/g, '<br>');
+    }
+
     function renderMessages() {
         var container = document.getElementById('rohitAiMessages');
         if (!container) return;
@@ -463,7 +550,12 @@
             }
 
             var textEl = document.createElement('div');
-            textEl.textContent = msg.content;
+            if (msg.role === 'assistant') {
+                textEl.className = 'rohit-msg-bot-body';
+                textEl.innerHTML = renderWidgetMarkdown(msg.content);
+            } else {
+                textEl.textContent = msg.content;
+            }
             bubble.appendChild(textEl);
 
             if (msg.role === 'assistant') {
@@ -586,3 +678,4 @@
     loadHistory();
 })();
 </script>
+{% include 'partials/resume_upload_widget.html' %}

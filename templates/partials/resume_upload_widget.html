@@ -1,0 +1,896 @@
+<!-- Floating Right-Side "Upload Resume (Rohit AI)" Widget & Modal -->
+<style>
+    .rohit-resume-launcher {
+        position: fixed;
+        bottom: 138px;
+        right: 16px;
+        z-index: 1054;
+        background: linear-gradient(135deg, rgba(12, 35, 64, 0.96), rgba(30, 58, 138, 0.94));
+        color: #f8fafc;
+        border: 1px solid rgba(251, 191, 36, 0.55);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.5), 0 0 0 1px rgba(251, 191, 36, 0.15);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rohit-resume-launcher:hover {
+        transform: translateY(-2px) scale(1.03);
+        color: #ffffff;
+        box-shadow: 0 16px 34px rgba(2, 6, 23, 0.68), 0 0 16px rgba(251, 191, 36, 0.3);
+    }
+    @media (min-width: 768px) {
+        .rohit-resume-launcher { bottom: 146px; right: 24px; }
+    }
+    .rohit-resume-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1085;
+        background: rgba(2, 6, 23, 0.76);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        overflow-y: auto;
+    }
+    .rohit-resume-backdrop.open {
+        display: flex;
+    }
+    .rohit-resume-dialog {
+        width: 100%;
+        max-width: 680px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0b1220;
+        color: #e2e8f0;
+        border: 1px solid rgba(96, 165, 250, 0.38);
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75);
+    }
+    .rohit-resume-header {
+        background: linear-gradient(135deg, #0f172a, #0c2340);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 14px 18px;
+    }
+    .rohit-resume-body {
+        padding: 18px;
+        overflow-y: auto;
+        flex: 1 1 auto;
+    }
+    .ur-dropzone {
+        display: block;
+        border: 2px dashed rgba(56, 189, 248, 0.45);
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.72);
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .ur-dropzone:hover, .ur-dropzone.dragover {
+        border-color: #fbbf24;
+        background: rgba(30, 41, 59, 0.88);
+    }
+    .ur-field-card {
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+    }
+    .ur-field-card.missing {
+        border-color: rgba(245, 158, 11, 0.55);
+        background: rgba(120, 53, 15, 0.18);
+    }
+    .ur-input-missing {
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 0 0.15rem rgba(245, 158, 11, 0.25) !important;
+    }
+</style>
+
+<!-- Floating Right Upload Resume Widget Button -->
+<button type="button"
+        id="rohitResumeLauncherBtn"
+        class="btn rohit-resume-launcher rounded-pill px-3 py-2 d-flex align-items-center gap-2 font-mono fw-bold"
+        onclick="openUploadResumeModal()"
+        aria-label="Upload Resume via Rohit AI Agent">
+    <i class="bi bi-file-earmark-arrow-up-fill text-warning"></i>
+    <span>Upload Resume</span>
+    <span class="badge bg-warning text-dark rounded-pill" style="font-size: 0.62rem;">AI</span>
+</button>
+
+<!-- Popup Modal -->
+<div id="rohitResumeModal" class="rohit-resume-backdrop" role="dialog" aria-modal="true" aria-labelledby="rohitResumeModalTitle" aria-hidden="true">
+    <div class="rohit-resume-dialog">
+        <div class="rohit-resume-header d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <img src="/images/rohit-jain-profile.webp" alt="Rohit AI Agent" width="38" height="38" class="rounded-circle border border-warning flex-shrink-0" style="width: 38px; height: 38px; object-fit: cover;">
+                <div class="min-w-0">
+                    <h6 id="rohitResumeModalTitle" class="mb-0 fw-bold text-white text-truncate">
+                        Rohit AI Agent &mdash; Upload Resume
+                    </h6>
+                    <div class="font-mono text-info text-truncate" style="font-size: 0.68rem;">
+                        WebLLM (<span id="urConfigModelBadge">Loading model...</span>) &bull; Smart JSON Extraction
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" onclick="closeUploadResumeModal()" aria-label="Close modal">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="rohit-resume-body">
+            <!-- Step 1: Upload & Submit -->
+            <div id="urUploadSection">
+                <div id="urErrorAlert" class="alert alert-danger d-none font-mono small mb-3" role="alert">
+                    <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Rohit AI Agent Validation Error</div>
+                    <div id="urErrorText"></div>
+                    <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
+                        <button type="button" id="urRetryBtn" class="btn btn-sm btn-danger font-mono fw-bold py-1 px-2" style="font-size: 0.74rem;" onclick="retryUploadResume()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Retry
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger font-mono py-1 px-2" style="font-size: 0.74rem;" onclick="chooseAnotherResumeFile()">
+                            <i class="bi bi-folder2-open me-1"></i> Choose Another File
+                        </button>
+                    </div>
+                </div>
+
+                <label for="urFileInput" id="urDropzone" class="ur-dropzone mb-3">
+                    <input type="file" id="urFileInput" class="d-none" accept=".pdf,.docx,.txt,.md,.rtf,.csv,.json" onchange="handleUrFileChange(event)">
+                    <i class="bi bi-cloud-arrow-up-fill text-warning fs-1 d-block mb-2"></i>
+                    <div class="fw-bold text-white mb-1">Choose or Drop Your Resume Here</div>
+                    <div class="small font-mono text-secondary">Supports PDF, DOCX, TXT, MD, RTF (Max 5 MB)</div>
+                </label>
+
+                <div id="urSelectedFileBox" class="d-none mb-3 p-2 px-3 rounded-3 d-flex align-items-center justify-content-between gap-2" style="background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);">
+                    <div class="d-flex align-items-center gap-2 min-w-0 font-mono small">
+                        <i class="bi bi-file-earmark-check-fill text-success fs-5"></i>
+                        <span id="urSelectedFileName" class="text-white text-truncate"></span>
+                        <span id="urSelectedFileSize" class="text-secondary flex-shrink-0"></span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 font-mono" onclick="clearUrSelectedFile()" title="Remove file">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+
+                <!-- Live WebLLM / AI Progress -->
+                <div id="urProgressBox" class="d-none mb-3 p-3 rounded-3" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);">
+                    <div class="d-flex justify-content-between align-items-center mb-1 font-mono small">
+                        <span id="urProgressTitle" class="text-info fw-bold">Initializing Rohit AI Agent...</span>
+                        <span id="urProgressPct" class="text-warning fw-bold">10%</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 8px; background: rgba(148, 163, 184, 0.2);">
+                        <div id="urProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 10%;"></div>
+                    </div>
+                    <div id="urProgressDetail" class="small font-mono text-secondary">Preparing document...</div>
+                    <div id="urSkipWrap" class="d-none mt-2 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                        <span class="small font-mono text-warning" style="font-size: 0.7rem;">First-time WebLLM browser model download in progress.</span>
+                        <button type="button" id="urSkipDownloadBtn" class="btn btn-sm btn-outline-warning font-mono py-0 px-2" style="font-size: 0.72rem;" onclick="skipWebLlmDownloadAndUseInstantAi()">
+                            Use Instant AI Parse
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-mono px-3" onclick="closeUploadResumeModal()">Cancel</button>
+                    <button type="button" id="urSubmitBtn" class="btn btn-sm btn-warning text-dark fw-bold font-mono px-4" onclick="submitUploadedResume()" disabled>
+                        <i class="bi bi-send-check-fill me-1"></i> Submit Resume
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Saved Success & Optional Manual Update -->
+            <div id="urResultSection" class="d-none">
+                <div id="urResultBanner" class="alert alert-success font-mono small mb-3">
+                    <div class="fw-bold" id="urResultHeadline"></div>
+                    <div id="urResultSubtext" class="mt-1"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <span class="small font-mono fw-bold text-info text-uppercase">Extracted Resume JSON</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="urRetryParseBtn" class="btn btn-sm btn-outline-info font-mono py-1 px-2" style="font-size: 0.72rem;" onclick="retryFromResultView()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Retry AI Parse
+                        </button>
+                        <button type="button" id="urToggleManualBtn" class="btn btn-sm btn-outline-warning font-mono py-1 px-2" style="font-size: 0.72rem;" onclick="toggleUrManualForm()">
+                            <i class="bi bi-pencil-square me-1"></i> Manual Update / Add Missing Info
+                        </button>
+                    </div>
+                </div>
+
+                <div id="urSummaryGrid" class="row g-2 mb-3"></div>
+
+                <!-- Manual Update / Completion Form -->
+                <form id="urManualForm" class="d-none p-3 rounded-3 mb-3" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.45);" onsubmit="event.preventDefault(); saveUrManualUpdate();">
+                    <div class="fw-bold font-mono text-warning small mb-2">
+                        <i class="bi bi-pencil-fill me-1"></i> Add Missing Details or Update Information
+                    </div>
+                    <div id="urManualFeedback" class="alert d-none small font-mono py-2 px-3 mb-2"></div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Full Name *</label>
+                            <input type="text" id="urField_full_name" class="form-control form-control-sm bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Professional Title *</label>
+                            <input type="text" id="urField_professional_title" class="form-control form-control-sm bg-dark text-white border-secondary" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small font-mono text-light mb-1">Email</label>
+                            <input type="email" id="urField_email" class="form-control form-control-sm bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small font-mono text-light mb-1">Phone</label>
+                            <input type="text" id="urField_phone" class="form-control form-control-sm bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small font-mono text-light mb-1">Years Experience</label>
+                            <input type="text" id="urField_years_experience" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="e.g. 5+ Years">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Location</label>
+                            <input type="text" id="urField_location" class="form-control form-control-sm bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Services Offered</label>
+                            <input type="text" id="urField_services_offered" class="form-control form-control-sm bg-dark text-white border-secondary">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small font-mono text-light mb-1">Primary Skills</label>
+                            <textarea id="urField_primary_skills" rows="2" class="form-control form-control-sm bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small font-mono text-light mb-1">Summary</label>
+                            <textarea id="urField_summary" rows="2" class="form-control form-control-sm bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Projects Summary</label>
+                            <textarea id="urField_projects_summary" rows="2" class="form-control form-control-sm bg-dark text-white border-secondary"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small font-mono text-light mb-1">Experience Summary</label>
+                            <textarea id="urField_experience_summary" rows="2" class="form-control form-control-sm bg-dark text-white border-secondary"></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="submit" id="urManualSaveBtn" class="btn btn-sm btn-success fw-bold font-mono px-3">
+                            <i class="bi bi-check-circle-fill me-1"></i> Save Information
+                        </button>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-info font-mono" onclick="resetUrModalState()">
+                        <i class="bi bi-arrow-repeat me-1"></i> Upload Another Resume
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary font-mono px-3" onclick="closeUploadResumeModal()">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var FIELD_LABELS = [
+        ['full_name', 'Full Name'],
+        ['professional_title', 'Professional Title'],
+        ['email', 'Email'],
+        ['phone', 'Phone'],
+        ['location', 'Location'],
+        ['years_experience', 'Experience'],
+        ['primary_skills', 'Primary Skills'],
+        ['services_offered', 'Services Offered'],
+        ['summary', 'Summary'],
+        ['projects_summary', 'Projects Summary'],
+        ['experience_summary', 'Experience Summary']
+    ];
+
+    var urState = {
+        file: null,
+        config: null,
+        worker: null,
+        pendingReqs: new Map(),
+        skipWebLlmRequested: false,
+        savedResumeId: null,
+        updateToken: '',
+        extractedData: {},
+        rawText: '',
+        parserEngine: 'webllm'
+    };
+
+    function escapeUrHtml(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function loadUrConfig() {
+        try {
+            var res = await fetch('/api/resume-widget/config');
+            if (res.ok) {
+                urState.config = await res.json();
+                var badge = document.getElementById('urConfigModelBadge');
+                if (badge && urState.config.model_id) {
+                    badge.textContent = urState.config.model_id;
+                }
+            }
+        } catch (e) {}
+        if (!urState.config) {
+            urState.config = {
+                model_id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
+                temperature: 0.05,
+                top_p: 0.9,
+                max_tokens: 900,
+                repetition_penalty: 1.08,
+                allow_fallback: true,
+                system_prompt: ''
+            };
+        }
+        return urState.config;
+    }
+
+    window.openUploadResumeModal = function() {
+        var modal = document.getElementById('rohitResumeModal');
+        if (!modal) return;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        loadUrConfig();
+    };
+
+    window.closeUploadResumeModal = function() {
+        var modal = document.getElementById('rohitResumeModal');
+        if (!modal) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+    };
+
+    var backdropEl = document.getElementById('rohitResumeModal');
+    if (backdropEl) {
+        backdropEl.addEventListener('click', function(e) {
+            if (e.target === backdropEl) closeUploadResumeModal();
+        });
+    }
+
+    var dropzoneEl = document.getElementById('urDropzone');
+    if (dropzoneEl) {
+        ['dragenter', 'dragover'].forEach(function(ev) {
+            dropzoneEl.addEventListener(ev, function(e) {
+                e.preventDefault();
+                dropzoneEl.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(function(ev) {
+            dropzoneEl.addEventListener(ev, function(e) {
+                e.preventDefault();
+                dropzoneEl.classList.remove('dragover');
+            });
+        });
+        dropzoneEl.addEventListener('drop', function(e) {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+                selectUrFile(e.dataTransfer.files[0]);
+            }
+        });
+    }
+
+    function selectUrFile(file) {
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showUrError('File exceeds 5 MB limit. Please upload a smaller resume file.');
+            return;
+        }
+        hideUrError();
+        urState.file = file;
+        urState.savedResumeId = null;
+        urState.updateToken = '';
+        var box = document.getElementById('urSelectedFileBox');
+        var nameEl = document.getElementById('urSelectedFileName');
+        var sizeEl = document.getElementById('urSelectedFileSize');
+        var btn = document.getElementById('urSubmitBtn');
+        if (nameEl) nameEl.textContent = file.name;
+        if (sizeEl) sizeEl.textContent = '(' + Math.max(1, Math.round(file.size / 1024)) + ' KB)';
+        if (box) box.classList.remove('d-none');
+        if (btn) btn.disabled = false;
+    }
+
+    window.handleUrFileChange = function(evt) {
+        var f = evt.target && evt.target.files && evt.target.files[0];
+        if (f) selectUrFile(f);
+    };
+
+    window.clearUrSelectedFile = function() {
+        urState.file = null;
+        var inp = document.getElementById('urFileInput');
+        var box = document.getElementById('urSelectedFileBox');
+        var btn = document.getElementById('urSubmitBtn');
+        if (inp) inp.value = '';
+        if (box) box.classList.add('d-none');
+        if (btn) btn.disabled = true;
+    };
+
+    window.resetUrModalState = function() {
+        urState.savedResumeId = null;
+        urState.updateToken = '';
+        urState.extractedData = {};
+        urState.rawText = '';
+        urState.skipWebLlmRequested = false;
+        clearUrSelectedFile();
+        hideUrError();
+        setUrProgress(false);
+        document.getElementById('urUploadSection').classList.remove('d-none');
+        document.getElementById('urResultSection').classList.add('d-none');
+        document.getElementById('urManualForm').classList.add('d-none');
+    };
+
+    function showUrError(msg) {
+        var el = document.getElementById('urErrorAlert');
+        var txt = document.getElementById('urErrorText');
+        var retryBtn = document.getElementById('urRetryBtn');
+        if (txt) txt.textContent = msg;
+        if (retryBtn) retryBtn.classList.toggle('d-none', !urState.file);
+        if (el) el.classList.remove('d-none');
+    }
+
+    window.chooseAnotherResumeFile = function() {
+        hideUrError();
+        clearUrSelectedFile();
+        var inp = document.getElementById('urFileInput');
+        if (inp) inp.click();
+    };
+
+    window.retryUploadResume = function() {
+        hideUrError();
+        urState.skipWebLlmRequested = false;
+        urState.pendingReqs.clear();
+        if (urState.worker) {
+            try { urState.worker.terminate(); } catch (e) {}
+            urState.worker = null;
+        }
+        if (!urState.file) {
+            var inp = document.getElementById('urFileInput');
+            if (inp) inp.click();
+            return;
+        }
+        submitUploadedResume();
+    };
+
+    window.retryFromResultView = function() {
+        if (!urState.file) {
+            resetUrModalState();
+            return;
+        }
+        document.getElementById('urResultSection').classList.add('d-none');
+        document.getElementById('urUploadSection').classList.remove('d-none');
+        retryUploadResume();
+    };
+
+    function hideUrError() {
+        var el = document.getElementById('urErrorAlert');
+        if (el) el.classList.add('d-none');
+    }
+
+    function setUrProgress(visible, pct, title, detail, showSkip) {
+        var box = document.getElementById('urProgressBox');
+        if (!box) return;
+        box.classList.toggle('d-none', !visible);
+        if (!visible) return;
+        var bar = document.getElementById('urProgressBar');
+        var pctEl = document.getElementById('urProgressPct');
+        var titleEl = document.getElementById('urProgressTitle');
+        var detailEl = document.getElementById('urProgressDetail');
+        var skipWrap = document.getElementById('urSkipWrap');
+        if (bar && pct !== undefined) bar.style.width = pct + '%';
+        if (pctEl && pct !== undefined) pctEl.textContent = Math.round(pct) + '%';
+        if (titleEl && title) titleEl.textContent = title;
+        if (detailEl && detail) detailEl.textContent = detail;
+        if (skipWrap) skipWrap.classList.toggle('d-none', !showSkip);
+    }
+
+    function loadScriptOnce(src) {
+        return new Promise(function(resolve, reject) {
+            var existing = document.querySelector('script[src="' + src + '"]');
+            if (existing) { resolve(); return; }
+            var s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    async function extractTextClientOrServer(file) {
+        var name = (file.name || '').toLowerCase();
+        if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.json') || name.endsWith('.rtf')) {
+            var txt = await file.text();
+            if (name.endsWith('.rtf')) {
+                txt = txt.replace(/\\[a-zA-Z]+\d*\s?|[{}]/g, ' ').replace(/\s+/g, ' ');
+            }
+            if (txt && txt.trim().length >= 25) return txt.trim();
+        }
+
+        if (name.endsWith('.pdf')) {
+            try {
+                await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+                if (window.pdfjsLib) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    var buf = await file.arrayBuffer();
+                    var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+                    var pages = [];
+                    var maxPages = Math.min(pdf.numPages, 10);
+                    for (var i = 1; i <= maxPages; i++) {
+                        var page = await pdf.getPage(i);
+                        var tc = await page.getTextContent();
+                        var lineParts = [];
+                        var pageLines = [];
+                        var lastY = null;
+                        (tc.items || []).forEach(function(it) {
+                            var s = String(it.str || '');
+                            var y = (it.transform && it.transform.length >= 6) ? Math.round(it.transform[5] / 3) : null;
+                            if (lastY !== null && y !== null && Math.abs(y - lastY) >= 1 && lineParts.length > 0) {
+                                pageLines.push(lineParts.join(' ').replace(/\s+/g, ' ').trim());
+                                lineParts = [];
+                            }
+                            if (s.trim()) lineParts.push(s.trim());
+                            if (it.hasEOL && lineParts.length > 0) {
+                                pageLines.push(lineParts.join(' ').replace(/\s+/g, ' ').trim());
+                                lineParts = [];
+                            }
+                            if (y !== null) lastY = y;
+                        });
+                        if (lineParts.length > 0) {
+                            pageLines.push(lineParts.join(' ').replace(/\s+/g, ' ').trim());
+                        }
+                        pages.push(pageLines.filter(Boolean).join('\n'));
+                    }
+                    var joined = pages.join('\n').trim();
+                    if (joined.length >= 25) return joined;
+                }
+            } catch (e) {}
+        }
+
+        if (name.endsWith('.docx')) {
+            try {
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+                if (window.mammoth) {
+                    var ab = await file.arrayBuffer();
+                    var res = await window.mammoth.extractRawText({ arrayBuffer: ab });
+                    if (res && res.value && res.value.trim().length >= 25) return res.value.trim();
+                }
+            } catch (e) {}
+        }
+
+        // Fallback to backend extractor
+        var fd = new FormData();
+        fd.append('file', file);
+        var apiRes = await fetch('/api/resumes/extract-text', { method: 'POST', body: fd });
+        var data = await apiRes.json();
+        if (!apiRes.ok || !data.ok) {
+            throw new Error(data.error || 'Rohit AI Agent: This is not a valid resume.');
+        }
+        return data.text;
+    }
+
+    function ensureUrWorker() {
+        if (urState.worker) return urState.worker;
+        var w = new Worker('/static/js/web-llm.worker.js', { type: 'module' });
+        w.onmessage = function(ev) {
+            var msg = ev.data || {};
+            var type = msg.type;
+            var requestId = msg.requestId;
+            var payload = msg.payload || {};
+            if (type === 'init_progress') {
+                var p = Math.round((payload.progress || 0) * 100);
+                setUrProgress(
+                    true,
+                    Math.min(72, 20 + Math.round(p * 0.5)),
+                    'Loading WebLLM (' + (urState.config.model_id || '') + ')',
+                    (payload.text || 'Preparing WebGPU assets...') + ' (' + p + '%)',
+                    !payload.cached && Boolean(urState.config.allow_fallback)
+                );
+                return;
+            }
+            if (type === 'cache_status' && urState.pendingReqs.has(requestId)) {
+                var ce = urState.pendingReqs.get(requestId);
+                if (ce.type === 'check_cache') {
+                    urState.pendingReqs.delete(requestId);
+                    ce.resolve(payload);
+                }
+                return;
+            }
+            if ((type === 'init_done' || type === 'chat_done') && urState.pendingReqs.has(requestId)) {
+                var entry = urState.pendingReqs.get(requestId);
+                urState.pendingReqs.delete(requestId);
+                entry.resolve(payload);
+                return;
+            }
+            if (type === 'error' && urState.pendingReqs.has(requestId)) {
+                var errEntry = urState.pendingReqs.get(requestId);
+                urState.pendingReqs.delete(requestId);
+                errEntry.reject(new Error(payload.message || 'WebLLM worker error'));
+            }
+        };
+        w.onerror = function() {
+            urState.pendingReqs.forEach(function(entry) {
+                entry.reject(new Error('WebLLM worker failed to load.'));
+            });
+            urState.pendingReqs.clear();
+        };
+        urState.worker = w;
+        return w;
+    }
+
+    function postUrWorker(type, payload) {
+        var w = ensureUrWorker();
+        var reqId = 'ur-' + type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        return new Promise(function(resolve, reject) {
+            urState.pendingReqs.set(reqId, { resolve: resolve, reject: reject, type: type });
+            w.postMessage({ type: type, requestId: reqId, payload: payload });
+        });
+    }
+
+    window.skipWebLlmDownloadAndUseInstantAi = function() {
+        urState.skipWebLlmRequested = true;
+        urState.pendingReqs.forEach(function(entry) {
+            entry.reject(new Error('Switched to Instant AI Parse'));
+        });
+        urState.pendingReqs.clear();
+        if (urState.worker) {
+            try { urState.worker.terminate(); } catch (e) {}
+            urState.worker = null;
+        }
+    };
+
+    function parseJsonFromLlm(rawText) {
+        var s = String(rawText || '').trim();
+        s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        var start = s.indexOf('{');
+        var end = s.lastIndexOf('}');
+        if (start === -1 || end <= start) return null;
+        try {
+            return JSON.parse(s.slice(start, end + 1));
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function extractJsonViaWebLlm(resumeText, cfg) {
+        if (!navigator.gpu) throw new Error('WebGPU unavailable');
+        var adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+        if (!adapter) throw new Error('No WebGPU adapter');
+
+        setUrProgress(true, 22, 'Checking WebLLM browser cache...', 'Model: ' + cfg.model_id, false);
+        var cacheInfo = await postUrWorker('check_cache', { modelId: cfg.model_id });
+        if (urState.skipWebLlmRequested) throw new Error('Skipped WebLLM download');
+
+        await postUrWorker('init', { modelId: cfg.model_id });
+        if (urState.skipWebLlmRequested) throw new Error('Skipped WebLLM download');
+
+        setUrProgress(true, 76, 'WebLLM analyzing resume into JSON...', 'Running local WebGPU inference (' + cfg.model_id + ')', false);
+        var chatRes = await postUrWorker('chat', {
+            messages: [
+                { role: 'system', content: cfg.system_prompt || 'Extract resume details as JSON.' },
+                { role: 'user', content: 'Resume document text:\n\n' + resumeText.slice(0, 6500) }
+            ],
+            temperature: Number(cfg.temperature ?? 0.05),
+            topP: Number(cfg.top_p ?? 0.9),
+            maxTokens: Number(cfg.max_tokens ?? 900),
+            repetitionPenalty: Number(cfg.repetition_penalty ?? 1.08)
+        });
+        var parsed = parseJsonFromLlm(chatRes.fullText);
+        if (!parsed || typeof parsed !== 'object') {
+            throw new Error('WebLLM returned non-JSON output');
+        }
+        return { parsed: parsed, engine: 'webllm:' + cfg.model_id, cached: Boolean(cacheInfo && cacheInfo.cached) };
+    }
+
+    window.submitUploadedResume = async function() {
+        if (!urState.file) return;
+        hideUrError();
+        urState.skipWebLlmRequested = false;
+        var submitBtn = document.getElementById('urSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+            var cfg = await loadUrConfig();
+            setUrProgress(true, 12, 'Reading uploaded file...', 'Extracting text from ' + urState.file.name, false);
+            var resumeText = await extractTextClientOrServer(urState.file);
+            urState.rawText = resumeText;
+
+            var parsedResult = null;
+            try {
+                var webllmOut = await extractJsonViaWebLlm(resumeText, cfg);
+                parsedResult = webllmOut.parsed;
+                urState.parserEngine = webllmOut.engine;
+            } catch (webllmErr) {
+                if (!cfg.allow_fallback) {
+                    throw webllmErr;
+                }
+                setUrProgress(true, 78, 'Rohit AI Agent parsing resume into JSON...', 'Running intelligent resume structure & validation engine...', false);
+                var aiRes = await fetch('/api/resumes/ai-parse', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ resume_text: resumeText })
+                });
+                var aiJson = await aiRes.json();
+                if (!aiRes.ok || !aiJson.ok) {
+                    throw new Error(aiJson.error || 'Failed to analyze resume.');
+                }
+                parsedResult = aiJson.parsed;
+                urState.parserEngine = aiJson.engine || 'rohit-ai-agent';
+            }
+
+            setUrProgress(true, 92, 'Validating & saving to Resumes database...', 'Sending structured JSON to database...', false);
+            var isUpdatingExisting = Boolean(urState.savedResumeId && urState.updateToken);
+            var targetUrl = isUpdatingExisting
+                ? ('/api/resumes/upload-update/' + urState.savedResumeId)
+                : '/api/resumes/upload-submit';
+            var submitPayload = Object.assign({}, parsedResult, {
+                raw_text: resumeText,
+                parser_engine: urState.parserEngine
+            });
+            if (isUpdatingExisting) {
+                submitPayload.update_token = urState.updateToken;
+            }
+            var saveRes = await fetch(targetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(submitPayload)
+            });
+            var saveData = await saveRes.json();
+
+            if (!saveRes.ok || !saveData.ok) {
+                setUrProgress(false);
+                showUrError(saveData.error || 'Rohit AI Agent: This is not a valid resume.');
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+
+            setUrProgress(false);
+            if (saveData.needs_manual_completion) {
+                urState.savedResumeId = null;
+                urState.updateToken = '';
+                urState.extractedData = saveData.extracted || {};
+                renderUrResultView(false, saveData.message, saveData.missing_required.concat(saveData.missing_optional || []));
+            } else {
+                urState.savedResumeId = saveData.resume_id || urState.savedResumeId;
+                urState.updateToken = saveData.update_token || urState.updateToken;
+                urState.extractedData = saveData.resume || {};
+                renderUrResultView(true, saveData.message, saveData.missing_fields || []);
+            }
+        } catch (err) {
+            setUrProgress(false);
+            showUrError(err.message || 'Rohit AI Agent: This is not a valid resume.');
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    };
+
+    function renderUrResultView(isSaved, message, missingFields) {
+        document.getElementById('urUploadSection').classList.add('d-none');
+        document.getElementById('urResultSection').classList.remove('d-none');
+
+        var banner = document.getElementById('urResultBanner');
+        var headline = document.getElementById('urResultHeadline');
+        var subtext = document.getElementById('urResultSubtext');
+        if (isSaved) {
+            banner.className = 'alert alert-success font-mono small mb-3';
+            headline.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + escapeUrHtml(message);
+            subtext.textContent = (missingFields && missingFields.length)
+                ? 'Some fields were not found in your resume. You can add them below manually.'
+                : 'All resume details were extracted by ' + urState.parserEngine + ' and stored in the resumes database.';
+        } else {
+            banner.className = 'alert alert-warning font-mono small mb-3';
+            headline.innerHTML = '<i class="bi bi-exclamation-circle-fill me-1"></i> ' + escapeUrHtml(message);
+            subtext.textContent = 'Please complete the highlighted required fields below and click Save Information.';
+        }
+
+        var grid = document.getElementById('urSummaryGrid');
+        grid.innerHTML = '';
+        FIELD_LABELS.forEach(function(pair) {
+            var key = pair[0];
+            var label = pair[1];
+            var val = String((urState.extractedData && urState.extractedData[key]) || '').trim();
+            var isMissing = !val;
+            var col = document.createElement('div');
+            col.className = (key === 'primary_skills' || key === 'summary' || key === 'experience_summary' || key === 'projects_summary')
+                ? 'col-12'
+                : 'col-md-6';
+            col.innerHTML =
+                '<div class="ur-field-card ' + (isMissing ? 'missing' : '') + '">' +
+                '<div class="d-flex justify-content-between align-items-center mb-1">' +
+                '<span class="font-mono text-secondary" style="font-size:0.68rem;">' + escapeUrHtml(label) + '</span>' +
+                (isMissing
+                    ? '<span class="badge bg-warning text-dark font-mono" style="font-size:0.62rem;">Not Found</span>'
+                    : '<span class="badge bg-success font-mono" style="font-size:0.62rem;">Extracted</span>') +
+                '</div>' +
+                '<div class="text-white" style="word-break:break-word;">' +
+                (isMissing ? '<span class="text-warning fst-italic">Click Manual Update to add</span>' : escapeUrHtml(val.slice(0, 220) + (val.length > 220 ? '...' : ''))) +
+                '</div></div>';
+            grid.appendChild(col);
+
+            var inp = document.getElementById('urField_' + key);
+            if (inp) {
+                inp.value = val;
+                inp.classList.toggle('ur-input-missing', isMissing);
+            }
+        });
+
+        var form = document.getElementById('urManualForm');
+        var feedback = document.getElementById('urManualFeedback');
+        if (feedback) feedback.classList.add('d-none');
+        if (!isSaved || (missingFields && missingFields.length > 0)) {
+            form.classList.remove('d-none');
+        } else {
+            form.classList.add('d-none');
+        }
+    }
+
+    window.toggleUrManualForm = function() {
+        var form = document.getElementById('urManualForm');
+        if (form) form.classList.toggle('d-none');
+    };
+
+    window.saveUrManualUpdate = async function() {
+        var feedback = document.getElementById('urManualFeedback');
+        var btn = document.getElementById('urManualSaveBtn');
+        if (btn) btn.disabled = true;
+        if (feedback) feedback.classList.add('d-none');
+
+        var payload = {};
+        FIELD_LABELS.forEach(function(pair) {
+            var key = pair[0];
+            var inp = document.getElementById('urField_' + key);
+            payload[key] = inp ? inp.value.trim() : '';
+        });
+
+        try {
+            var url = urState.savedResumeId
+                ? ('/api/resumes/upload-update/' + urState.savedResumeId)
+                : '/api/resumes/upload-submit';
+            if (urState.savedResumeId) {
+                payload.update_token = urState.updateToken;
+            } else {
+                payload.manual_confirmed = true;
+                payload.is_valid_resume = true;
+                payload.parser_engine = urState.parserEngine;
+            }
+
+            var res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            var data = await res.json();
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || 'Could not save details.');
+            }
+
+            if (data.resume_id) urState.savedResumeId = data.resume_id;
+            if (data.update_token) urState.updateToken = data.update_token;
+            urState.extractedData = data.resume || payload;
+            renderUrResultView(true, data.message || 'Resume saved successfully!', data.missing_fields || []);
+            var fb = document.getElementById('urManualFeedback');
+            if (fb) {
+                fb.className = 'alert alert-success small font-mono py-2 px-3 mb-2';
+                fb.textContent = data.message || 'Saved successfully!';
+                fb.classList.remove('d-none');
+            }
+        } catch (err) {
+            if (feedback) {
+                feedback.className = 'alert alert-danger small font-mono py-2 px-3 mb-2 d-flex align-items-center justify-content-between gap-2 flex-wrap';
+                feedback.innerHTML =
+                    '<span>' + escapeUrHtml(err.message || 'Failed to save update.') + '</span>' +
+                    '<button type="button" class="btn btn-sm btn-danger font-mono py-0 px-2" onclick="saveUrManualUpdate()">' +
+                    '<i class="bi bi-arrow-clockwise me-1"></i> Retry Save</button>';
+                feedback.classList.remove('d-none');
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+})();
+</script>

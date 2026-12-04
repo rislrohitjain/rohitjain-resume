@@ -8,12 +8,24 @@ from werkzeug.security import check_password_hash, generate_password_hash
 def get_db_config() -> Dict[str, Any]:
     return {
         "db_type": os.getenv("DB_TYPE", "postgres"),
+        "database_url": os.getenv("DATABASE_URL", "").strip(),
         "host": os.getenv("DB_HOST", "localhost"),
         "port": int(os.getenv("DB_PORT", "5432")),
         "user": os.getenv("DB_USER", "postgres"),
         "password": os.getenv("DB_PASSWORD", "Admin@123"),
         "dbname": os.getenv("DB_NAME", "rohitjain-resume"),
     }
+
+
+def is_db_configured_for_runtime() -> bool:
+    """Return False immediately on Vercel serverless when only localhost DB defaults exist."""
+    cfg = get_db_config()
+    if cfg["database_url"]:
+        return True
+    is_vercel = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or os.getenv("NOW_REGION"))
+    if is_vercel and cfg["host"] in ("localhost", "127.0.0.1", "::1", ""):
+        return False
+    return True
 
 
 DEFAULT_WEBLLM_SYSTEM_PROMPT = (
@@ -28,34 +40,78 @@ DEFAULT_WEBLLM_SYSTEM_PROMPT = (
     "   - Junior Software Developer at Vertex Plus Software Pvt. Ltd. (August 2016 – October 2017)\n"
     "   - Junior Developer at On-Graph Technologies Pvt. Ltd. (December 2015 – August 2016)\n"
     "4. Core Stack & Achievements: PHP 8.5.9 / Laravel 13.39.0 / MariaDB 12.3.3 (342 tables, 0.34ms latency), .NET Core Web API, Angular, Python (FastAPI, Flask, LangGraph, LangChain, Ollama), 1st Rank Champion at BrowserStack Testathon Jaipur ($105 USD Prize), Top 5 Winner at Claude Community Jaipur Meetup.\n"
-    "5. Direct Contact: +91 8946919241 (Call/WhatsApp), engrohitjain5@gmail.com. Never quote pricing in chat; refer pricing requests to direct contact."
+    "5. Direct Contact: +91 8946919241 (Call/WhatsApp), engrohitjain5@gmail.com. Never quote pricing in chat; refer pricing requests to direct contact.\n"
+    "6. RESPONSE STYLE: Answer directly with concise facts only. Do NOT add filler intros, closing fluff, or meta remarks about copying, pasting, Ctrl+Enter, prompts, or provided context."
 )
 
 
 DEFAULT_WEBLLM_SETTINGS: Dict[str, Any] = {
     "id": 1,
-    "model_id": "SmolLM2-360M-Instruct-q4f16_1-MLC",
+    "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
     "temperature": 0.15,
     "top_p": 0.90,
-    "max_tokens": 350,
-    "repetition_penalty": 1.08,
-    "context_window_turns": 6,
+    "max_tokens": 600,
+    "repetition_penalty": 1.15,
+    "context_window_turns": 10,
     "enable_profile_rag": True,
-    "approx_asset_size_label": "~230 MB (376 MB VRAM)",
+    "approx_asset_size_label": "~1.05 GB (1.6 GB VRAM)",
     "system_prompt": DEFAULT_WEBLLM_SYSTEM_PROMPT,
+    "updated_by": "system",
+}
+
+DEFAULT_RESUME_WEBLLM_SYSTEM_PROMPT = (
+    "You are Rohit AI Agent, a thorough Resume & CV JSON Extractor across ALL domains (IT, Software, Banking, Finance, Accounting, Operations, Management).\n"
+    "Analyze the uploaded resume text and output ONLY one valid JSON object (no markdown fences, no commentary) with these exact keys:\n"
+    "{\n"
+    '  "is_valid_resume": true,\n'
+    '  "validation_reason": "short explanation",\n'
+    '  "full_name": "",\n'
+    '  "professional_title": "",\n'
+    '  "email": "",\n'
+    '  "phone": "",\n'
+    '  "location": "",\n'
+    '  "years_experience": "",\n'
+    '  "primary_skills": "",\n'
+    '  "services_offered": "",\n'
+    '  "summary": "",\n'
+    '  "projects_summary": "",\n'
+    '  "experience_summary": ""\n'
+    "}\n"
+    "RULES:\n"
+    "1. Extract EVERY available field carefully: candidate name at top/signature -> full_name; current/latest designation + company -> professional_title; city/address -> location; calculate total years from earliest work start year to Present -> years_experience (e.g. '10+ Years').\n"
+    "2. Map Career Objective / Education -> summary; Skills / Tools -> primary_skills (comma-separated); Work Experience roles & duties -> experience_summary; Key initiatives/responsibilities/projects -> projects_summary; Core functional expertise/capabilities -> services_offered (comma-separated).\n"
+    "3. Set \"is_valid_resume\": false ONLY if the document is clearly NOT a resume/CV (e.g., invoice, receipt, random article, source code, blank/gibberish).\n"
+    "4. Never invent unrelated facts; use \"\" only if truly absent."
+)
+
+DEFAULT_RESUME_WEBLLM_SETTINGS: Dict[str, Any] = {
+    "id": 2,
+    "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+    "temperature": 0.05,
+    "top_p": 0.90,
+    "max_tokens": 900,
+    "repetition_penalty": 1.08,
+    "context_window_turns": 1,
+    "enable_profile_rag": True,
+    "approx_asset_size_label": "~1.05 GB (1.6 GB VRAM)",
+    "system_prompt": DEFAULT_RESUME_WEBLLM_SYSTEM_PROMPT,
     "updated_by": "system",
 }
 
 
 def get_db_connection(dbname: Optional[str] = None):
+    if not is_db_configured_for_runtime():
+        raise ConnectionError("PostgreSQL is not configured for remote serverless runtime.")
     cfg = get_db_config()
+    if cfg["database_url"] and dbname is None:
+        return psycopg2.connect(cfg["database_url"], connect_timeout=3)
     return psycopg2.connect(
         host=cfg["host"],
         port=cfg["port"],
         user=cfg["user"],
         password=cfg["password"],
         dbname=dbname or cfg["dbname"],
-        connect_timeout=5,
+        connect_timeout=2,
     )
 
 
@@ -150,27 +206,30 @@ def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
                     );
                     """
                 )
-                cur.execute(
-                    """
-                    INSERT INTO webllm_settings (
-                        id, model_id, temperature, top_p, max_tokens,
-                        repetition_penalty, context_window_turns, enable_profile_rag,
-                        approx_asset_size_label, system_prompt, updated_by
-                    ) VALUES (1, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'system')
-                    ON CONFLICT (id) DO NOTHING;
-                    """,
-                    (
-                        DEFAULT_WEBLLM_SETTINGS["model_id"],
-                        DEFAULT_WEBLLM_SETTINGS["temperature"],
-                        DEFAULT_WEBLLM_SETTINGS["top_p"],
-                        DEFAULT_WEBLLM_SETTINGS["max_tokens"],
-                        DEFAULT_WEBLLM_SETTINGS["repetition_penalty"],
-                        DEFAULT_WEBLLM_SETTINGS["context_window_turns"],
-                        DEFAULT_WEBLLM_SETTINGS["enable_profile_rag"],
-                        DEFAULT_WEBLLM_SETTINGS["approx_asset_size_label"],
-                        DEFAULT_WEBLLM_SETTINGS["system_prompt"],
-                    ),
-                )
+                for default_row in (DEFAULT_WEBLLM_SETTINGS, DEFAULT_RESUME_WEBLLM_SETTINGS):
+                    cur.execute(
+                        """
+                        INSERT INTO webllm_settings (
+                            id, model_id, temperature, top_p, max_tokens,
+                            repetition_penalty, context_window_turns, enable_profile_rag,
+                            approx_asset_size_label, system_prompt, updated_by
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'system')
+                        ON CONFLICT (id) DO NOTHING;
+                        """,
+                        (
+                            default_row["id"],
+                            default_row["model_id"],
+                            default_row["temperature"],
+                            default_row["top_p"],
+                            default_row["max_tokens"],
+                            default_row["repetition_penalty"],
+                            default_row["context_window_turns"],
+                            default_row["enable_profile_rag"],
+                            default_row["approx_asset_size_label"],
+                            default_row["system_prompt"],
+                        ),
+                    )
+                ensure_analytics_tables(cur)
 
                 # Seed id = 1 Super Admin user
                 cur.execute("SELECT id FROM users WHERE id = 1;")
@@ -357,6 +416,53 @@ def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
         conn.close()
 
 
+def _paginate_query(
+    from_where_sql: str,
+    select_cols: str,
+    order_by_sql: str,
+    params: tuple = (),
+    page: int = 1,
+    per_page: int = 10,
+) -> Dict[str, Any]:
+    """Execute a paginated SELECT and return items plus pagination metadata."""
+    safe_per_page = _clamp_int(per_page, 10, 1, 100)
+    safe_page = max(1, _clamp_int(page, 1, 1, 100000))
+    conn = get_db_connection()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(f"SELECT COUNT(*) AS cnt {from_where_sql};", params)
+            total = int(cur.fetchone()["cnt"])
+            total_pages = max(1, (total + safe_per_page - 1) // safe_per_page)
+            if safe_page > total_pages:
+                safe_page = total_pages
+            offset = (safe_page - 1) * safe_per_page
+            cur.execute(
+                f"""
+                SELECT {select_cols}
+                {from_where_sql}
+                ORDER BY {order_by_sql}
+                LIMIT %s OFFSET %s;
+                """,
+                params + (safe_per_page, offset),
+            )
+            items = [dict(r) for r in cur.fetchall()]
+            start_idx = (offset + 1) if total > 0 and items else 0
+            end_idx = (offset + len(items)) if total > 0 and items else 0
+            return {
+                "items": items,
+                "page": safe_page,
+                "per_page": safe_per_page,
+                "total": total,
+                "total_pages": total_pages,
+                "has_prev": safe_page > 1,
+                "has_next": safe_page < total_pages,
+                "start_idx": start_idx,
+                "end_idx": end_idx,
+            }
+    finally:
+        conn.close()
+
+
 def list_users() -> List[Dict[str, Any]]:
     conn = get_db_connection()
     try:
@@ -370,6 +476,17 @@ def list_users() -> List[Dict[str, Any]]:
             return [dict(r) for r in cur.fetchall()]
     finally:
         conn.close()
+
+
+def list_users_paginated(page: int = 1, per_page: int = 10) -> Dict[str, Any]:
+    """Return paginated user accounts ordered by ID ascending."""
+    return _paginate_query(
+        from_where_sql="FROM users",
+        select_cols="id, username, email, full_name, role, is_active, created_at, last_login_at",
+        order_by_sql="id ASC",
+        page=page,
+        per_page=per_page,
+    )
 
 
 def create_user(username: str, email: str, full_name: str, password: str, role: str = "admin") -> Dict[str, Any]:
@@ -391,25 +508,31 @@ def create_user(username: str, email: str, full_name: str, password: str, role: 
         conn.close()
 
 
+def _build_resumes_where(search_q: str = "", status_filter: str = "all") -> tuple:
+    """Build SQL WHERE clause and parameter tuple for resumes filtering."""
+    clauses: List[str] = []
+    params: List[Any] = []
+    q = (search_q or "").strip()
+    if q:
+        like = f"%{q}%"
+        clauses.append(
+            "(r.full_name ILIKE %s OR r.professional_title ILIKE %s OR r.email ILIKE %s "
+            "OR r.location ILIKE %s OR r.primary_skills ILIKE %s OR r.services_offered ILIKE %s)"
+        )
+        params.extend([like, like, like, like, like, like])
+    st = (status_filter or "all").strip().lower()
+    if st and st != "all":
+        clauses.append("LOWER(r.status) = %s")
+        params.append(st)
+
+    where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+    return where_sql, tuple(params)
+
+
 def list_resumes(search_q: str = "", status_filter: str = "all") -> List[Dict[str, Any]]:
     conn = get_db_connection()
     try:
-        clauses: List[str] = []
-        params: List[Any] = []
-        q = (search_q or "").strip()
-        if q:
-            like = f"%{q}%"
-            clauses.append(
-                "(r.full_name ILIKE %s OR r.professional_title ILIKE %s OR r.email ILIKE %s "
-                "OR r.location ILIKE %s OR r.primary_skills ILIKE %s OR r.services_offered ILIKE %s)"
-            )
-            params.extend([like, like, like, like, like, like])
-        st = (status_filter or "all").strip().lower()
-        if st and st != "all":
-            clauses.append("LOWER(r.status) = %s")
-            params.append(st)
-
-        where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        where_sql, params = _build_resumes_where(search_q, status_filter)
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
                 f"""
@@ -419,11 +542,30 @@ def list_resumes(search_q: str = "", status_filter: str = "all") -> List[Dict[st
                 {where_sql}
                 ORDER BY r.id ASC;
                 """,
-                tuple(params),
+                params,
             )
             return [dict(row) for row in cur.fetchall()]
     finally:
         conn.close()
+
+
+def list_resumes_paginated(
+    search_q: str = "",
+    status_filter: str = "all",
+    page: int = 1,
+    per_page: int = 10,
+) -> Dict[str, Any]:
+    """Return paginated resume records matching the search and status filter."""
+    where_sql, params = _build_resumes_where(search_q, status_filter)
+    from_where_sql = f"FROM resumes r LEFT JOIN users u ON r.created_by_user_id = u.id {where_sql}"
+    return _paginate_query(
+        from_where_sql=from_where_sql,
+        select_cols="r.*, u.username AS created_by_username",
+        order_by_sql="r.id ASC",
+        params=params,
+        page=page,
+        per_page=per_page,
+    )
 
 
 def get_resume(resume_id: int) -> Optional[Dict[str, Any]]:
@@ -437,7 +579,13 @@ def get_resume(resume_id: int) -> Optional[Dict[str, Any]]:
         conn.close()
 
 
-def create_resume(data: Dict[str, Any], user_id: int) -> Dict[str, Any]:
+def create_resume(data: Dict[str, Any], user_id: Optional[int]) -> Dict[str, Any]:
+    source_val = (data.get("source") or "admin_entry").strip()
+    default_pdf = "" if source_val.startswith("widget") or user_id is None else "/static/Resume_Original_Rohit_Jain.pdf"
+    pdf_url = (data.get("resume_pdf_url") if data.get("resume_pdf_url") is not None else default_pdf).strip()
+    if not pdf_url and default_pdf:
+        pdf_url = default_pdf
+
     conn = get_db_connection()
     try:
         with conn:
@@ -454,20 +602,20 @@ def create_resume(data: Dict[str, Any], user_id: int) -> Dict[str, Any]:
                     RETURNING *;
                     """,
                     (
-                        (data.get("full_name") or "").strip(),
-                        (data.get("professional_title") or "").strip(),
-                        (data.get("email") or "").strip(),
-                        (data.get("phone") or "").strip(),
-                        (data.get("location") or "").strip(),
-                        (data.get("years_experience") or "").strip(),
+                        (data.get("full_name") or "").strip()[:255],
+                        (data.get("professional_title") or "").strip()[:255],
+                        (data.get("email") or "").strip()[:255],
+                        (data.get("phone") or "").strip()[:50],
+                        (data.get("location") or "").strip()[:255],
+                        (data.get("years_experience") or "").strip()[:50],
                         (data.get("primary_skills") or "").strip(),
                         (data.get("summary") or "").strip(),
                         (data.get("services_offered") or "").strip(),
                         (data.get("projects_summary") or "").strip(),
                         (data.get("experience_summary") or "").strip(),
-                        (data.get("resume_pdf_url") or "/static/Resume_Original_Rohit_Jain.pdf").strip(),
-                        (data.get("source") or "admin_entry").strip(),
-                        (data.get("status") or "active").strip(),
+                        pdf_url[:500],
+                        source_val[:50],
+                        (data.get("status") or "active").strip()[:50],
                         user_id,
                     ),
                 )
@@ -548,17 +696,34 @@ def log_admin_action(user_id: Optional[int], username: str, action: str, details
         conn.close()
 
 
-def list_audit_logs(limit: int = 20) -> List[Dict[str, Any]]:
+def list_audit_logs(limit: Optional[int] = 20) -> List[Dict[str, Any]]:
+    """Return recent admin audit logs, or all logs when limit is None."""
     conn = get_db_connection()
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute(
-                "SELECT id, user_id, username, action, details, created_at FROM admin_audit_logs ORDER BY id DESC LIMIT %s;",
-                (limit,),
-            )
+            if limit is None:
+                cur.execute(
+                    "SELECT id, user_id, username, action, details, created_at FROM admin_audit_logs ORDER BY id DESC;"
+                )
+            else:
+                cur.execute(
+                    "SELECT id, user_id, username, action, details, created_at FROM admin_audit_logs ORDER BY id DESC LIMIT %s;",
+                    (limit,),
+                )
             return [dict(r) for r in cur.fetchall()]
     finally:
         conn.close()
+
+
+def list_audit_logs_paginated(page: int = 1, per_page: int = 10) -> Dict[str, Any]:
+    """Return paginated admin audit log entries ordered newest first."""
+    return _paginate_query(
+        from_where_sql="FROM admin_audit_logs",
+        select_cols="id, user_id, username, action, details, created_at",
+        order_by_sql="id DESC",
+        page=page,
+        per_page=per_page,
+    )
 
 
 def _clamp_float(val: Any, default: float, low: float, high: float) -> float:
@@ -577,7 +742,14 @@ def _clamp_int(val: Any, default: int, low: int, high: int) -> int:
     return max(low, min(high, num))
 
 
-def get_webllm_settings() -> Dict[str, Any]:
+_WEBLLM_DEFAULTS_BY_ID: Dict[int, Dict[str, Any]] = {
+    1: DEFAULT_WEBLLM_SETTINGS,
+    2: DEFAULT_RESUME_WEBLLM_SETTINGS,
+}
+
+
+def get_webllm_settings(setting_id: int = 1) -> Dict[str, Any]:
+    defaults = _WEBLLM_DEFAULTS_BY_ID.get(setting_id, DEFAULT_WEBLLM_SETTINGS)
     try:
         conn = get_db_connection()
         try:
@@ -600,13 +772,13 @@ def get_webllm_settings() -> Dict[str, Any]:
                     );
                     """
                 )
-                cur.execute("SELECT * FROM webllm_settings WHERE id = 1;")
+                cur.execute("SELECT * FROM webllm_settings WHERE id = %s;", (setting_id,))
                 row = cur.fetchone()
                 if row:
                     cfg = dict(row)
-                    cfg["temperature"] = round(float(cfg.get("temperature", 0.15)), 3)
-                    cfg["top_p"] = round(float(cfg.get("top_p", 0.90)), 3)
-                    cfg["repetition_penalty"] = round(float(cfg.get("repetition_penalty", 1.08)), 3)
+                    cfg["temperature"] = round(float(cfg.get("temperature", defaults["temperature"])), 3)
+                    cfg["top_p"] = round(float(cfg.get("top_p", defaults["top_p"])), 3)
+                    cfg["repetition_penalty"] = round(float(cfg.get("repetition_penalty", defaults["repetition_penalty"])), 3)
                     if cfg.get("updated_at") is not None:
                         cfg["updated_at"] = cfg["updated_at"].isoformat()
                     return cfg
@@ -614,32 +786,43 @@ def get_webllm_settings() -> Dict[str, Any]:
             conn.close()
     except Exception:
         pass
-    return dict(DEFAULT_WEBLLM_SETTINGS)
+    return dict(defaults)
 
 
-def update_webllm_settings(data: Dict[str, Any], updated_by: str = "admin") -> Dict[str, Any]:
+def get_resume_webllm_settings() -> Dict[str, Any]:
+    """Return WebLLM configuration dedicated to the Resume Upload widget."""
+    return get_webllm_settings(setting_id=2)
+
+
+def update_webllm_settings(
+    data: Dict[str, Any],
+    updated_by: str = "admin",
+    setting_id: int = 1,
+) -> Dict[str, Any]:
+    defaults = _WEBLLM_DEFAULTS_BY_ID.get(setting_id, DEFAULT_WEBLLM_SETTINGS)
     if str(data.get("reset_default") or "").lower() in ("1", "true", "yes"):
-        payload = dict(DEFAULT_WEBLLM_SETTINGS)
+        payload = dict(defaults)
     else:
         custom_model = (data.get("custom_model_id") or "").strip()
         selected_model = (data.get("model_id") or "").strip()
-        model_id = custom_model or selected_model or DEFAULT_WEBLLM_SETTINGS["model_id"]
+        model_id = custom_model or selected_model or defaults["model_id"]
 
         raw_prompt = (data.get("system_prompt") or "").strip()
-        system_prompt = raw_prompt if raw_prompt else DEFAULT_WEBLLM_SYSTEM_PROMPT
+        system_prompt = raw_prompt if raw_prompt else defaults["system_prompt"]
 
         raw_rag = data.get("enable_profile_rag")
         enable_rag = str(raw_rag).lower() in ("1", "true", "on", "yes")
 
         payload = {
             "model_id": model_id[:250],
-            "temperature": _clamp_float(data.get("temperature"), 0.15, 0.0, 1.5),
-            "top_p": _clamp_float(data.get("top_p"), 0.90, 0.1, 1.0),
-            "max_tokens": _clamp_int(data.get("max_tokens"), 350, 64, 2048),
-            "repetition_penalty": _clamp_float(data.get("repetition_penalty"), 1.08, 1.0, 1.5),
-            "context_window_turns": _clamp_int(data.get("context_window_turns"), 6, 1, 20),
+            "temperature": _clamp_float(data.get("temperature"), defaults["temperature"], 0.0, 1.5),
+            "top_p": _clamp_float(data.get("top_p"), defaults["top_p"], 0.1, 1.0),
+            "max_tokens": _clamp_int(data.get("max_tokens"), defaults["max_tokens"], 64, 2048),
+            "repetition_penalty": _clamp_float(data.get("repetition_penalty"), defaults["repetition_penalty"], 1.0, 1.5),
+            "context_window_turns": _clamp_int(data.get("context_window_turns"), defaults["context_window_turns"], 1, 20),
             "enable_profile_rag": enable_rag,
-            "approx_asset_size_label": ((data.get("approx_asset_size_label") or "~700 MB").strip())[:45] or "~700 MB",
+            "approx_asset_size_label": ((data.get("approx_asset_size_label") or defaults["approx_asset_size_label"]).strip())[:45]
+            or defaults["approx_asset_size_label"],
             "system_prompt": system_prompt,
         }
 
@@ -671,7 +854,7 @@ def update_webllm_settings(data: Dict[str, Any], updated_by: str = "admin") -> D
                         id, model_id, temperature, top_p, max_tokens,
                         repetition_penalty, context_window_turns, enable_profile_rag,
                         approx_asset_size_label, system_prompt, updated_by, updated_at
-                    ) VALUES (1, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
                     ON CONFLICT (id) DO UPDATE SET
                         model_id = EXCLUDED.model_id,
                         temperature = EXCLUDED.temperature,
@@ -687,6 +870,7 @@ def update_webllm_settings(data: Dict[str, Any], updated_by: str = "admin") -> D
                     RETURNING *;
                     """,
                     (
+                        setting_id,
                         payload["model_id"],
                         payload["temperature"],
                         payload["top_p"],
@@ -700,5 +884,280 @@ def update_webllm_settings(data: Dict[str, Any], updated_by: str = "admin") -> D
                     ),
                 )
                 return dict(cur.fetchone())
+    finally:
+        conn.close()
+
+
+def update_resume_webllm_settings(data: Dict[str, Any], updated_by: str = "admin") -> Dict[str, Any]:
+    """Update WebLLM configuration dedicated to the Resume Upload widget."""
+    return update_webllm_settings(data, updated_by=updated_by, setting_id=2)
+
+
+def _format_duration_human(seconds_val: int) -> str:
+    secs = max(0, int(seconds_val or 0))
+    hours, rem = divmod(secs, 3600)
+    mins, s = divmod(rem, 60)
+    if hours > 0:
+        return f"{hours}h {mins}m {s}s"
+    if mins > 0:
+        return f"{mins}m {s}s"
+    return f"{s}s"
+
+
+def _normalize_page_path(path: str) -> str:
+    raw = (path or "/").strip().split("?", 1)[0].split("#", 1)[0]
+    if not raw.startswith("/"):
+        raw = "/" + raw
+    if len(raw) > 1 and raw.endswith("/"):
+        raw = raw.rstrip("/")
+    return raw[:255] or "/"
+
+
+def ensure_analytics_tables(cur) -> None:
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS site_visitors (
+            id SERIAL PRIMARY KEY,
+            visitor_token VARCHAR(80) UNIQUE NOT NULL,
+            first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            visit_count INTEGER NOT NULL DEFAULT 1
+        );
+        """
+    )
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS page_analytics (
+            id SERIAL PRIMARY KEY,
+            page_path VARCHAR(255) NOT NULL,
+            item_key VARCHAR(120) NOT NULL,
+            item_label VARCHAR(200) NOT NULL,
+            views_count BIGINT NOT NULL DEFAULT 0,
+            total_seconds BIGINT NOT NULL DEFAULT 0,
+            last_visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            UNIQUE (page_path, item_key)
+        );
+        """
+    )
+
+
+def record_page_visit(visitor_token: str, page_path: str, page_label: str = "") -> Dict[str, Any]:
+    token = (visitor_token or "").strip()[:80]
+    norm_path = _normalize_page_path(page_path)
+    label = (page_label or f"Page ({norm_path})").strip()[:200]
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                ensure_analytics_tables(cur)
+                if token:
+                    cur.execute(
+                        """
+                        INSERT INTO site_visitors (visitor_token, first_seen, last_seen, visit_count)
+                        VALUES (%s, NOW(), NOW(), 1)
+                        ON CONFLICT (visitor_token) DO UPDATE SET
+                            last_seen = NOW(),
+                            visit_count = site_visitors.visit_count + 1;
+                        """,
+                        (token,),
+                    )
+                cur.execute(
+                    """
+                    INSERT INTO page_analytics (page_path, item_key, item_label, views_count, total_seconds, last_visited_at)
+                    VALUES (%s, '__page__', %s, 1, 0, NOW())
+                    ON CONFLICT (page_path, item_key) DO UPDATE SET
+                        item_label = CASE
+                            WHEN EXCLUDED.item_label <> '' THEN EXCLUDED.item_label
+                            ELSE page_analytics.item_label
+                        END,
+                        views_count = page_analytics.views_count + 1,
+                        last_visited_at = NOW()
+                    RETURNING views_count;
+                    """,
+                    (norm_path, label),
+                )
+                page_views = int((cur.fetchone() or {}).get("views_count") or 0)
+                cur.execute("SELECT COUNT(*) AS cnt FROM site_visitors;")
+                unique_visitors = int((cur.fetchone() or {}).get("cnt") or 0)
+                cur.execute("SELECT COALESCE(SUM(views_count), 0) AS total_views FROM page_analytics WHERE item_key = '__page__';")
+                total_page_views = int((cur.fetchone() or {}).get("total_views") or 0)
+                return {
+                    "unique_visitors": unique_visitors,
+                    "total_page_views": total_page_views,
+                    "page_views": page_views,
+                }
+    finally:
+        conn.close()
+
+
+def record_analytics_batch(page_path: str, items: List[Dict[str, Any]]) -> None:
+    norm_path = _normalize_page_path(page_path)
+    clean_rows = []
+    for raw in items or []:
+        if not isinstance(raw, dict):
+            continue
+        item_key = (raw.get("item_key") or "").strip()[:120]
+        if not item_key:
+            continue
+        item_label = (raw.get("item_label") or item_key).strip()[:200]
+        secs = _clamp_int(raw.get("seconds"), 0, 0, 3600)
+        views = _clamp_int(raw.get("views"), 0, 0, 50)
+        if secs == 0 and views == 0:
+            continue
+        clean_rows.append((norm_path, item_key, item_label, views, secs))
+
+    if not clean_rows:
+        return
+
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                ensure_analytics_tables(cur)
+                for p_path, i_key, i_label, i_views, i_secs in clean_rows:
+                    cur.execute(
+                        """
+                        INSERT INTO page_analytics (page_path, item_key, item_label, views_count, total_seconds, last_visited_at)
+                        VALUES (%s, %s, %s, %s, %s, NOW())
+                        ON CONFLICT (page_path, item_key) DO UPDATE SET
+                            item_label = CASE
+                                WHEN EXCLUDED.item_label <> '' THEN EXCLUDED.item_label
+                                ELSE page_analytics.item_label
+                            END,
+                            views_count = page_analytics.views_count + EXCLUDED.views_count,
+                            total_seconds = page_analytics.total_seconds + EXCLUDED.total_seconds,
+                            last_visited_at = NOW();
+                        """,
+                        (p_path, i_key, i_label, i_views, i_secs),
+                    )
+    finally:
+        conn.close()
+
+
+def get_visitor_counter_summary() -> Dict[str, Any]:
+    try:
+        conn = get_db_connection()
+        try:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                ensure_analytics_tables(cur)
+                cur.execute("SELECT COUNT(*) AS cnt FROM site_visitors;")
+                unique_visitors = int((cur.fetchone() or {}).get("cnt") or 0)
+                cur.execute("SELECT COALESCE(SUM(views_count), 0) AS total_views FROM page_analytics WHERE item_key = '__page__';")
+                total_page_views = int((cur.fetchone() or {}).get("total_views") or 0)
+                return {
+                    "unique_visitors": unique_visitors,
+                    "total_page_views": total_page_views,
+                }
+        finally:
+            conn.close()
+    except Exception:
+        return {"unique_visitors": 0, "total_page_views": 0}
+
+
+def get_analytics_dashboard_data(page_filter: str = "all", search_q: str = "") -> Dict[str, Any]:
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                ensure_analytics_tables(cur)
+                cur.execute("SELECT COUNT(*) AS cnt FROM site_visitors;")
+                unique_visitors = int((cur.fetchone() or {}).get("cnt") or 0)
+
+                cur.execute(
+                    """
+                    SELECT page_path, item_label, views_count, total_seconds, last_visited_at
+                    FROM page_analytics
+                    WHERE item_key = '__page__'
+                    ORDER BY views_count DESC, total_seconds DESC, page_path ASC;
+                    """
+                )
+                raw_pages = [dict(r) for r in cur.fetchall()]
+
+                cur.execute(
+                    """
+                    SELECT page_path, item_key, item_label, views_count, total_seconds, last_visited_at
+                    FROM page_analytics
+                    WHERE item_key <> '__page__'
+                    ORDER BY total_seconds DESC, views_count DESC, page_path ASC;
+                    """
+                )
+                all_items = [dict(r) for r in cur.fetchall()]
+
+                items_by_page: Dict[str, List[Dict[str, Any]]] = {}
+                for it in all_items:
+                    items_by_page.setdefault(it["page_path"], []).append(it)
+
+                total_page_views = sum(int(p.get("views_count") or 0) for p in raw_pages)
+                total_page_seconds = sum(int(p.get("total_seconds") or 0) for p in raw_pages)
+                denom_seconds = max(1, total_page_seconds)
+
+                pages_out = []
+                for p in raw_pages:
+                    p_path = p["page_path"]
+                    views = int(p.get("views_count") or 0)
+                    secs = int(p.get("total_seconds") or 0)
+                    avg_secs = round(secs / views, 1) if views > 0 else 0.0
+                    p_items = items_by_page.get(p_path, [])
+                    top_item = p_items[0]["item_label"] if p_items else "Page Overview"
+                    share_pct = round((secs / denom_seconds) * 100.0, 1) if total_page_seconds > 0 else 0.0
+                    pages_out.append({
+                        "page_path": p_path,
+                        "page_label": p.get("item_label") or p_path,
+                        "views_count": views,
+                        "total_seconds": secs,
+                        "total_time_formatted": _format_duration_human(secs),
+                        "avg_seconds": avg_secs,
+                        "avg_time_formatted": _format_duration_human(int(round(avg_secs))),
+                        "items_tracked": len(p_items),
+                        "top_item": top_item,
+                        "share_pct": share_pct,
+                        "last_visited_at": p["last_visited_at"].isoformat() if p.get("last_visited_at") else "",
+                    })
+
+                p_filter = (page_filter or "all").strip()
+                q_low = (search_q or "").strip().lower()
+                items_out = []
+                for it in all_items:
+                    if p_filter and p_filter != "all" and it["page_path"] != p_filter:
+                        continue
+                    if q_low and (
+                        q_low not in (it["page_path"] or "").lower()
+                        and q_low not in (it["item_key"] or "").lower()
+                        and q_low not in (it["item_label"] or "").lower()
+                    ):
+                        continue
+                    views = int(it.get("views_count") or 0)
+                    secs = int(it.get("total_seconds") or 0)
+                    avg_secs = round(secs / views, 1) if views > 0 else float(secs)
+                    items_out.append({
+                        "page_path": it["page_path"],
+                        "item_key": it["item_key"],
+                        "item_label": it["item_label"],
+                        "views_count": views,
+                        "total_seconds": secs,
+                        "total_time_formatted": _format_duration_human(secs),
+                        "avg_seconds": avg_secs,
+                        "avg_time_formatted": _format_duration_human(int(round(avg_secs))),
+                        "last_visited_at": it["last_visited_at"].isoformat() if it.get("last_visited_at") else "",
+                    })
+
+                page_options = sorted({p["page_path"] for p in raw_pages} | {it["page_path"] for it in all_items})
+                avg_per_visit = round(total_page_seconds / total_page_views, 1) if total_page_views > 0 else 0.0
+
+                return {
+                    "summary": {
+                        "unique_visitors": unique_visitors,
+                        "total_page_views": total_page_views,
+                        "total_seconds": total_page_seconds,
+                        "total_time_formatted": _format_duration_human(total_page_seconds),
+                        "avg_seconds_per_view": avg_per_visit,
+                        "avg_time_formatted": _format_duration_human(int(round(avg_per_visit))),
+                        "tracked_pages_count": len(pages_out),
+                        "tracked_items_count": len(all_items),
+                    },
+                    "pages": pages_out,
+                    "items": items_out,
+                    "page_options": page_options,
+                }
     finally:
         conn.close()

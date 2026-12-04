@@ -1113,6 +1113,9 @@
             <a href="tel:+918946919241" class="text-decoration-none d-none d-lg-inline-flex align-items-center gap-1 font-mono fw-bold" style="color: var(--secondary-blue); font-size: 0.74rem;">
                 <i class="bi bi-telephone-fill"></i> +91 89469 19241
             </a>
+            <span class="badge rounded-pill font-mono d-inline-flex align-items-center gap-1 px-2 py-1" style="background: rgba(14, 116, 144, 0.14); color: var(--secondary-blue); border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.7rem;" title="Unique Website Visitors">
+                <i class="bi bi-people-fill"></i> Visitors: <span class="js-site-visitors-count">{{ visitor_stats.unique_visitors if visitor_stats else 0 }}</span>
+            </span>
         </div>
     </div>
 </div>
@@ -2748,6 +2751,10 @@
                                         <span class="me-1">🦜</span>
                                     {% elif 'Chroma' in skill or 'RAG' in skill %}
                                         <i class="bi bi-diagram-3-fill text-info me-1"></i>
+                                    {% elif 'WebLLM' in skill or 'WebGPU' in skill %}
+                                        <i class="bi bi-gpu-card text-info me-1"></i>
+                                    {% elif 'WebMCP' in skill %}
+                                        <i class="bi bi-wrench-adjustable-circle-fill text-success me-1"></i>
                                     {% else %}
                                         <i class="bi bi-check2-circle text-info me-1"></i>
                                     {% endif %}
@@ -2758,6 +2765,45 @@
                         </div>
                     </div>
                     {% endfor %}
+                </div>
+
+                <!-- Browser AI Architecture Showcase: WebLLM & WebMCP Knowledge -->
+                <div class="mt-4 p-4 rounded-4" style="background: linear-gradient(135deg, rgba(14, 116, 144, 0.14), rgba(15, 23, 42, 0.92)); border: 1px solid rgba(56, 189, 248, 0.4);">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <span class="badge bg-info text-dark font-mono rounded-pill px-3 py-1 mb-2" style="font-size: 0.7rem;">
+                                <i class="bi bi-cpu-fill me-1"></i> Client-Side Browser AI Competency
+                            </span>
+                            <h5 class="fw-bold mb-1" style="color: var(--text-main);">WebLLM (WebGPU) &amp; WebMCP Engineering</h5>
+                            <p class="small mb-0" style="color: var(--text-dim);">Hands-on production implementation running private quantized LLMs and structured client tools 100% inside the visitor's browser.</p>
+                        </div>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <a href="/client-ai-support" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-info text-dark fw-bold font-mono rounded-pill px-3 py-2 shadow-sm">
+                                <i class="bi bi-gpu-card me-1"></i> Launch Live WebLLM + WebMCP Lab &rarr;
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-warning font-mono rounded-pill px-3 py-2" onclick="openUploadResumeModal()">
+                                <i class="bi bi-file-earmark-arrow-up-fill me-1"></i> Test WebLLM Resume Parser
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 h-100" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                                <div class="fw-bold font-mono text-info small mb-1"><i class="bi bi-gpu-card me-1"></i> WebLLM &amp; WebGPU Runtime</div>
+                                <div class="small" style="color: var(--text-dim); line-height: 1.5;">
+                                    Runs <strong>Qwen2.5-1.5B</strong>, <strong>Llama-3.2-1B/3B</strong>, and <strong>SmolLM2</strong> models in isolated <strong>Web Workers</strong> using <code>navigator.gpu</code> (<code>shader-f16</code>), IndexedDB/CacheStorage asset persistence, and client-side PDF JSON extraction with zero backend inference cost.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 h-100" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                                <div class="fw-bold font-mono text-success small mb-1"><i class="bi bi-wrench-adjustable-circle-fill me-1"></i> WebMCP (Model Context Protocol in Browser)</div>
+                                <div class="small" style="color: var(--text-dim); line-height: 1.5;">
+                                    Implements typed <code>navigator.modelContext</code> tool schemas &amp; polyfill bridges (<code>search_rohit_profile</code>, <code>get_webgpu_specs</code>, <code>get_pipeline_timings</code>, <code>check_local_cache_status</code>, <code>get_app_environment_status</code>) for deterministic client-side RAG and live telemetry.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3319,6 +3365,11 @@
                 <a href="/login" class="text-info fw-bold text-decoration-none font-mono" aria-label="Admin Portal Login">
                     <i class="bi bi-shield-lock-fill me-1"></i> Admin Login
                 </a>
+                <span class="text-muted">|</span>
+                <span class="badge bg-dark border border-info text-info font-mono px-2 py-1" style="font-size: 0.74rem;" title="Live Website Visitor Counter">
+                    <i class="bi bi-eye-fill me-1"></i> Visitors: <span class="js-site-visitors-count">{{ visitor_stats.unique_visitors if visitor_stats else 0 }}</span>
+                    &bull; Views: <span class="js-site-views-count">{{ visitor_stats.total_page_views if visitor_stats else 0 }}</span>
+                </span>
                 <span class="text-muted">|</span>
                 <span class="text-muted">Last Updated: November 2026</span>
             </div>
@@ -3987,6 +4038,7 @@
 </script>
 
 {% include 'partials/chat_widget.html' %}
+{% include 'partials/visitor_tracker.html' %}
 
 </body>
 </html>
