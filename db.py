@@ -1,3 +1,4 @@
+import json
 import os
 from typing import Any, Dict, List, Optional
 import psycopg2
@@ -40,8 +41,9 @@ DEFAULT_WEBLLM_SYSTEM_PROMPT = (
     "   - Junior Software Developer at Vertex Plus Software Pvt. Ltd. (August 2016 – October 2017)\n"
     "   - Junior Developer at On-Graph Technologies Pvt. Ltd. (December 2015 – August 2016)\n"
     "4. Core Stack & Achievements: PHP 8.5.9 / Laravel 13.39.0 / MariaDB 12.3.3 (342 tables, 0.34ms latency), .NET Core Web API, Angular, Python (FastAPI, Flask, LangGraph, LangChain, Ollama), 1st Rank Champion at BrowserStack Testathon Jaipur ($105 USD Prize), Top 5 Winner at Claude Community Jaipur Meetup.\n"
-    "5. Direct Contact: +91 8946919241 (Call/WhatsApp), engrohitjain5@gmail.com. Never quote pricing in chat; refer pricing requests to direct contact.\n"
-    "6. RESPONSE STYLE: Answer directly with concise facts only. Do NOT add filler intros, closing fluff, or meta remarks about copying, pasting, Ctrl+Enter, prompts, or provided context."
+    "5. Direct Contact: +91 8946919241 (Call/WhatsApp: https://wa.me/918946919241), engrohitjain5@gmail.com. Never quote pricing in chat; refer pricing requests to direct contact.\n"
+    "6. STRICT RULE IF UNCERTAIN: If you cannot strictly answer a question from the verified facts or Relevant Verified Context, NEVER guess or invent anything. Ask the user to call mobile number +91 8946919241 or message via WhatsApp: https://wa.me/918946919241.\n"
+    "7. RESPONSE STYLE: Answer directly with concise facts only. Do NOT add filler intros, closing fluff, or meta remarks about copying, pasting, Ctrl+Enter, prompts, or provided context."
 )
 
 
@@ -352,6 +354,7 @@ def init_db_and_seed(user_data: Dict[str, Any]) -> Dict[str, Any]:
                         ),
                     )
                 ensure_analytics_tables(cur)
+                ensure_chat_communications_table(cur)
 
                 # Seed id = 1 Super Admin user cleanly (works on empty or legacy users table)
                 _seed_super_admin_row(cur)
@@ -1276,5 +1279,269 @@ def get_analytics_dashboard_data(page_filter: str = "all", search_q: str = "") -
                     "items": items_out,
                     "page_options": page_options,
                 }
+    finally:
+        conn.close()
+
+
+CHAT_CHANNEL_LABELS: Dict[str, str] = {
+    "ollama_llm": "1. Ollama LLM (Ask Rohit AI)",
+    "webllm_upload_resume": "2. WebLLM (Upload Resume)",
+    "webllm_chat_support": "3. WebLLM (Chat Support)",
+}
+
+_CHAT_COMMS_ENSURED = False
+
+
+def ensure_chat_communications_table(cur) -> None:
+    """Create chat_communications table and indexes idempotently."""
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS chat_communications (
+            id SERIAL PRIMARY KEY,
+            channel VARCHAR(50) NOT NULL,
+            session_id VARCHAR(120) DEFAULT '',
+            visitor_token VARCHAR(80) DEFAULT '',
+            provider VARCHAR(60) DEFAULT '',
+            model_name VARCHAR(255) DEFAULT '',
+            source_mode VARCHAR(40) DEFAULT 'text',
+            user_message TEXT NOT NULL DEFAULT '',
+            assistant_reply TEXT NOT NULL DEFAULT '',
+            status VARCHAR(40) NOT NULL DEFAULT 'success',
+            latency_ms INTEGER NOT NULL DEFAULT 0,
+            metadata_json TEXT NOT NULL DEFAULT '{}',
+            client_ip VARCHAR(64) DEFAULT '',
+            user_agent VARCHAR(255) DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        """
+    )
+    cur.execute(
+        "CREATE INDEX IF NOT EXISTS idx_chat_comms_channel_created ON chat_communications (channel, created_at DESC);"
+    )
+    cur.execute(
+        "CREATE INDEX IF NOT EXISTS idx_chat_comms_created ON chat_communications (created_at DESC);"
+    )
+
+
+def _ensure_chat_comms_ready(cur) -> None:
+    global _CHAT_COMMS_ENSURED
+    if not _CHAT_COMMS_ENSURED:
+        ensure_chat_communications_table(cur)
+        _CHAT_COMMS_ENSURED = True
+
+
+def log_chat_communication(
+    channel: str,
+    user_message: str,
+    assistant_reply: str,
+    provider: str = "",
+    model_name: str = "",
+    source_mode: str = "text",
+    status: str = "success",
+    latency_ms: int = 0,
+    session_id: str = "",
+    visitor_token: str = "",
+    metadata: Optional[Dict[str, Any]] = None,
+    client_ip: str = "",
+    user_agent: str = "",
+) -> Optional[int]:
+    """Persist one chat/AI communication interaction across Ollama, WebLLM Resume Upload, or WebLLM Chat Support."""
+    clean_channel = (channel or "").strip().lower()
+    if clean_channel not in CHAT_CHANNEL_LABELS:
+        clean_channel = "ollama_llm"
+
+    meta_str = "{}"
+    if metadata is not None:
+        try:
+            meta_str = json.dumps(metadata, ensure_ascii=False)[:8000]
+        except Exception:
+            meta_str = "{}"
+
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                _ensure_chat_comms_ready(cur)
+                cur.execute(
+                    """
+                    INSERT INTO chat_communications (
+                        channel, session_id, visitor_token, provider, model_name,
+                        source_mode, user_message, assistant_reply, status,
+                        latency_ms, metadata_json, client_ip, user_agent
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    RETURNING id;
+                    """,
+                    (
+                        clean_channel[:50],
+                        (session_id or "").strip()[:120],
+                        (visitor_token or "").strip()[:80],
+                        (provider or "").strip()[:60],
+                        (model_name or "").strip()[:255],
+                        (source_mode or "text").strip()[:40],
+                        (user_message or "")[:12000],
+                        (assistant_reply or "")[:16000],
+                        (status or "success").strip()[:40],
+                        _clamp_int(latency_ms, 0, 0, 600000),
+                        meta_str,
+                        (client_ip or "").strip()[:64],
+                        (user_agent or "").strip()[:255],
+                    ),
+                )
+                row = cur.fetchone()
+                return int(row[0]) if row else None
+    finally:
+        conn.close()
+
+
+def _build_chat_comms_where(
+    channel: str = "all",
+    search_q: str = "",
+    status_filter: str = "all",
+) -> tuple:
+    clauses: List[str] = []
+    params: List[Any] = []
+
+    ch = (channel or "all").strip().lower()
+    if ch and ch != "all":
+        clauses.append("LOWER(channel) = %s")
+        params.append(ch)
+
+    st = (status_filter or "all").strip().lower()
+    if st and st != "all":
+        clauses.append("LOWER(status) = %s")
+        params.append(st)
+
+    q = (search_q or "").strip()
+    if q:
+        like = f"%{q}%"
+        clauses.append(
+            "(user_message ILIKE %s OR assistant_reply ILIKE %s OR model_name ILIKE %s "
+            "OR provider ILIKE %s OR session_id ILIKE %s OR visitor_token ILIKE %s OR metadata_json ILIKE %s)"
+        )
+        params.extend([like, like, like, like, like, like, like])
+
+    where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+    return where_sql, tuple(params)
+
+
+def _format_chat_comm_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    item = dict(row)
+    item["channel_label"] = CHAT_CHANNEL_LABELS.get(item.get("channel", ""), item.get("channel", ""))
+    try:
+        item["metadata"] = json.loads(item.get("metadata_json") or "{}")
+    except Exception:
+        item["metadata"] = {}
+    return item
+
+
+def list_chat_communications_paginated(
+    channel: str = "all",
+    search_q: str = "",
+    status_filter: str = "all",
+    page: int = 1,
+    per_page: int = 10,
+) -> Dict[str, Any]:
+    """Return paginated chat communication logs filtered by channel, status, and search query."""
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                _ensure_chat_comms_ready(cur)
+    finally:
+        conn.close()
+
+    where_sql, params = _build_chat_comms_where(channel=channel, search_q=search_q, status_filter=status_filter)
+    pag = _paginate_query(
+        from_where_sql=f"FROM chat_communications {where_sql}",
+        select_cols=(
+            "id, channel, session_id, visitor_token, provider, model_name, source_mode, "
+            "user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at"
+        ),
+        order_by_sql="id DESC",
+        params=params,
+        page=page,
+        per_page=per_page,
+    )
+    pag["items"] = [_format_chat_comm_row(r) for r in pag["items"]]
+    return pag
+
+
+def list_chat_communications(
+    channel: str = "all",
+    search_q: str = "",
+    status_filter: str = "all",
+) -> List[Dict[str, Any]]:
+    """Return all matching chat communication logs ordered newest first for Excel export."""
+    where_sql, params = _build_chat_comms_where(channel=channel, search_q=search_q, status_filter=status_filter)
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                _ensure_chat_comms_ready(cur)
+                cur.execute(
+                    f"""
+                    SELECT id, channel, session_id, visitor_token, provider, model_name, source_mode,
+                           user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at
+                    FROM chat_communications
+                    {where_sql}
+                    ORDER BY id DESC;
+                    """,
+                    params,
+                )
+                return [_format_chat_comm_row(r) for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def get_chat_communications_summary() -> Dict[str, Any]:
+    """Return counts grouped by channel and average latency for the SuperAdmin summary cards."""
+    summary = {
+        "total": 0,
+        "ollama_llm": 0,
+        "webllm_upload_resume": 0,
+        "webllm_chat_support": 0,
+        "avg_latency_ms": 0,
+    }
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                _ensure_chat_comms_ready(cur)
+                cur.execute(
+                    """
+                    SELECT channel, COUNT(*) AS cnt, COALESCE(AVG(NULLIF(latency_ms, 0)), 0) AS avg_lat
+                    FROM chat_communications
+                    GROUP BY channel;
+                    """
+                )
+                rows = cur.fetchall()
+                total_lat = 0.0
+                lat_groups = 0
+                for r in rows:
+                    ch = r["channel"]
+                    cnt = int(r["cnt"] or 0)
+                    summary["total"] += cnt
+                    if ch in summary:
+                        summary[ch] = cnt
+                    if r["avg_lat"]:
+                        total_lat += float(r["avg_lat"]) * cnt
+                        lat_groups += cnt
+                if lat_groups > 0:
+                    summary["avg_latency_ms"] = int(round(total_lat / lat_groups))
+                return summary
+    finally:
+        conn.close()
+
+
+def delete_chat_communication(comm_id: int) -> bool:
+    """Delete a specific chat communication log entry by ID."""
+    conn = get_db_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                _ensure_chat_comms_ready(cur)
+                cur.execute("DELETE FROM chat_communications WHERE id = %s;", (comm_id,))
+                return cur.rowcount > 0
     finally:
         conn.close()

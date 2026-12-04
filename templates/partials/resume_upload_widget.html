@@ -299,8 +299,41 @@
         updateToken: '',
         extractedData: {},
         rawText: '',
-        parserEngine: 'webllm'
+        parserEngine: 'webllm',
+        sessionId: 'ur-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        startedAt: 0
     };
+
+    function getUrVisitorToken() {
+        try {
+            return localStorage.getItem('rohit_portfolio_visitor_token_v1') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function logUrFailureBeacon(userMsg, errMsg, statusTag) {
+        try {
+            fetch('/api/chat/log-client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                body: JSON.stringify({
+                    channel: 'webllm_upload_resume',
+                    session_id: urState.sessionId,
+                    visitor_token: getUrVisitorToken(),
+                    provider: 'webllm',
+                    model_name: (urState.config && urState.config.model_id) || urState.parserEngine || 'webllm',
+                    source_mode: 'file_upload',
+                    status: statusTag || 'error',
+                    latency_ms: urState.startedAt ? Math.round(performance.now() - urState.startedAt) : 0,
+                    user_message: userMsg,
+                    assistant_reply: errMsg,
+                    metadata: { file_name: urState.file ? urState.file.name : '' }
+                })
+            }).catch(function() {});
+        } catch (e) {}
+    }
 
     function escapeUrHtml(s) {
         return String(s || '')
@@ -692,6 +725,7 @@
         if (!urState.file) return;
         hideUrError();
         urState.skipWebLlmRequested = false;
+        urState.startedAt = performance.now();
         var submitBtn = document.getElementById('urSubmitBtn');
         if (submitBtn) submitBtn.disabled = true;
 
@@ -731,7 +765,11 @@
                 : '/api/resumes/upload-submit';
             var submitPayload = Object.assign({}, parsedResult, {
                 raw_text: resumeText,
-                parser_engine: urState.parserEngine
+                parser_engine: urState.parserEngine,
+                file_name: urState.file ? urState.file.name : '',
+                session_id: urState.sessionId,
+                visitor_token: getUrVisitorToken(),
+                latency_ms: urState.startedAt ? Math.round(performance.now() - urState.startedAt) : 0
             });
             if (isUpdatingExisting) {
                 submitPayload.update_token = urState.updateToken;
@@ -764,7 +802,13 @@
             }
         } catch (err) {
             setUrProgress(false);
-            showUrError(err.message || 'Rohit AI Agent: This is not a valid resume.');
+            var errMsg = err.message || 'Rohit AI Agent: This is not a valid resume.';
+            showUrError(errMsg);
+            logUrFailureBeacon(
+                '[Resume File: ' + (urState.file ? urState.file.name : 'unknown') + ']',
+                errMsg,
+                'error'
+            );
             if (submitBtn) submitBtn.disabled = false;
         }
     };
@@ -856,8 +900,11 @@
             } else {
                 payload.manual_confirmed = true;
                 payload.is_valid_resume = true;
-                payload.parser_engine = urState.parserEngine;
             }
+            payload.parser_engine = urState.parserEngine;
+            payload.file_name = urState.file ? urState.file.name : '';
+            payload.session_id = urState.sessionId;
+            payload.visitor_token = getUrVisitorToken();
 
             var res = await fetch(url, {
                 method: 'POST',

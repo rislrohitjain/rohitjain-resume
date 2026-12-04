@@ -292,6 +292,14 @@
     var isListening = false;
     var utteranceToken = 0;
 
+    function getVisitorToken() {
+        try {
+            return localStorage.getItem('rohit_portfolio_visitor_token_v1') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
     function getSessionId() {
         try {
             var sid = sessionStorage.getItem(SESSION_KEY);
@@ -525,6 +533,7 @@
         }
         var html = out.join('\n');
         html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        html = html.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-underline">$2</a>');
         html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         html = html.replace(/(?:^|\n)[\-\*]\s+(.*)/g, '\n<li>$1</li>');
         html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
@@ -638,6 +647,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 session_id: getSessionId(),
+                visitor_token: getVisitorToken(),
                 model: 'auto',
                 messages: apiMessages,
                 attachments: atts
@@ -652,7 +662,7 @@
                 role: 'assistant',
                 content: replyText,
                 blocked_pricing: Boolean(data && data.blocked_pricing),
-                show_contact: Boolean(data && data.provider === 'fallback')
+                show_contact: Boolean(data && (data.show_contact || data.provider === 'fallback'))
             });
             saveHistory();
             renderMessages();

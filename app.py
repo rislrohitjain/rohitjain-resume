@@ -1069,6 +1069,20 @@ def chat_status():
         "features": ["agentic-rag", "multimodel", "multimodal-attachments", "unified-text-audio", "no-price-discussion"]
     })
 
+def _request_client_ip() -> str:
+    xff = (request.headers.get("X-Forwarded-For") or "").strip()
+    if xff:
+        return xff.split(",")[0].strip()[:64]
+    return (request.remote_addr or "").strip()[:64]
+
+
+def _extract_last_user_turn(messages: list) -> tuple:
+    for m in reversed(messages or []):
+        if isinstance(m, dict) and m.get("role") == "user":
+            return (m.get("content") or "").strip(), (m.get("source") or "text").strip()
+    return "", "text"
+
+
 @app.route('/api/chat', methods=['POST'])
 def api_chat():
     try:
@@ -1089,6 +1103,40 @@ def api_chat():
             preferred_model=preferred_model,
             attachments=attachments,
         )
+
+        last_user_msg, src_mode = _extract_last_user_turn(messages)
+        if attachments:
+            src_mode = f"{src_mode}+attachment"
+        provider = str(result.get("provider") or "")
+        comm_status = (
+            "blocked_pricing"
+            if result.get("blocked_pricing")
+            else ("fallback" if provider in ("fallback", "agentic-rag") else "success")
+        )
+        if last_user_msg or attachments:
+            try:
+                db.log_chat_communication(
+                    channel="ollama_llm",
+                    user_message=last_user_msg or f"[{len(attachments)} attachment(s)]",
+                    assistant_reply=str(result.get("reply") or ""),
+                    provider=provider,
+                    model_name=str(result.get("model") or ""),
+                    source_mode=src_mode,
+                    status=comm_status,
+                    latency_ms=int(result.get("latency_ms") or 0),
+                    session_id=str(payload.get("session_id") or ""),
+                    visitor_token=str(payload.get("visitor_token") or ""),
+                    metadata={
+                        "environment": result.get("environment"),
+                        "preferred_model": preferred_model,
+                        "attachments": [a.get("name") for a in attachments if isinstance(a, dict) and a.get("name")],
+                        "steps_count": len(result.get("steps") or []),
+                    },
+                    client_ip=_request_client_ip(),
+                    user_agent=(request.headers.get("User-Agent") or "")[:255],
+                )
+            except Exception:
+                pass
 
         if payload.get("stream"):
             def generate_sse():
@@ -1113,6 +1161,51 @@ def api_chat():
             "model": "error-safe-fallback",
             "steps": [{"step": "Fallback Guard", "detail": "Returned safe contact fallback on unexpected error."}],
         }), 200
+
+
+@app.route('/api/chat/log-client', methods=['POST'])
+def api_chat_log_client():
+    """Log client-side WebLLM interactions (Chat Support & Upload Resume WebLLM) non-blockingly."""
+    payload = request.get_json(silent=True)
+    if payload is None and request.data:
+        try:
+            payload = json.loads(request.data.decode("utf-8"))
+        except Exception:
+            payload = {}
+    payload = payload or {}
+
+    channel = (payload.get("channel") or "webllm_chat_support").strip().lower()
+    if channel not in ("webllm_chat_support", "webllm_upload_resume"):
+        channel = "webllm_chat_support"
+
+    user_message = (payload.get("user_message") or "").strip()
+    assistant_reply = (payload.get("assistant_reply") or "").strip()
+    if not user_message and not assistant_reply:
+        return jsonify({"ok": False, "error": "Empty log payload."}), 400
+
+    meta = payload.get("metadata")
+    if not isinstance(meta, dict):
+        meta = {}
+
+    try:
+        log_id = db.log_chat_communication(
+            channel=channel,
+            user_message=user_message,
+            assistant_reply=assistant_reply,
+            provider=(payload.get("provider") or "webllm").strip(),
+            model_name=(payload.get("model_name") or "").strip(),
+            source_mode=(payload.get("source_mode") or "text").strip(),
+            status=(payload.get("status") or "success").strip(),
+            latency_ms=int(payload.get("latency_ms") or 0),
+            session_id=(payload.get("session_id") or "").strip(),
+            visitor_token=(payload.get("visitor_token") or "").strip(),
+            metadata=meta,
+            client_ip=_request_client_ip(),
+            user_agent=(request.headers.get("User-Agent") or "")[:255],
+        )
+        return jsonify({"ok": True, "id": log_id}), 200
+    except Exception:
+        return jsonify({"ok": False}), 200
 
 @app.route('/api/db/health', methods=['GET'])
 def db_health():
@@ -1497,16 +1590,52 @@ def api_resumes_ai_parse():
 def api_resumes_upload_submit():
     payload = request.get_json(silent=True) or {}
     raw_text = (payload.get("raw_text") or "").strip()
-    parser_engine = (payload.get("parser_engine") or "webllm").strip()[:40]
+    parser_engine = (payload.get("parser_engine") or "webllm").strip()[:120]
     manual_confirmed = bool(payload.get("manual_confirmed"))
+    file_name = (payload.get("file_name") or "").strip()[:180]
+    session_id = (payload.get("session_id") or "").strip()[:120]
+    visitor_token = (payload.get("visitor_token") or "").strip()[:80]
+    try:
+        latency_ms = int(payload.get("latency_ms") or 0)
+    except (TypeError, ValueError):
+        latency_ms = 0
+
+    provider_tag = "webllm" if "webllm" in parser_engine.lower() else "server-ai-fallback"
+    model_label = parser_engine.split(":", 1)[1] if ":" in parser_engine else parser_engine
+    user_summary_input = (f"[Resume File: {file_name}]\n" if file_name else "") + (
+        raw_text[:2500]
+        if raw_text
+        else f"Manual submit: {payload.get('full_name', '')} | {payload.get('professional_title', '')}"
+    )
 
     normalized = validate_and_normalize_resume_json(payload, raw_text="" if manual_confirmed else raw_text)
     if not normalized.get("is_valid_resume"):
+        err_msg = (
+            normalized.get("validation_reason")
+            or "Rohit AI Agent: This is not a valid resume. No valid candidate information was found."
+        )
+        try:
+            db.log_chat_communication(
+                channel="webllm_upload_resume",
+                user_message=user_summary_input,
+                assistant_reply=err_msg,
+                provider=provider_tag,
+                model_name=model_label,
+                source_mode="manual_confirm" if manual_confirmed else "file_upload",
+                status="invalid_resume",
+                latency_ms=latency_ms,
+                session_id=session_id,
+                visitor_token=visitor_token,
+                metadata={"file_name": file_name, "parser_engine": parser_engine},
+                client_ip=_request_client_ip(),
+                user_agent=(request.headers.get("User-Agent") or "")[:255],
+            )
+        except Exception:
+            pass
         return jsonify({
             "ok": False,
             "invalid_resume": True,
-            "error": normalized.get("validation_reason")
-            or "Rohit AI Agent: This is not a valid resume. No valid candidate information was found.",
+            "error": err_msg,
         }), 400
 
     missing_required = [f for f in ("full_name", "professional_title") if not normalized.get(f)]
@@ -1516,14 +1645,34 @@ def api_resumes_upload_submit():
     ]
 
     if missing_required:
+        extracted_fields = {f: normalized.get(f, "") for f in RESUME_SCHEMA_FIELDS}
+        msg_text = "Rohit AI Agent detected a valid resume, but some required details were not found. Please add them below to save."
+        try:
+            db.log_chat_communication(
+                channel="webllm_upload_resume",
+                user_message=user_summary_input,
+                assistant_reply=f"{msg_text}\nExtracted JSON: {json.dumps(extracted_fields, ensure_ascii=False)}",
+                provider=provider_tag,
+                model_name=model_label,
+                source_mode="file_upload",
+                status="needs_manual",
+                latency_ms=latency_ms,
+                session_id=session_id,
+                visitor_token=visitor_token,
+                metadata={"file_name": file_name, "missing_required": missing_required, "parser_engine": parser_engine},
+                client_ip=_request_client_ip(),
+                user_agent=(request.headers.get("User-Agent") or "")[:255],
+            )
+        except Exception:
+            pass
         return jsonify({
             "ok": True,
             "saved": False,
             "needs_manual_completion": True,
             "missing_required": missing_required,
             "missing_optional": missing_optional,
-            "extracted": {f: normalized.get(f, "") for f in RESUME_SCHEMA_FIELDS},
-            "message": "Rohit AI Agent detected a valid resume, but some required details were not found. Please add them below to save.",
+            "extracted": extracted_fields,
+            "message": msg_text,
         }), 200
 
     source_tag = "widget_webllm" if "webllm" in parser_engine.lower() else "widget_ai"
@@ -1535,12 +1684,32 @@ def api_resumes_upload_submit():
     })
 
     created = db.create_resume(record_data, user_id=None)
+    saved_msg = f"Resume #{created['id']} analyzed by Rohit AI Agent and saved successfully!"
     try:
         db.log_admin_action(
             None,
             "public_widget",
             "WIDGET_UPLOAD_RESUME",
             f"Saved resume id={created['id']} ({created['full_name']}) via {parser_engine}",
+        )
+    except Exception:
+        pass
+    try:
+        extracted_summary = {f: created.get(f, "") for f in RESUME_SCHEMA_FIELDS}
+        db.log_chat_communication(
+            channel="webllm_upload_resume",
+            user_message=user_summary_input,
+            assistant_reply=f"{saved_msg}\nExtracted JSON: {json.dumps(extracted_summary, ensure_ascii=False)}",
+            provider=provider_tag,
+            model_name=model_label,
+            source_mode="manual_confirm" if manual_confirmed else "file_upload",
+            status="saved",
+            latency_ms=latency_ms,
+            session_id=session_id,
+            visitor_token=visitor_token,
+            metadata={"resume_id": created["id"], "file_name": file_name, "missing_fields": missing_optional, "parser_engine": parser_engine},
+            client_ip=_request_client_ip(),
+            user_agent=(request.headers.get("User-Agent") or "")[:255],
         )
     except Exception:
         pass
@@ -1553,7 +1722,7 @@ def api_resumes_upload_submit():
         "resume": _serialize_resume_record(created),
         "missing_fields": missing_optional,
         "parser_engine": parser_engine,
-        "message": f"Resume #{created['id']} analyzed by Rohit AI Agent and saved successfully!",
+        "message": saved_msg,
     }), 201
 
 
@@ -1583,12 +1752,31 @@ def api_resumes_upload_update(resume_id: int):
     merged["status"] = existing.get("status", "active")
 
     updated = db.update_resume(resume_id, merged)
+    update_msg = f"Resume #{resume_id} details updated successfully!"
     try:
         db.log_admin_action(
             None,
             "public_widget",
             "WIDGET_UPDATE_RESUME",
             f"Updated missing fields for resume id={resume_id} ({updated['full_name']})",
+        )
+    except Exception:
+        pass
+    try:
+        db.log_chat_communication(
+            channel="webllm_upload_resume",
+            user_message=f"Manual Update for Resume #{resume_id} ({updated.get('full_name', '')})",
+            assistant_reply=f"{update_msg}\nUpdated Fields: {json.dumps({f: updated.get(f, '') for f in RESUME_SCHEMA_FIELDS}, ensure_ascii=False)}",
+            provider="manual-widget",
+            model_name=(payload.get("parser_engine") or "manual-update").strip()[:120],
+            source_mode="manual_update",
+            status="saved",
+            latency_ms=0,
+            session_id=(payload.get("session_id") or "").strip()[:120],
+            visitor_token=(payload.get("visitor_token") or "").strip()[:80],
+            metadata={"resume_id": resume_id, "file_name": (payload.get("file_name") or "").strip()},
+            client_ip=_request_client_ip(),
+            user_agent=(request.headers.get("User-Agent") or "")[:255],
         )
     except Exception:
         pass
@@ -1601,7 +1789,7 @@ def api_resumes_upload_update(resume_id: int):
         "ok": True,
         "resume": _serialize_resume_record(updated),
         "missing_fields": missing_remaining,
-        "message": f"Resume #{resume_id} details updated successfully!",
+        "message": update_msg,
     }), 200
 
 
@@ -1898,6 +2086,157 @@ def admin_analytics():
         analytics=analytics_data,
         page_filter=page_filter,
         search_q=search_q,
+    )
+
+
+VALID_CHAT_CHANNELS = ("all", "ollama_llm", "webllm_upload_resume", "webllm_chat_support")
+
+
+@app.route('/admin/chat-communications', methods=['GET'])
+@super_admin_required
+def admin_chat_communications():
+    channel = (request.args.get("channel") or "all").strip().lower()
+    if channel not in VALID_CHAT_CHANNELS:
+        channel = "all"
+    status_filter = (request.args.get("status") or "all").strip().lower()
+    q = (request.args.get("q") or "").strip()
+
+    c_page, c_per_page = _parse_pagination_args("comms", default_per_page=10)
+    comms_pag = db.list_chat_communications_paginated(
+        channel=channel,
+        search_q=q,
+        status_filter=status_filter,
+        page=c_page,
+        per_page=c_per_page,
+    )
+    comms_pag["pages"] = _build_page_range(comms_pag["page"], comms_pag["total_pages"])
+    summary = db.get_chat_communications_summary()
+
+    base_args = {
+        "channel": channel if channel != "all" else None,
+        "status": status_filter if status_filter != "all" else None,
+        "q": q or None,
+        "comms_page": comms_pag["page"],
+        "comms_per_page": comms_pag["per_page"],
+    }
+
+    def page_url(_anchor=None, **overrides):
+        merged = {**base_args, **overrides}
+        cleaned = {k: v for k, v in merged.items() if v not in ("", None)}
+        if _anchor:
+            cleaned["_anchor"] = _anchor
+        return url_for("admin_chat_communications", **cleaned)
+
+    return render_template(
+        "admin_chat_communications.html",
+        current_user=g.current_user,
+        comms=comms_pag["items"],
+        comms_pag=comms_pag,
+        summary=summary,
+        channel=channel,
+        status_filter=status_filter,
+        search_q=q,
+        per_page_options=PER_PAGE_OPTIONS,
+        channel_labels=db.CHAT_CHANNEL_LABELS,
+        page_url=page_url,
+    )
+
+
+@app.route('/admin/chat-communications/export', methods=['GET'])
+@super_admin_required
+def admin_chat_communications_export():
+    channel = (request.args.get("channel") or "all").strip().lower()
+    if channel not in VALID_CHAT_CHANNELS:
+        channel = "all"
+    status_filter = (request.args.get("status") or "all").strip().lower()
+    q = (request.args.get("q") or "").strip()
+
+    rows = db.list_chat_communications(
+        channel=channel,
+        search_q=q,
+        status_filter=status_filter,
+    )
+
+    headers = [
+        "ID",
+        "Channel",
+        "Provider",
+        "Model Name",
+        "Source Mode",
+        "Status",
+        "Latency (ms)",
+        "Session ID",
+        "Visitor Token",
+        "User Message / Input",
+        "Assistant Reply / Output",
+        "Metadata JSON",
+        "Client IP",
+        "Created At",
+    ]
+    data_rows = [
+        [
+            r.get("id"),
+            r.get("channel_label") or r.get("channel", ""),
+            r.get("provider", ""),
+            r.get("model_name", ""),
+            r.get("source_mode", ""),
+            r.get("status", ""),
+            r.get("latency_ms", 0),
+            r.get("session_id", ""),
+            r.get("visitor_token", ""),
+            r.get("user_message", ""),
+            r.get("assistant_reply", ""),
+            r.get("metadata_json", "{}"),
+            r.get("client_ip", ""),
+            r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("created_at") else "",
+        ]
+        for r in rows
+    ]
+    col_widths = [8, 28, 20, 34, 16, 16, 13, 24, 24, 52, 58, 36, 16, 22]
+    meta_rows = _base_export_meta(
+        len(rows),
+        [
+            ("Dataset", "SuperAdmin AI Chat Communications"),
+            ("Channel Filter", db.CHAT_CHANNEL_LABELS.get(channel, "All Channels")),
+            ("Status Filter", status_filter),
+            ("Search Query", q or "(none)"),
+        ],
+    )
+    output = _build_excel_workbook("Chat Communications", headers, data_rows, col_widths, meta_rows)
+
+    db.log_admin_action(
+        g.current_user["id"],
+        g.current_user["username"],
+        "EXPORT_CHAT_COMMS_EXCEL",
+        f"Exported {len(rows)} chat communication log(s) (channel='{channel}', status='{status_filter}', q='{q}')",
+    )
+    return _send_excel_response(output, f"chat_communications_{channel}")
+
+
+@app.route('/admin/chat-communications/<int:comm_id>/delete', methods=['POST'])
+@super_admin_required
+def admin_chat_communications_delete(comm_id: int):
+    deleted = db.delete_chat_communication(comm_id)
+    if deleted:
+        db.log_admin_action(
+            g.current_user["id"],
+            g.current_user["username"],
+            "DELETE_CHAT_COMM",
+            f"Deleted chat communication log id={comm_id}",
+        )
+        flash(f"Communication log #{comm_id} deleted.", "info")
+    else:
+        flash(f"Communication log #{comm_id} not found.", "warning")
+
+    return redirect(
+        url_for(
+            "admin_chat_communications",
+            channel=request.args.get("channel") or None,
+            status=request.args.get("status") or None,
+            q=request.args.get("q") or None,
+            comms_page=request.args.get("comms_page") or None,
+            comms_per_page=request.args.get("comms_per_page") or None,
+        )
     )
 
 

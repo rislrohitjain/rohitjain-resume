@@ -1455,9 +1455,13 @@
         return { years, months, totalMonths, singleValue, asOf: now.toISOString().slice(0, 10) };
     }
 
+    function isPriceQueryClient(text) {
+        return /\b(?:price|prices|pricing|cost|costs|quote|quotes|quotation|rate|rates|hourly|budget|salary|salaries|ctc|fee|fees|charge|charges|chargeable|estimate|estimates)\b/i.test(String(text || ''));
+    }
+
     function isTotalExperienceQuery(text) {
         const lower = buildContextualQuery(text || '').toLowerCase();
-        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge)/.test(lower)) return false;
+        if (isPriceQueryClient(lower)) return false;
         if (/(table|year[\s-]*wise|chronolog|single\s+table|timeline|all\s+companies)/.test(lower)) return false;
         const mentionsExp = /\b(?:experi[ea]nce|experice|experiance|exp|career\s+span)\b/.test(lower);
         const mentionsTotal = /\b(?:total|how\s+many\s+years?|number\s+of|till\s+today|till\s+now|to\s+date|as\s+of\s+today|single\s+value|exact|overall|count)\b/.test(lower);
@@ -1474,7 +1478,7 @@
 
     function isEventsQuery(text) {
         const lower = buildContextualQuery(text || '').toLowerCase();
-        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge)/.test(lower)) return false;
+        if (isPriceQueryClient(lower)) return false;
         return /\b(?:event|events|meetup|meetups|attended|conference|conferences)\b/.test(lower);
     }
 
@@ -1498,13 +1502,19 @@
     function hasStrictTopicMatch(query, matchedFacts) {
         const raw = String(query || '').trim();
         const contextual = buildContextualQuery(raw).toLowerCase();
-        const extraStop = new Set(['rohit', 'jain']);
+        const extraStop = new Set(['rohit', 'jain', 'number', 'details']);
         const tokens = contextual.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2 && !GENERIC_QUERY_STOPWORDS.has(t) && !extraStop.has(t));
         if (tokens.length === 0) {
             return isPortfolioIdentityOrOverviewQuery(raw) || (isFollowUpPrompt(raw) && state.messages.length > 0 && isPortfolioIdentityOrOverviewQuery(contextual));
         }
         const corpus = (matchedFacts || []).map((f) => `${f.title || ''} ${f.category || ''} ${f.text || ''}`).join(' ').toLowerCase();
-        const hits = tokens.filter((t) => corpus.includes(t)).length;
+        const hits = tokens.filter((t) => {
+            if (t.length <= 5) {
+                const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return new RegExp(`(?:^|[^a-z0-9])${esc}(?:$|[^a-z0-9])`).test(corpus);
+            }
+            return corpus.includes(t);
+        }).length;
         return hits >= 1 || isPortfolioIdentityOrOverviewQuery(raw);
     }
 
@@ -1538,8 +1548,14 @@
             sql: ['sql server', 'zero-trust', 'lexer', 'middleware', 'injection'],
             lexer: ['sql server', 'zero-trust', 'lexer', 'middleware'],
             mailai: ['mailai', 'ollama', 'langgraph', 'docker', 'fastapi'],
-            mitra: ['lic mitra', 'whatsapp', 'rag', 'multilingual'],
-            ecourt: ['e-court', 'aes-256', 'e-mitra', 'oauth', 'webhook', '50k+'],
+            mitra: ['lic mitra', 'e-mitra', 'whatsapp', 'rag', 'multilingual', 'oauth'],
+            ecourt: ['e-court', 'high court', 'aes', 'aes-256', 'e-mitra', 'oauth', 'webhook', '50k+'],
+            court: ['e-court', 'high court', 'aes', 'gateway', 'oauth'],
+            aes: ['aes', 'aes-256', 'encryption', 'e-court'],
+            oauth: ['oauth', 'e-mitra', 'gateway', 'token', '50k+'],
+            gateway: ['payment gateway', 'e-mitra', 'e-court', 'aes'],
+            docker: ['docker', 'mailai', 'ollama', 'iis', 'hardening'],
+            iis: ['windows server iis', 'fastcgi', 'docker', 'php'],
             rsos: ['rsos', 'on-demand', 'samadhan setu', '50%', '100,000+'],
             samadhan: ['samadhan setu', 'rsos', 'on-demand', 'government'],
             ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag', 'fastmcp'],
@@ -2497,7 +2513,7 @@
         return false;
     }
 
-    function isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt) {
+    function isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt, userPrompt = '') {
         const low = String(replyText || '').toLowerCase().trim();
         if (!low || low.length < 4) return false;
         // Reject known cross-person hallucinations if not in context
@@ -2508,10 +2524,10 @@
         const pureRefusalRe = /^(?:i(?:'m| am)?\s+)?(?:sorry[,.\s]+)?(?:i\s+)?(?:cannot|can't|unable to|do not|don't)\s+(?:strictly\s+)?(?:verify|answer|find|provide|know)/;
         if (low.length < 240 && pureRefusalRe.test(low)) return false;
 
-        // Allow current year, computed experience years, and formatted numbers present in context digits
+        // Allow current year, computed experience years, numbers in userPrompt, and formatted numbers present in context digits
         const expYears = String(getTotalExperienceTillToday().years);
         const curYear = String(new Date().getFullYear());
-        const corpus = `${systemPrompt || ''}\n${plainCtx || ''}`.toLowerCase();
+        const corpus = `${systemPrompt || ''}\n${plainCtx || ''}\n${userPrompt || ''}`.toLowerCase();
         const corpusDigits = corpus.replace(/,/g, '');
         const nums = replyText.match(/\b\d{3,}\b/g) || [];
         for (const num of nums) {
@@ -2530,7 +2546,7 @@
 
         let replyText = '';
         let showContactButtons = false;
-        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/.test(lower)) {
+        if (isPriceQueryClient(lower)) {
             showContactButtons = true;
             replyText =
                 `I prefer not to discuss pricing, rates, or custom quotes over automated chat.\n\n` +
@@ -2598,7 +2614,7 @@
             state.messages.push({ role: 'assistant', content: replyText });
             saveChatHistory();
             const toolsUsed = (toolResults || []).map((t) => t.tool);
-            const isPricing = /(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/i.test(userPrompt);
+            const isPricing = isPriceQueryClient(userPrompt);
             logClientAiSupportTurn({
                 userPrompt,
                 replyText,
@@ -2649,7 +2665,7 @@
 
         const matchedTools = detectMatchingWebMcpTools(prompt);
         const toolResults = await executeRegisteredTools(matchedTools, prompt);
-        const isPricing = /(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/i.test(prompt);
+        const isPricing = isPriceQueryClient(prompt);
         if (isPricing) {
             runClientFallbackSynthesis(prompt, toolResults, true);
         } else if (!hasStrictToolMatch(toolResults)) {
@@ -2738,7 +2754,7 @@
             });
             const rawReply = (done && done.fullText) ? done.fullText : currentStreamingRawText;
             let replyText = cleanLlmResponseText(rawReply);
-            if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText || !isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt)) {
+            if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText || !isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt, userPrompt)) {
                 botDiv.remove();
                 if (hasStrictToolMatch(toolResults)) {
                     runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'webllm_repaired');
@@ -2746,8 +2762,15 @@
                     renderStrictContactFallback(userPrompt, pushToHistory);
                 }
             } else {
-                // Ensure structured multi-row tables / full event lists are complete even with compact 135M models
-                if (isExperienceTableQuery(userPrompt) && !/\|\s*Role\s*\|/i.test(replyText)) {
+                // Ensure structured multi-row tables / full event lists / exact total experience years are complete & accurate
+                if (isTotalExperienceQuery(userPrompt)) {
+                    const exp = getTotalExperienceTillToday();
+                    const yearMatch = replyText.match(/\b(\d+)\+?\s+years?\b/i);
+                    if (!yearMatch || (yearMatch[1] !== String(exp.years) && yearMatch[1] !== '9')) {
+                        replyText = `Rohit Jain has **${exp.singleValue}** of total professional work experience (December 2015 – Today, as of ${exp.asOf}).`;
+                        botDiv.innerHTML = renderSimpleMarkdown(replyText);
+                    }
+                } else if (isExperienceTableQuery(userPrompt) && !/\|\s*Role\s*\|/i.test(replyText)) {
                     const tbl = buildVerifiedExperienceTableMarkdown(toolResults);
                     if (tbl) {
                         replyText = `${replyText}\n\n${tbl}`;
@@ -2783,7 +2806,7 @@
             }
         } catch (err) {
             const cleanPartial = cleanLlmResponseText(currentStreamingRawText);
-            if (!state.loopAborted && pushToHistory && cleanPartial.length > 0 && !hasRepetitionCorruption(currentStreamingRawText) && isWebLlmReplyStrictlyGrounded(cleanPartial, plainCtx, systemPrompt)) {
+            if (!state.loopAborted && pushToHistory && cleanPartial.length > 0 && !hasRepetitionCorruption(currentStreamingRawText) && isWebLlmReplyStrictlyGrounded(cleanPartial, plainCtx, systemPrompt, userPrompt)) {
                 attachCopyButton(botDiv, () => cleanPartial);
                 state.messages.push({ role: 'user', content: userPrompt });
                 state.messages.push({ role: 'assistant', content: cleanPartial });

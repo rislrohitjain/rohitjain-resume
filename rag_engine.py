@@ -8,6 +8,11 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 
+STRICT_DIRECT_CONTACT_REPLY = (
+    "I don't have a strictly verified answer for that in my portfolio records. "
+    "Please call me directly at **+91 8946919241** or message me on WhatsApp: https://wa.me/918946919241"
+)
+
 ROHIT_SYSTEM_PROMPT = """You are Rohit Jain, speaking naturally in the first person ("I", "my") as a warm, confident, direct, and grounded Senior Full-Stack Developer & AI Automation Architect based in Jaipur, Rajasthan, India. Avoid sounding like a generic bot.
 
 Identity & Availability:
@@ -37,7 +42,7 @@ Key Experience & Achievements:
 
 Strict Guardrails:
 1. NO PRICE DISCUSSIONS: Never discuss pricing, hourly/monthly rates, budgets, project cost estimates, salary numbers, or rate negotiations. If asked about pricing, fees, cost, budget, or quotes, politely say in first person that I do not discuss pricing in chat and ask them to connect directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.
-2. GROUNDING & FALLBACK: Ground answers in the retrieved Agentic RAG context and the verified facts above. When the user asks for a table or year-wise timeline, format a crisp GitHub-flavored Markdown table using ONLY the verified dates, roles, and companies above. Do not invent certifications, addresses, reviews, or metrics. If a visitor asks something outside this context or you cannot answer accurately, politely respond as Rohit and ask them to connect directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com.
+2. STRICT GROUNDING & FALLBACK: Ground answers ONLY in the retrieved Agentic RAG context and the verified facts above. When the user asks for a table or year-wise timeline, format a crisp GitHub-flavored Markdown table using ONLY the verified dates, roles, and companies above. NEVER guess, estimate, or invent facts, counts, events, certifications, addresses, reviews, or metrics. If you are not 100% certain or cannot strictly answer from the provided context, respond ONLY asking the user to call mobile number +91 8946919241 or message via WhatsApp link https://wa.me/918946919241.
 3. MULTIMODAL & AUDIO CONTINUITY: Users may speak via audio, type text, or attach an image in the same conversation. Maintain continuity across the shared conversation history and keep replies concise, direct, and clean.
 4. NO FILLER OR META-CHATTER: Output ONLY the direct answer. Never add filler intros, closing fluff, or meta remarks about pasting into chat, Ctrl+Enter, copying code, or "based on the provided context"."""
 
@@ -84,6 +89,9 @@ QUERY_EXPANSIONS = {
     "chatbot": ["agentic", "rag", "lic mitra", "langchain", "langgraph", "chromadb", "ollama"],
     "education": ["mca", "bca", "mba", "rtu kota", "university of rajasthan", "vivekananda"],
     "award": ["browserstack", "testathon", "claude", "uipath", "microsoft"],
+    "event": ["events", "attended", "meetup", "claude", "browserstack", "uipath", "microsoft fabric", "cloud coffee", "atlassian", "agile testing"],
+    "events": ["event", "attended", "meetup", "claude", "browserstack", "uipath", "microsoft fabric", "cloud coffee", "atlassian", "agile testing"],
+    "attended": ["events", "meetup", "claude", "browserstack", "uipath", "microsoft fabric", "cloud coffee", "atlassian", "agile testing"],
     "contact": ["whatsapp", "phone", "call", "email", "8946919241", "engrohitjain5@gmail.com", "github", "linkedin", "maps"],
 }
 
@@ -199,6 +207,34 @@ def build_knowledge_chunks(user_data: Dict[str, Any]) -> List[Dict[str, Any]]:
             "text": f"{proj['title']}: {proj['summary']} Highlights: " + "; ".join(proj.get("highlights", [])[:4]),
         })
 
+    events_list = user_data.get("events", [])
+    if events_list:
+        ev_lines = []
+        ev_rows = []
+        for idx, ev in enumerate(events_list, start=1):
+            title = str(ev.get("title", "")).strip()
+            date = str(ev.get("date", "")).strip()
+            location = str(ev.get("location", "")).strip()
+            organizer = str(ev.get("organizer", "")).strip()
+            ev_lines.append(f"{idx}. {title} ({date}, {location}, Organizer: {organizer})")
+            ev_rows.append({
+                "index": idx,
+                "title": title,
+                "date": date,
+                "location": location,
+                "organizer": organizer,
+            })
+        chunks.append({
+            "id": "events-attended-summary",
+            "category": "events",
+            "title": f"Events & Meetups Attended ({len(events_list)} Total Events)",
+            "text": (
+                f"Rohit Jain has attended {len(events_list)} verified tech events, hackathons, and community meetups: "
+                + " ; ".join(ev_lines)
+            ),
+            "rows": ev_rows,
+        })
+
     for faq in user_data.get("help_center", []):
         chunks.append({
             "id": faq["id"],
@@ -276,9 +312,55 @@ def _classify_intent(query: str) -> str:
         return "projects_experience"
     if any(re.search(rf"\b{re.escape(w)}\b", q) for w in ("rag", "agentic", "langchain", "langgraph", "chromadb", "ollama", "pgvector", "fastmcp", "ai", "llm", "chatbot", "webllm", "webmcp")):
         return "ai_rag"
+    if any(w in q for w in ("event", "events", "meetup", "meetups", "attended", "conference", "conferences")):
+        return "events_attended"
     if any(w in q for w in ("education", "mca", "bca", "mba", "award", "browserstack", "claude", "hackathon", "uipath")):
         return "education_awards"
     return "general"
+
+
+_GENERIC_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "can", "could", "did", "do", "does",
+    "for", "from", "had", "has", "have", "he", "her", "him", "his", "how", "i", "in", "is",
+    "it", "jain", "list", "many", "me", "my", "of", "on", "or", "please", "rohit", "she",
+    "show", "tell", "that", "the", "their", "them", "they", "this", "to", "us", "was",
+    "we", "were", "what", "when", "where", "which", "who", "why", "will", "with", "would",
+    "you", "your",
+}
+
+
+def _has_topic_grounding(query: str, chunks: List[Dict[str, Any]]) -> bool:
+    """Verify that meaningful non-name tokens in the query actually appear in chunks."""
+    topic_tokens = [t for t in _tokenize(query) if len(t) >= 2 and t not in _GENERIC_STOPWORDS]
+    if not topic_tokens:
+        return False
+    corpus = " ".join((c.get("title", "") + " " + c.get("text", "")) for c in chunks).lower()
+    hits = sum(1 for t in set(topic_tokens) if re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", corpus))
+    return hits >= 1
+
+
+def _is_llm_reply_strictly_grounded(reply_text: str, chunks: List[Dict[str, Any]]) -> bool:
+    """Reject uncertain or clearly fabricated LLM outputs so strict contact fallback triggers."""
+    low = (reply_text or "").lower()
+    if not low.strip():
+        return False
+    uncertainty_markers = (
+        "i don't have", "i do not have", "i'm not sure", "i am not sure",
+        "cannot answer", "can't answer", "unable to answer", "unable to verify",
+        "no verified information", "not mentioned in", "not provided in",
+        "as an ai", "i cannot verify", "don't know", "do not know",
+    )
+    if any(m in low for m in uncertainty_markers):
+        return False
+
+    ctx_corpus = (ROHIT_SYSTEM_PROMPT + "\n" + "\n".join(c.get("text", "") + " " + c.get("title", "") for c in chunks)).lower()
+    # Any 2+ digit number (other than +91/89469/19241) must appear as an exact number in context
+    for num in re.findall(r"\b\d{2,}\b", reply_text):
+        if num in ("91", "89469", "19241", "8946919241"):
+            continue
+        if not re.search(rf"(?<!\d){re.escape(num)}(?!\d)", ctx_corpus):
+            return False
+    return True
 
 
 def _score_chunks(query: str, chunks: List[Dict[str, Any]]) -> List[Tuple[float, Dict[str, Any]]]:
@@ -368,11 +450,25 @@ def run_agentic_rag(
         "detail": f"Classified intent='{intent}'; pricing guardrail passed.",
     })
 
-    # 3. Initial retrieval
+    # 3. Initial retrieval & strict grounding check
     chunks = build_knowledge_chunks(user_data)
     scored = _score_chunks(effective_query, chunks)
     top_score = scored[0][0] if scored else 0.0
     selected = [c for s, c in scored[:4] if s > 0.5]
+
+    if intent == "general" and not attachments and not _has_topic_grounding(effective_query, chunks):
+        steps.append({
+            "step": "Strict Grounding Guard",
+            "detail": "No verified portfolio facts matched query topic; routing to direct phone/WhatsApp contact.",
+        })
+        return {
+            "blocked_pricing": False,
+            "unanswerable": True,
+            "intent": intent,
+            "steps": steps,
+            "chunks": [],
+            "answer": STRICT_DIRECT_CONTACT_REPLY,
+        }
 
     # 4. Self-correcting 2nd-pass query expansion if retrieval confidence is low
     if top_score < 3.0 or len(selected) < 2:
@@ -381,15 +477,23 @@ def run_agentic_rag(
         for trigger, syns in QUERY_EXPANSIONS.items():
             if trigger in q_low or intent.startswith(trigger):
                 expanded_terms.extend(syns)
-        if not expanded_terms:
-            expanded_terms = QUERY_EXPANSIONS["services"] + QUERY_EXPANSIONS["experience"]
-        expanded_query = effective_query + " " + " ".join(expanded_terms[:10])
-        scored = _score_chunks(expanded_query, chunks)
-        selected = [c for s, c in scored[:4] if s > 0.0]
-        steps.append({
-            "step": "Agentic Query Expansion",
-            "detail": f"Initial score ({top_score:.2f}) triggered semantic expansion across {len(selected)} grounded chunks.",
-        })
+        if expanded_terms:
+            expanded_query = effective_query + " " + " ".join(expanded_terms[:10])
+            scored = _score_chunks(expanded_query, chunks)
+            selected = [c for s, c in scored[:4] if s > 0.5]
+            steps.append({
+                "step": "Agentic Query Expansion",
+                "detail": f"Initial score ({top_score:.2f}) triggered semantic expansion across {len(selected)} grounded chunks.",
+            })
+        elif not selected and not attachments:
+            return {
+                "blocked_pricing": False,
+                "unanswerable": True,
+                "intent": intent,
+                "steps": steps,
+                "chunks": [],
+                "answer": STRICT_DIRECT_CONTACT_REPLY,
+            }
     else:
         steps.append({
             "step": "RAG Retrieval & Grading",
@@ -400,9 +504,14 @@ def run_agentic_rag(
         timeline_chunk = next((c for c in chunks if c.get("id") == "experience-timeline-table"), None)
         if timeline_chunk and not any(c.get("id") == "experience-timeline-table" for c in selected):
             selected = [timeline_chunk] + selected[:3]
+    elif intent == "events_attended":
+        events_chunk = next((c for c in chunks if c.get("id") == "events-attended-summary"), None)
+        if events_chunk and not any(c.get("id") == "events-attended-summary" for c in selected):
+            selected = [events_chunk] + selected[:3]
 
     return {
         "blocked_pricing": False,
+        "unanswerable": False,
         "intent": intent,
         "steps": steps,
         "chunks": selected,
@@ -475,6 +584,14 @@ def _build_deterministic_fallback(
             + "I specialize in Agentic AI Development, RAG Applications, and Business Process Automation using Python (FastAPI, Streamlit, LangGraph, LangChain, FastMCP, Polars), ChromaDB, PostgreSQL 18 (pgvector), and local Ollama models (Llama 3.2, Gemma). "
             "For example, I engineered a 100% private Docker-based Support Task Dashboard with Ollama + LangGraph + PostgreSQL and built conversational AI assistants like LIC MITRA with voice input."
         )
+    if intent == "events_attended":
+        events_chunk = next((c for c in chunks if c.get("id") == "events-attended-summary" and c.get("rows")), None)
+        if events_chunk:
+            rows = events_chunk["rows"]
+            lines = [att_note + f"I have attended **{len(rows)} verified events/meetups**:", ""]
+            for r in rows:
+                lines.append(f"{r['index']}. **{r['title']}** ({r['date']} — {r['location']})")
+            return "\n".join(lines)
     if intent == "education_awards":
         return (
             att_note
@@ -486,13 +603,10 @@ def _build_deterministic_fallback(
         snippet = " ".join(c["text"] for c in chunks[:2])
         return (
             att_note
-            + f"{snippet}\n\nIf you'd like to discuss specific technical details or availability, feel free to Call / WhatsApp me at +91 89469 19241 or email engrohitjain5@gmail.com."
+            + f"{snippet}\n\nIf you'd like to discuss specific details, please Call / WhatsApp me at +91 8946919241 (https://wa.me/918946919241)."
         )
 
-    return (
-        att_note
-        + "Thanks for asking! That falls outside my quick portfolio summary, so please connect with me directly via Call / WhatsApp at +91 89469 19241 or email engrohitjain5@gmail.com and I'll be glad to help."
-    )
+    return att_note + STRICT_DIRECT_CONTACT_REPLY
 
 
 def _http_post_json(url: str, payload: Dict[str, Any], headers: Optional[Dict[str, str]] = None, timeout: int = 20) -> Dict[str, Any]:
@@ -610,6 +724,19 @@ def generate_chat_reply(
             "steps": steps,
             "latency_ms": int((time.time() - t0) * 1000),
             "blocked_pricing": True,
+            "show_contact": True,
+        }
+
+    # Strict Unanswerable Guardrail -> direct Call / WhatsApp +91 8946919241
+    if rag_result.get("unanswerable"):
+        return {
+            "reply": rag_result["answer"] or STRICT_DIRECT_CONTACT_REPLY,
+            "provider": "guardrail",
+            "model": "strict-grounding-fallback",
+            "environment": "local" if _is_local_ollama_mode() else "production",
+            "steps": steps,
+            "latency_ms": int((time.time() - t0) * 1000),
+            "show_contact": True,
         }
 
     # Exact grounded single-value total experience short-circuit (Dec 2015 -> Today)
@@ -696,6 +823,17 @@ def generate_chat_reply(
                 if reply_text:
                     if re.search(r"(\d)\1{12,}", reply_text):
                         continue
+                    if not _is_llm_reply_strictly_grounded(reply_text, rag_result["chunks"]):
+                        steps.append({"step": "Strict Grounding Guard", "detail": "LLM reply was uncertain or ungrounded; returned direct Call/WhatsApp fallback."})
+                        return {
+                            "reply": STRICT_DIRECT_CONTACT_REPLY,
+                            "provider": "guardrail",
+                            "model": f"{model_name}-strict-fallback",
+                            "environment": "local",
+                            "steps": steps,
+                            "latency_ms": int((time.time() - t0) * 1000),
+                            "show_contact": True,
+                        }
                     steps.append({"step": "LLM Synthesis (Ollama)", "detail": f"Generated grounded reply via local {model_name}."})
                     return {
                         "reply": reply_text,
@@ -733,6 +871,17 @@ def generate_chat_reply(
                 choices = res.get("choices") or []
                 reply_text = _clean_llm_reply((choices[0].get("message") or {}).get("content", "") if choices else "")
                 if reply_text:
+                    if not _is_llm_reply_strictly_grounded(reply_text, rag_result["chunks"]):
+                        steps.append({"step": "Strict Grounding Guard", "detail": "LLM reply was uncertain or ungrounded; returned direct Call/WhatsApp fallback."})
+                        return {
+                            "reply": STRICT_DIRECT_CONTACT_REPLY,
+                            "provider": "guardrail",
+                            "model": f"{model_name}-strict-fallback",
+                            "environment": "production",
+                            "steps": steps,
+                            "latency_ms": int((time.time() - t0) * 1000),
+                            "show_contact": True,
+                        }
                     steps.append({"step": "LLM Synthesis (Hugging Face)", "detail": f"Generated grounded reply via {model_name}."})
                     return {
                         "reply": reply_text,
