@@ -820,9 +820,9 @@
                 </div>
             </div>
 
-            <!-- Browser Flags & Upgrade Tools -->
-            <div id="browserFlagHelpRow" class="row g-2 align-items-center">
-                <div class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
+            <!-- Browser Flags & Upgrade Tools (shown only when browser needs upgrade or WebGPU flag) -->
+            <div id="browserFlagHelpRow" class="row g-2 align-items-center d-none">
+                <div id="flagCopyCol" class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
                     <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
                         <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
                     </button>
@@ -830,7 +830,7 @@
                         <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-unsafe-webgpu
                     </button>
                 </div>
-                <div class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+                <div id="upgradeBrowserCol" class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
                     <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
                         <i class="bi bi-browser-chrome me-1 text-warning"></i> Upgrade Chrome
                     </a>
@@ -1577,6 +1577,8 @@
         }
 
         const insecureBox = document.getElementById('insecureOriginHelpBox');
+        const flagHelpRow = document.getElementById('browserFlagHelpRow');
+        const upgradeCol = document.getElementById('upgradeBrowserCol');
         const isInsecureHttp = !state.secureContext && window.location.protocol === 'http:';
         if (insecureBox) {
             insecureBox.classList.toggle('d-none', !isInsecureHttp);
@@ -1593,6 +1595,15 @@
                 if (localhostBtn) localhostBtn.href = `http://localhost${portPart}${pathPart}`;
                 if (loopbackBtn) loopbackBtn.href = `http://127.0.0.1${portPart}${pathPart}`;
             }
+        }
+        // When user has compatible browser + WebGPU ready, hide upgrade/flag clutter so only direct permission controls appear.
+        // Also hide upgrade buttons whenever browserInfo.versionOk is true.
+        if (flagHelpRow) {
+            const needsFlagOrUpgrade = !browserInfo.versionOk || (!state.webgpuSupported && !isInsecureHttp);
+            flagHelpRow.classList.toggle('d-none', !needsFlagOrUpgrade);
+        }
+        if (upgradeCol) {
+            upgradeCol.classList.toggle('d-none', Boolean(browserInfo.versionOk));
         }
 
         const gVal = document.getElementById('diagWebgpuValue');
