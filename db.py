@@ -598,12 +598,65 @@ def list_users() -> List[Dict[str, Any]]:
         conn.close()
 
 
-def list_users_paginated(page: int = 1, per_page: int = 10) -> Dict[str, Any]:
-    """Return paginated user accounts ordered by ID ascending."""
+_RESUME_SORT_MAP: Dict[str, str] = {
+    "id": "r.id",
+    "full_name": "LOWER(COALESCE(r.full_name, ''))",
+    "professional_title": "LOWER(COALESCE(r.professional_title, ''))",
+    "email": "LOWER(COALESCE(r.email, ''))",
+    "location": "LOWER(COALESCE(r.location, ''))",
+    "years_experience": "LOWER(COALESCE(r.years_experience, ''))",
+    "status": "LOWER(COALESCE(r.status, ''))",
+    "source": "LOWER(COALESCE(r.source, ''))",
+    "created_at": "r.created_at",
+}
+
+_USER_SORT_MAP: Dict[str, str] = {
+    "id": "id",
+    "username": "LOWER(COALESCE(username, ''))",
+    "email": "LOWER(COALESCE(email, ''))",
+    "role": "LOWER(COALESCE(role, ''))",
+    "last_login_at": "last_login_at",
+}
+
+_AUDIT_LOG_SORT_MAP: Dict[str, str] = {
+    "id": "id",
+    "created_at": "created_at",
+    "username": "LOWER(COALESCE(username, ''))",
+    "action": "LOWER(COALESCE(action, ''))",
+}
+
+
+def _build_order_by(
+    sort_by: str,
+    sort_dir: str,
+    allowed_map: Dict[str, str],
+    default_col: str,
+    default_dir: str = "desc",
+    tie_breaker: str = "id DESC",
+) -> str:
+    """Build a safe SQL ORDER BY clause from a whitelisted sort column map."""
+    col_key = (sort_by or "").strip().lower()
+    col_expr = allowed_map.get(col_key, allowed_map[default_col])
+    dir_raw = (sort_dir or default_dir).strip().lower()
+    direction = "ASC" if dir_raw == "asc" else "DESC"
+    nulls_clause = " NULLS LAST" if col_key in ("last_login_at", "created_at") else ""
+    if col_expr == allowed_map[default_col] and col_expr in tie_breaker:
+        return f"{col_expr} {direction}"
+    return f"{col_expr} {direction}{nulls_clause}, {tie_breaker}"
+
+
+def list_users_paginated(
+    page: int = 1,
+    per_page: int = 10,
+    sort_by: str = "id",
+    sort_dir: str = "asc",
+) -> Dict[str, Any]:
+    """Return paginated user accounts with whitelisted sorting."""
+    order_sql = _build_order_by(sort_by, sort_dir, _USER_SORT_MAP, default_col="id", default_dir="asc", tie_breaker="id ASC")
     return _paginate_query(
         from_where_sql="FROM users",
         select_cols="id, username, email, full_name, role, is_active, created_at, last_login_at",
-        order_by_sql="id ASC",
+        order_by_sql=order_sql,
         page=page,
         per_page=per_page,
     )
@@ -628,7 +681,12 @@ def create_user(username: str, email: str, full_name: str, password: str, role: 
         conn.close()
 
 
-def _build_resumes_where(search_q: str = "", status_filter: str = "all") -> tuple:
+def _build_resumes_where(
+    search_q: str = "",
+    status_filter: str = "all",
+    source_filter: str = "all",
+    pdf_filter: str = "all",
+) -> tuple:
     """Build SQL WHERE clause and parameter tuple for resumes filtering."""
     clauses: List[str] = []
     params: List[Any] = []
@@ -637,22 +695,53 @@ def _build_resumes_where(search_q: str = "", status_filter: str = "all") -> tupl
         like = f"%{q}%"
         clauses.append(
             "(r.full_name ILIKE %s OR r.professional_title ILIKE %s OR r.email ILIKE %s "
-            "OR r.location ILIKE %s OR r.primary_skills ILIKE %s OR r.services_offered ILIKE %s)"
+            "OR r.location ILIKE %s OR r.primary_skills ILIKE %s OR r.services_offered ILIKE %s "
+            "OR COALESCE(r.summary, '') ILIKE %s)"
         )
-        params.extend([like, like, like, like, like, like])
+        params.extend([like, like, like, like, like, like, like])
     st = (status_filter or "all").strip().lower()
     if st and st != "all":
         clauses.append("LOWER(r.status) = %s")
         params.append(st)
+    src = (source_filter or "all").strip().lower()
+    if src and src != "all":
+        clauses.append("LOWER(COALESCE(r.source, '')) = %s")
+        params.append(src)
+    pdf = (pdf_filter or "all").strip().lower()
+    if pdf == "yes":
+        clauses.append("COALESCE(TRIM(r.resume_pdf_url), '') <> ''")
+    elif pdf == "no":
+        clauses.append("COALESCE(TRIM(r.resume_pdf_url), '') = ''")
 
     where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
     return where_sql, tuple(params)
 
 
-def list_resumes(search_q: str = "", status_filter: str = "all") -> List[Dict[str, Any]]:
+def list_resume_sources() -> List[str]:
+    """Return distinct non-empty resume source values ordered alphabetically."""
     conn = get_db_connection()
     try:
-        where_sql, params = _build_resumes_where(search_q, status_filter)
+        with conn.cursor() as cur:
+            cur.execute("SELECT DISTINCT LOWER(TRIM(source)) FROM resumes WHERE COALESCE(TRIM(source), '') <> '' ORDER BY 1;")
+            return [r[0] for r in cur.fetchall() if r and r[0]]
+    except Exception:
+        return []
+    finally:
+        conn.close()
+
+
+def list_resumes(
+    search_q: str = "",
+    status_filter: str = "all",
+    source_filter: str = "all",
+    pdf_filter: str = "all",
+    sort_by: str = "id",
+    sort_dir: str = "desc",
+) -> List[Dict[str, Any]]:
+    conn = get_db_connection()
+    try:
+        where_sql, params = _build_resumes_where(search_q, status_filter, source_filter, pdf_filter)
+        order_sql = _build_order_by(sort_by, sort_dir, _RESUME_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="r.id DESC")
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
                 f"""
@@ -660,7 +749,7 @@ def list_resumes(search_q: str = "", status_filter: str = "all") -> List[Dict[st
                 FROM resumes r
                 LEFT JOIN users u ON r.created_by_user_id = u.id
                 {where_sql}
-                ORDER BY r.id ASC;
+                ORDER BY {order_sql};
                 """,
                 params,
             )
@@ -672,16 +761,21 @@ def list_resumes(search_q: str = "", status_filter: str = "all") -> List[Dict[st
 def list_resumes_paginated(
     search_q: str = "",
     status_filter: str = "all",
+    source_filter: str = "all",
+    pdf_filter: str = "all",
+    sort_by: str = "id",
+    sort_dir: str = "desc",
     page: int = 1,
     per_page: int = 10,
 ) -> Dict[str, Any]:
-    """Return paginated resume records matching the search and status filter."""
-    where_sql, params = _build_resumes_where(search_q, status_filter)
+    """Return paginated resume records matching filters and whitelisted sorting."""
+    where_sql, params = _build_resumes_where(search_q, status_filter, source_filter, pdf_filter)
+    order_sql = _build_order_by(sort_by, sort_dir, _RESUME_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="r.id DESC")
     from_where_sql = f"FROM resumes r LEFT JOIN users u ON r.created_by_user_id = u.id {where_sql}"
     return _paginate_query(
         from_where_sql=from_where_sql,
         select_cols="r.*, u.username AS created_by_username",
-        order_by_sql="r.id ASC",
+        order_by_sql=order_sql,
         params=params,
         page=page,
         per_page=per_page,
@@ -835,12 +929,40 @@ def list_audit_logs(limit: Optional[int] = 20) -> List[Dict[str, Any]]:
         conn.close()
 
 
-def list_audit_logs_paginated(page: int = 1, per_page: int = 10) -> Dict[str, Any]:
-    """Return paginated admin audit log entries ordered newest first."""
+def list_audit_log_actions() -> List[str]:
+    """Return distinct admin audit log action types."""
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT DISTINCT action FROM admin_audit_logs WHERE COALESCE(action, '') <> '' ORDER BY 1;")
+            return [r[0] for r in cur.fetchall() if r and r[0]]
+    except Exception:
+        return []
+    finally:
+        conn.close()
+
+
+def list_audit_logs_paginated(
+    page: int = 1,
+    per_page: int = 10,
+    action_filter: str = "all",
+    sort_by: str = "id",
+    sort_dir: str = "desc",
+) -> Dict[str, Any]:
+    """Return paginated admin audit log entries with optional action filter and sorting."""
+    act = (action_filter or "all").strip()
+    if act and act.lower() != "all":
+        from_where = "FROM admin_audit_logs WHERE action = %s"
+        params = (act,)
+    else:
+        from_where = "FROM admin_audit_logs"
+        params = ()
+    order_sql = _build_order_by(sort_by, sort_dir, _AUDIT_LOG_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="id DESC")
     return _paginate_query(
-        from_where_sql="FROM admin_audit_logs",
+        from_where_sql=from_where,
         select_cols="id, user_id, username, action, details, created_at",
-        order_by_sql="id DESC",
+        order_by_sql=order_sql,
+        params=params,
         page=page,
         per_page=per_page,
     )

@@ -1285,6 +1285,16 @@ def _parse_pagination_args(prefix: str, default_per_page: int = 10) -> tuple:
     return page, per_page
 
 
+def _parse_sort_args(prefix: str, allowed_keys: set, default_sort: str = "id", default_dir: str = "desc") -> tuple:
+    sort_by = (request.args.get(f"{prefix}_sort") or default_sort).strip().lower()
+    if sort_by not in allowed_keys:
+        sort_by = default_sort
+    sort_dir = (request.args.get(f"{prefix}_dir") or default_dir).strip().lower()
+    if sort_dir not in ("asc", "desc"):
+        sort_dir = default_dir
+    return sort_by, sort_dir
+
+
 def _build_page_range(current_page: int, total_pages: int, window: int = 2) -> list:
     """Return page numbers with None representing an ellipsis gap."""
     if total_pages <= 1:
@@ -1405,41 +1415,76 @@ def _send_excel_response(output: io.BytesIO, filename_prefix: str):
 def admin_resumes():
     q = (request.args.get("q") or "").strip()
     status_filter = (request.args.get("status") or "all").strip().lower()
+    source_filter = (request.args.get("source") or "all").strip().lower()
+    pdf_filter = (request.args.get("has_pdf") or "all").strip().lower()
+    log_action_filter = (request.args.get("log_action") or "all").strip()
+    max_text_len = _safe_int(request.args.get("max_len"), 45, 20, 200)
 
+    r_sort, r_dir = _parse_sort_args(
+        "r",
+        {"id", "full_name", "professional_title", "email", "location", "years_experience", "status", "source", "created_at"},
+        default_sort="id",
+        default_dir="desc",
+    )
     r_page, r_per_page = _parse_pagination_args("resumes")
     resumes_pag = db.list_resumes_paginated(
         search_q=q,
         status_filter=status_filter,
+        source_filter=source_filter,
+        pdf_filter=pdf_filter,
+        sort_by=r_sort,
+        sort_dir=r_dir,
         page=r_page,
         per_page=r_per_page,
     )
     resumes_pag["pages"] = _build_page_range(resumes_pag["page"], resumes_pag["total_pages"])
 
     is_super_admin = g.current_user.get("role") == "super_admin"
+    u_sort, u_dir = _parse_sort_args("u", {"id", "username", "email", "role", "last_login_at"}, default_sort="id", default_dir="asc")
+    l_sort, l_dir = _parse_sort_args("l", {"id", "created_at", "username", "action"}, default_sort="id", default_dir="desc")
     if is_super_admin:
         u_page, u_per_page = _parse_pagination_args("users")
-        users_pag = db.list_users_paginated(page=u_page, per_page=u_per_page)
+        users_pag = db.list_users_paginated(page=u_page, per_page=u_per_page, sort_by=u_sort, sort_dir=u_dir)
         users_pag["pages"] = _build_page_range(users_pag["page"], users_pag["total_pages"])
 
         l_page, l_per_page = _parse_pagination_args("logs")
-        logs_pag = db.list_audit_logs_paginated(page=l_page, per_page=l_per_page)
+        logs_pag = db.list_audit_logs_paginated(
+            page=l_page,
+            per_page=l_per_page,
+            action_filter=log_action_filter,
+            sort_by=l_sort,
+            sort_dir=l_dir,
+        )
         logs_pag["pages"] = _build_page_range(logs_pag["page"], logs_pag["total_pages"])
+        audit_actions = db.list_audit_log_actions()
     else:
         users_pag = _empty_pagination()
         logs_pag = _empty_pagination()
+        audit_actions = []
 
     health = db.get_db_health()
+    resume_sources = db.list_resume_sources()
     webllm_settings = db.get_webllm_settings()
     resume_webllm_settings = db.get_resume_webllm_settings()
 
     base_args = {
         "q": q or None,
         "status": status_filter if status_filter != "all" else None,
+        "source": source_filter if source_filter != "all" else None,
+        "has_pdf": pdf_filter if pdf_filter != "all" else None,
+        "max_len": max_text_len if max_text_len != 45 else None,
+        "r_sort": r_sort,
+        "r_dir": r_dir,
         "resumes_page": resumes_pag["page"],
         "resumes_per_page": resumes_pag["per_page"],
     }
     if is_super_admin:
         base_args.update({
+            "log_action": log_action_filter if log_action_filter != "all" else None,
+            "u_sort": u_sort,
+            "u_dir": u_dir,
+            "l_sort": l_sort,
+            "l_dir": l_dir,
             "users_page": users_pag["page"],
             "users_per_page": users_pag["per_page"],
             "logs_page": logs_pag["page"],
@@ -1453,6 +1498,12 @@ def admin_resumes():
             cleaned["_anchor"] = _anchor
         return url_for("admin_resumes", **cleaned)
 
+    def sort_url(prefix: str, col_key: str, default_dir: str = "asc", _anchor=None):
+        cur_map = {"r": (r_sort, r_dir, "resumes_page"), "u": (u_sort, u_dir, "users_page"), "l": (l_sort, l_dir, "logs_page")}
+        cur_sort, cur_dir, page_key = cur_map[prefix]
+        next_dir = ("desc" if cur_dir == "asc" else "asc") if cur_sort == col_key else default_dir
+        return page_url(_anchor=_anchor, **{f"{prefix}_sort": col_key, f"{prefix}_dir": next_dir, page_key: 1})
+
     return render_template(
         "admin_resumes.html",
         current_user=g.current_user,
@@ -1464,11 +1515,24 @@ def admin_resumes():
         logs_pag=logs_pag,
         per_page_options=PER_PAGE_OPTIONS,
         page_url=page_url,
+        sort_url=sort_url,
         db_health=health,
         webllm_settings=webllm_settings,
         resume_webllm_settings=resume_webllm_settings,
         search_q=q,
         status_filter=status_filter,
+        source_filter=source_filter,
+        pdf_filter=pdf_filter,
+        resume_sources=resume_sources,
+        log_action_filter=log_action_filter,
+        audit_actions=audit_actions,
+        r_sort=r_sort,
+        r_dir=r_dir,
+        u_sort=u_sort,
+        u_dir=u_dir,
+        l_sort=l_sort,
+        l_dir=l_dir,
+        max_text_len=max_text_len,
     )
 
 
@@ -1895,7 +1959,22 @@ def _base_export_meta(total_records: int, extra_rows: list = None) -> list:
 def admin_resumes_export():
     q = (request.args.get("q") or "").strip()
     status_filter = (request.args.get("status") or "all").strip().lower()
-    rows = db.list_resumes(search_q=q, status_filter=status_filter)
+    source_filter = (request.args.get("source") or "all").strip().lower()
+    pdf_filter = (request.args.get("has_pdf") or "all").strip().lower()
+    r_sort, r_dir = _parse_sort_args(
+        "r",
+        {"id", "full_name", "professional_title", "email", "location", "years_experience", "status", "source", "created_at"},
+        default_sort="id",
+        default_dir="desc",
+    )
+    rows = db.list_resumes(
+        search_q=q,
+        status_filter=status_filter,
+        source_filter=source_filter,
+        pdf_filter=pdf_filter,
+        sort_by=r_sort,
+        sort_dir=r_dir,
+    )
 
     headers = [
         "ID",
