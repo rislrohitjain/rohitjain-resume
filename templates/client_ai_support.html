@@ -241,6 +241,7 @@
             border-radius: 14px 14px 4px 14px;
             font-size: 0.88rem;
             line-height: 1.5;
+            white-space: pre-wrap;
             word-break: break-word;
             overflow-wrap: anywhere;
         }
@@ -256,6 +257,27 @@
             line-height: 1.55;
             word-break: break-word;
             overflow-wrap: anywhere;
+        }
+        .msg-copy-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 6px;
+        }
+        .msg-copy-btn {
+            background: rgba(2, 6, 23, 0.45);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 0.66rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+        .msg-copy-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
         }
         .tool-call-log {
             align-self: flex-start;
@@ -372,11 +394,43 @@
         }
         .prompt-chip:disabled { opacity: 0.45; cursor: not-allowed; }
         .chat-input {
-            background: rgba(15, 23, 42, 0.95) !important;
-            border: 1px solid var(--border-subtle) !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
             color: #f8fafc !important;
             font-size: 0.88rem;
+            line-height: 1.48;
+            min-height: 52px;
+            max-height: 180px;
+            resize: vertical;
             min-width: 0;
+        }
+        .chat-input::placeholder { color: #94a3b8; }
+        .composer-box {
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            transition: border-color 0.16s ease;
+        }
+        .composer-box:focus-within {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+        }
+        .composer-tool-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .composer-tool-btn:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
         }
         .md-content pre {
             background: #050811;
@@ -394,6 +448,40 @@
             padding: 1px 5px;
             border-radius: 4px;
             font-size: 0.82em;
+        }
+        .table-responsive-chat {
+            width: 100%;
+            overflow-x: auto;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(5, 8, 17, 0.72);
+        }
+        .chat-md-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            min-width: 460px;
+        }
+        .chat-md-table th,
+        .chat-md-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            text-align: left;
+            vertical-align: top;
+        }
+        .chat-md-table th {
+            background: rgba(14, 116, 144, 0.24);
+            color: #7dd3fc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+        .chat-md-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .chat-md-table tbody tr:hover td {
+            background: rgba(56, 189, 248, 0.06);
         }
         .flag-btn-wrap {
             white-space: normal;
@@ -431,13 +519,19 @@
                         </span>
                     </div>
                     <div class="font-mono text-secondary mt-1 text-break" style="font-size: 0.72rem;">
-                        Model: <span class="text-info">{{ webllm_settings.model_id }}</span> &bull; Temp: <span class="text-light">{{ webllm_settings.temperature }}</span> &bull; Max Tokens: <span class="text-light">{{ webllm_settings.max_tokens }}</span> &bull; Top-P: <span class="text-light">{{ webllm_settings.top_p }}</span>
+                        Model: <span id="activeModelLabel" class="text-info">{{ webllm_settings.model_id }}</span> &bull; Temp: <span class="text-light">{{ webllm_settings.temperature }}</span> &bull; Max Tokens: <span class="text-light">{{ webllm_settings.max_tokens }}</span> &bull; Top-P: <span class="text-light">{{ webllm_settings.top_p }}</span>
                     </div>
                 </div>
             </a>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
+            <select id="webllmModelSelect" class="form-select form-select-sm bg-dark text-info border-info font-mono rounded-pill" style="width: auto; max-width: 240px; font-size: 0.72rem;" aria-label="Select Client WebLLM Model" onchange="switchClientModel(this.value)">
+                <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B (Quality &bull; ~1.05 GB)</option>
+                <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B (Balanced &bull; ~880 MB)</option>
+                <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B (Pro &bull; ~2.2 GB)</option>
+                <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M (Lite &bull; ~230 MB)</option>
+            </select>
             <span id="cacheStatusPill" class="status-pill font-mono">
                 <i class="bi bi-hdd-fill"></i> Assets: Checking...
             </span>
@@ -723,8 +817,8 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="rounded-circle bg-success d-inline-block" id="engineLiveDot" style="width: 9px; height: 9px; opacity: 0.4;"></span>
                         <strong class="font-mono text-white" style="font-size: 0.88rem;">Client Machine AI Chat Support</strong>
-                        <span class="badge bg-dark border border-secondary font-mono text-info" id="engineStateChip" style="font-size: 0.68rem;">Checking Assets</span>
-                        <span class="badge bg-dark border border-info font-mono text-light" id="contextTurnsBadge" style="font-size: 0.66rem;" title="Active multi-turn conversation memory sent to WebLLM">Context: 0 msgs</span>
+                        <span class="badge bg-dark border border-secondary font-mono text-info flex-shrink-0" id="engineStateChip" style="font-size: 0.68rem;">Checking Assets</span>
+                        <span class="badge bg-dark border border-info font-mono text-light flex-shrink-0" id="contextTurnsBadge" style="font-size: 0.66rem; white-space: nowrap;" title="Active multi-turn conversation memory sent to WebLLM">Context: 0 / {{ webllm_settings.context_window_turns or 12 }} msgs</span>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap font-mono" style="font-size: 0.74rem;">
                         <span class="status-pill"><i class="bi bi-speedometer2 text-info"></i> <span id="tokensPerSecStat">0.0</span> tok/s</span>
@@ -777,26 +871,26 @@
                                 <i class="bi bi-chevron-left"></i>
                             </button>
                             <div id="promptChipsScroll" class="prompt-chips-scroll">
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare Rohit Jain\'s enterprise leadership at Data Ingenious Global Limited vs his roles at DevIT Solutions and Akal Information Systems with concrete outcomes.')" disabled>1. Data Ingenious vs DevIT &amp; Akal</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain the full PHP 8.5 + Laravel 13 + MariaDB 12.3 upgrade architecture across 342 tables that achieved 0.34ms latency.')" disabled>2. PHP 8.5 / Laravel 13 0.34ms Stack</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Walk me through Rohit\'s Zero-Trust SQL Server security lexer middleware for handling # table prefixes and injection protection.')" disabled>3. Zero-Trust SQL Server # Lexer</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does MailAI combine Docker, local Ollama, LangGraph workflows, and FastAPI without exposing sensitive emails externally?')" disabled>4. MailAI Local Ollama + LangGraph</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Detail the E-Court AES-256 payment gateway, e-Mitra v4 OAuth integration, and idempotent webhook processing handling 50K+ daily calls.')" disabled>5. E-Court AES-256 &amp; e-Mitra v4</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain how LIC MITRA AI orchestrates WhatsApp workflows, RAG document intelligence, and multilingual citizen support.')" disabled>6. LIC MITRA AI &amp; WhatsApp RAG</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How did Rohit architect the 19-agent SDLC workflow and Playwright WebMCP verification suite for full-stack AI systems?')" disabled>7. 19-Agent SDLC &amp; WebMCP QA</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit\'s 1st Rank Champion win at BrowserStack QA Testathon Jaipur and Top 5 Winner achievement at Claude Community Meetup.')" disabled>8. BrowserStack 1st &amp; Claude Top 5</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare when Rohit chooses Laravel 13, .NET Core 10, and Python FastAPI across enterprise citizen portals and AI backends.')" disabled>9. Laravel vs .NET Core 10 vs FastAPI</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does Rohit leverage PostgreSQL 18 with pgvector alongside MariaDB 12.3 and MS SQL Server 2022 for hybrid AI + transactional apps?')" disabled>10. PostgreSQL 18 pgvector &amp; MariaDB</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Read my live WebGPU hardware telemetry (vendor, architecture, shader-f16 precision, max buffer size) and explain what it means for running local LLMs.')" disabled>11. Live WebGPU Hardware Telemetry</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Inspect all 5-stage WebLLM boot timings and local browser cache status, and explain which stage took the longest.')" disabled>12. 5-Stage Boot Timings &amp; Cache</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Combine my live WebGPU adapter specs and browser environment status with Rohit\'s client-side AI architecture summary.')" disabled>13. WebGPU Specs + AI Architecture</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare the server-side Ask Rohit AI widget (Flask + Ollama RAG) with this zero-server Client Machine WebLLM + WebMCP tab.')" disabled>14. Server Ollama vs Client WebLLM</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize the architectural scale and 50% result processing improvement across RSOS, On-Demand Exam, and Samadhan Setu portals.')" disabled>15. RSOS &amp; Samadhan Setu Impact</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What hardening, Docker containerization, and Windows IIS deployment strategies does Rohit use for high-traffic government systems?')" disabled>16. Docker, IIS &amp; Security Hardening</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Run live environment diagnostics: verify Chromium engine version, WebMCP provider mode, and IndexedDB/CacheStorage asset readiness.')" disabled>17. Environment &amp; Cache Diagnostics</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit Jain\'s academic foundation across MCA (RTU Kota), BCA, and his Online MBA in Finance at VGU.')" disabled>18. MCA, BCA &amp; MBA Finance Journey</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What full-stack engineering and AI automation services do you offer for startups, enterprises, and remote consulting teams?')" disabled>19. Services Offered &amp; Consulting</button>
-                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How can I contact Rohit Jain directly via WhatsApp, phone, email, LinkedIn, GitHub, or Google Maps for roles and advisory?')" disabled>20. Direct Contact &amp; Availability</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Show Rohit Jain\'s complete work experience year wise in single table (2015–Present) across all companies.')">1. Work Experience Year-Wise Table</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain the full PHP 8.5 + Laravel 13 + MariaDB 12.3 upgrade architecture across 342 tables that achieved 0.34ms latency.')">2. PHP 8.5 / Laravel 13 0.34ms Stack</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Walk me through Rohit\'s Zero-Trust SQL Server security lexer middleware for handling # table prefixes and injection protection.')">3. Zero-Trust SQL Server # Lexer</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does MailAI combine Docker, local Ollama, LangGraph workflows, and FastAPI without exposing sensitive emails externally?')">4. MailAI Local Ollama + LangGraph</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Detail the E-Court AES-256 payment gateway, e-Mitra v4 OAuth integration, and idempotent webhook processing handling 50K+ daily calls.')">5. E-Court AES-256 &amp; e-Mitra v4</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Explain how LIC MITRA AI orchestrates WhatsApp workflows, RAG document intelligence, and multilingual citizen support.')">6. LIC MITRA AI &amp; WhatsApp RAG</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How did Rohit architect the 19-agent SDLC workflow and Playwright WebMCP verification suite for full-stack AI systems?')">7. 19-Agent SDLC &amp; WebMCP QA</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit\'s 1st Rank Champion win at BrowserStack QA Testathon Jaipur and Top 5 Winner achievement at Claude Community Meetup.')">8. BrowserStack 1st &amp; Claude Top 5</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare when Rohit chooses Laravel 13, .NET Core 10, and Python FastAPI across enterprise citizen portals and AI backends.')">9. Laravel vs .NET Core 10 vs FastAPI</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How does Rohit leverage PostgreSQL 18 with pgvector alongside MariaDB 12.3 and MS SQL Server 2022 for hybrid AI + transactional apps?')">10. PostgreSQL 18 pgvector &amp; MariaDB</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Read my live WebGPU hardware telemetry (vendor, architecture, shader-f16 precision, max buffer size) and explain what it means for running local LLMs.')">11. Live WebGPU Hardware Telemetry</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Inspect all 5-stage WebLLM boot timings and local browser cache status, and explain which stage took the longest.')">12. 5-Stage Boot Timings &amp; Cache</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Combine my live WebGPU adapter specs and browser environment status with Rohit\'s client-side AI architecture summary.')">13. WebGPU Specs + AI Architecture</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Compare the server-side Ask Rohit AI widget (Flask + Ollama RAG) with this zero-server Client Machine WebLLM + WebMCP tab.')">14. Server Ollama vs Client WebLLM</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize the architectural scale and 50% result processing improvement across RSOS, On-Demand Exam, and Samadhan Setu portals.')">15. RSOS &amp; Samadhan Setu Impact</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What hardening, Docker containerization, and Windows IIS deployment strategies does Rohit use for high-traffic government systems?')">16. Docker, IIS &amp; Security Hardening</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Run live environment diagnostics: verify Chromium engine version, WebMCP provider mode, and IndexedDB/CacheStorage asset readiness.')">17. Environment &amp; Cache Diagnostics</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Summarize Rohit Jain\'s academic foundation across MCA (RTU Kota), BCA, and his Online MBA in Finance at VGU.')">18. MCA, BCA &amp; MBA Finance Journey</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What full-stack engineering and AI automation services do you offer for startups, enterprises, and remote consulting teams?')">19. Services Offered &amp; Consulting</button>
+                                <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('How can I contact Rohit Jain directly via WhatsApp, phone, email, LinkedIn, GitHub, or Google Maps for roles and advisory?')">20. Direct Contact &amp; Availability</button>
                             </div>
                             <button type="button" class="prompt-scroll-arrow" aria-label="Scroll prompts right" onclick="scrollPromptChips(1)">
                                 <i class="bi bi-chevron-right"></i>
@@ -805,19 +899,38 @@
                     </div>
 
                     <div class="p-3 border-top" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.94);">
-                        <form id="clientChatForm" class="d-flex align-items-center gap-2" onsubmit="event.preventDefault(); sendClientAiPrompt();">
-                            <input type="text"
-                                   id="clientChatInput"
-                                   class="form-control chat-input rounded-pill px-3 py-2"
-                                   placeholder="Waiting for WebLLM assets / approval..."
-                                   disabled
-                                   autocomplete="off">
-                            <button type="button" id="stopGenBtn" class="btn btn-outline-warning rounded-pill px-3 font-mono d-none flex-shrink-0" onclick="abortGeneration()">
-                                <i class="bi bi-stop-fill"></i> Stop
-                            </button>
-                            <button type="submit" id="sendChatBtn" class="btn btn-info rounded-pill px-3 py-2 font-mono fw-bold text-dark flex-shrink-0" disabled>
-                                <i class="bi bi-send-fill me-1"></i> Send
-                            </button>
+                        <form id="clientChatForm" onsubmit="event.preventDefault(); sendClientAiPrompt();">
+                            <div class="composer-box overflow-hidden">
+                                <textarea id="clientChatInput"
+                                          rows="2"
+                                          class="form-control chat-input px-3 pt-2 pb-1"
+                                          placeholder="Type or paste multi-line text here (Enter to send, Shift+Enter for new line)..."
+                                          autocomplete="off"
+                                          oninput="autoResizeComposer(this)"
+                                          onkeydown="handleComposerKeydown(event)"></textarea>
+                                <div class="px-3 py-2 d-flex align-items-center justify-content-between flex-wrap gap-2 border-top" style="border-color: rgba(148, 163, 184, 0.14) !important; background: rgba(6, 10, 22, 0.6);">
+                                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                                        <button type="button" id="pastePromptBtn" class="composer-tool-btn" onclick="pasteToComposer()" title="Paste multi-line text from clipboard">
+                                            <i class="bi bi-clipboard-plus me-1 text-info"></i>Paste
+                                        </button>
+                                        <button type="button" id="copyPromptBtn" class="composer-tool-btn" onclick="copyFromComposer()" title="Copy current input text">
+                                            <i class="bi bi-clipboard me-1 text-emerald"></i>Copy
+                                        </button>
+                                        <button type="button" id="clearPromptBtn" class="composer-tool-btn" onclick="clearComposer()" title="Clear input text">
+                                            <i class="bi bi-x-circle me-1 text-warning"></i>Clear
+                                        </button>
+                                        <span class="d-none d-md-inline font-mono text-muted ms-2" style="font-size: 0.66rem;">Enter: Send &bull; Shift+Enter: New line</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" id="stopGenBtn" class="btn btn-sm btn-outline-warning rounded-pill px-3 font-mono d-none flex-shrink-0" onclick="abortGeneration()">
+                                            <i class="bi bi-stop-fill"></i> Stop
+                                        </button>
+                                        <button type="submit" id="sendChatBtn" class="btn btn-sm btn-info rounded-pill px-3 py-1 font-mono fw-bold text-dark flex-shrink-0">
+                                            <i class="bi bi-send-fill me-1"></i> Send
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -906,8 +1019,17 @@
 (function() {
     const WEBLLM_SETTINGS = {{ webllm_settings|tojson }};
     const PROFILE_CHUNKS = {{ profile_chunks|tojson }};
-    const MODEL_ID = WEBLLM_SETTINGS.model_id || 'SmolLM2-360M-Instruct-q4f16_1-MLC';
-    const ASSET_SIZE_LABEL = WEBLLM_SETTINGS.approx_asset_size_label || '~230 MB (376 MB VRAM)';
+    const MODEL_CATALOG = {
+        'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': '~1.05 GB (1.6 GB VRAM)',
+        'Llama-3.2-1B-Instruct-q4f16_1-MLC': '~880 MB (1.1 GB VRAM)',
+        'Llama-3.2-3B-Instruct-q4f16_1-MLC': '~2.2 GB (2.9 GB VRAM)',
+        'SmolLM2-360M-Instruct-q4f16_1-MLC': '~230 MB (376 MB VRAM)'
+    };
+    const MODEL_PREF_KEY = 'rohit_client_webllm_model_v1';
+    let savedModelId = null;
+    try { savedModelId = localStorage.getItem(MODEL_PREF_KEY); } catch (_) {}
+    let MODEL_ID = (savedModelId && MODEL_CATALOG[savedModelId]) ? savedModelId : (WEBLLM_SETTINGS.model_id || 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC');
+    let ASSET_SIZE_LABEL = MODEL_CATALOG[MODEL_ID] || WEBLLM_SETTINGS.approx_asset_size_label || '~1.05 GB (1.6 GB VRAM)';
 
     const state = {
         bootStartMs: performance.now(),
@@ -950,9 +1072,41 @@
             .replace(/"/g, '&quot;');
     }
 
+    function parseMarkdownTables(safeText) {
+        const lines = safeText.split('\n');
+        const out = [];
+        let i = 0;
+        const isRow = (line) => /^\s*\|.+\|\s*$/.test(line);
+        const isSep = (line) => /^\s*\|[\s:\-\|]+\|\s*$/.test(line) && line.includes('-');
+        const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+
+        while (i < lines.length) {
+            if (isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])) {
+                const headers = splitRow(lines[i]);
+                i += 2;
+                const bodyRows = [];
+                while (i < lines.length && isRow(lines[i])) {
+                    bodyRows.push(splitRow(lines[i]));
+                    i++;
+                }
+                const ths = headers.map((h) => `<th>${h}</th>`).join('');
+                const trs = bodyRows.map((row) => {
+                    const tds = headers.map((_, idx) => `<td>${row[idx] ?? ''}</td>`).join('');
+                    return `<tr>${tds}</tr>`;
+                }).join('');
+                out.push(`<div class="table-responsive-chat"><table class="chat-md-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+            } else {
+                out.push(lines[i]);
+                i++;
+            }
+        }
+        return out.join('\n');
+    }
+
     function renderSimpleMarkdown(text) {
         let safe = escapeHtml(text || '');
         safe = safe.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code.trim()}</code></pre>`);
+        safe = parseMarkdownTables(safe);
         safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
         safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         safe = safe.replace(/(?:^|\n)-\s+(.*)/g, '\n<li>$1</li>');
@@ -1087,6 +1241,11 @@
         }
         if (type === 'chat_chunk') {
             currentStreamingRawText = payload.fullText || '';
+            if (hasRepetitionCorruption(currentStreamingRawText) && !state.loopAborted) {
+                state.loopAborted = true;
+                postWorkerRequest('abort', {}).catch(() => {});
+                return;
+            }
             if (currentStreamingBubble) {
                 currentStreamingBubble.innerHTML = renderSimpleMarkdown(currentStreamingRawText);
                 scrollChatBottom();
@@ -1096,10 +1255,9 @@
         if (type === 'chat_done') {
             state.isGenerating = false;
             toggleGeneratingUi(false);
-            if (currentStreamingBubble) {
+            if (!state.loopAborted && currentStreamingBubble) {
                 currentStreamingBubble.innerHTML = renderSimpleMarkdown(payload.fullText || currentStreamingRawText);
             }
-            currentStreamingBubble = null;
             document.getElementById('tokensPerSecStat').textContent = payload.tokensPerSec ?? '0.0';
             document.getElementById('lastLatencyStat').textContent = payload.latencyMs ?? '--';
             const entry = state.pendingRequests.get(requestId);
@@ -1162,12 +1320,32 @@
         return `${recentUsers.join(' ')} ${raw}`;
     }
 
+    function hasRepetitionCorruption(text) {
+        const s = String(text || '');
+        if (/(\d)\1{10,}/.test(s)) return true;
+        if (/(.{6,30})\1{3,}/.test(s)) return true;
+        if (/Experience\s*\(In-Person\)/i.test(s) && /Experience\s*\(Online\)/i.test(s)) return true;
+        return false;
+    }
+
+    function isExperienceTableQuery(text) {
+        const lower = buildContextualQuery(text || '').toLowerCase();
+        const mentionsExp = /(experi[ea]nce|experice|career|timeline|work\s*history|employment|roles|compan(y|ies))/.test(lower);
+        const mentionsTableOrYear = /(table|year[\s-]*wise|chronolog|single\s+table|breakdown|timeline|2015|2024)/.test(lower);
+        return mentionsExp && mentionsTableOrYear;
+    }
+
     function searchProfileChunksLocal(query) {
         const contextual = buildContextualQuery(query || 'rohit jain experience');
         const q = contextual.toLowerCase();
         const tokens = q.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2);
         const expHints = {
-            experience: ['9+ years', '2015', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
+            experience: ['9+ years', '2015', '2016', '2017', '2020', '2024', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
+            experice: ['9+ years', '2015', '2016', '2017', '2020', '2024', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
+            experiance: ['9+ years', '2015', '2016', '2017', '2020', '2024', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
+            year: ['2015', '2016', '2017', '2020', '2024', 'present', 'timeline', 'chronological'],
+            wise: ['year-wise', 'chronological', 'timeline', '2015', '2024'],
+            table: ['year-wise', 'timeline', '2015', '2024', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
             years: ['9+ years', '2015', 'april 2024', 'february 2020'],
             rohit: ['rohit jain', 'jaipur', 'senior', 'architect'],
             laravel: ['php 8.5', 'laravel 13', 'mariadb', '342 tables', '0.34ms'],
@@ -1193,14 +1371,16 @@
         for (const t of tokens) {
             if (expHints[t]) expHints[t].forEach((h) => expanded.add(h));
         }
+        const wantsTimeline = isExperienceTableQuery(contextual);
         const scored = PROFILE_CHUNKS.map((c) => {
             const hay = `${c.title} ${c.category} ${c.text}`.toLowerCase();
             let score = 0;
             for (const term of expanded) {
                 if (hay.includes(term)) score += term.length > 4 ? 3 : 1.5;
             }
+            if (wantsTimeline && c.id === 'experience-timeline-table') score += 50;
             if (c.id === 'identity-availability' || c.id === 'experience-key') score += 0.75;
-            return { id: c.id, title: c.title, category: c.category, text: c.text, score };
+            return { id: c.id, title: c.title, category: c.category, text: c.text, rows: c.rows || null, score };
         });
         scored.sort((a, b) => b.score - a.score);
         return scored.slice(0, 3);
@@ -1448,7 +1628,7 @@
         setStage(3, 'active', 'Registering WebMCP tools...');
         setPipelineProgress(44, 'Stage 3: Registering WebMCP client tools...');
         registerWebMcpTools();
-        setStage(3, 'done', state.webmcpNative ? 'Native WebMCP (4 tools)' : 'WebMCP Polyfill Bridge (4 tools)', Math.max(1, Math.round(performance.now() - t3Start)));
+        setStage(3, 'done', state.webmcpNative ? 'Native WebMCP (5 tools)' : 'WebMCP Polyfill Bridge (5 tools)', Math.max(1, Math.round(performance.now() - t3Start)));
 
         // Stage 4: Check if Client Machine already has WebLLM model assets cached
         let cachedInBrowser = false;
@@ -1478,16 +1658,21 @@
         const send = document.getElementById('sendChatBtn');
         const dot = document.getElementById('engineLiveDot');
         const chip = document.getElementById('engineStateChip');
-        document.querySelectorAll('.prompt-chip').forEach((btn) => { btn.disabled = !enabled; });
+        document.querySelectorAll('.prompt-chip').forEach((btn) => { btn.disabled = false; });
         if (inp) {
-            inp.disabled = !enabled;
-            inp.placeholder = enabled ? 'Chat locally with WebLLM + WebMCP (0 server calls)...' : 'Waiting for WebLLM assets / approval...';
+            inp.disabled = Boolean(state.isGenerating);
+            inp.placeholder = enabled
+                ? 'Type or paste multi-line text (Enter to send, Shift+Enter for new line)...'
+                : 'Type or paste multi-line prompt (WebMCP Instant Mode active — WebGPU weights optional)...';
         }
-        if (send) send.disabled = !enabled;
-        if (dot) dot.style.opacity = enabled ? '1' : '0.4';
+        if (send) send.disabled = Boolean(state.isGenerating);
+        if (dot) {
+            dot.style.opacity = '1';
+            dot.className = 'rounded-circle d-inline-block ' + (enabled ? 'bg-success' : 'bg-info');
+        }
         if (chip) {
-            chip.textContent = enabled ? 'WebGPU Ready' : 'Waiting Assets';
-            chip.className = 'badge font-mono ' + (enabled ? 'bg-success text-white' : 'bg-dark border border-secondary text-info');
+            chip.textContent = enabled ? 'WebGPU Ready' : 'WebMCP Ready';
+            chip.className = 'badge font-mono ' + (enabled ? 'bg-success text-white' : 'bg-dark border border-info text-info');
         }
     }
 
@@ -1495,8 +1680,8 @@
         const sendBtn = document.getElementById('sendChatBtn');
         const stopBtn = document.getElementById('stopGenBtn');
         const inp = document.getElementById('clientChatInput');
-        if (sendBtn) sendBtn.disabled = generating || !state.engineReady;
-        if (inp) inp.disabled = generating || !state.engineReady;
+        if (sendBtn) sendBtn.disabled = Boolean(generating);
+        if (inp) inp.disabled = Boolean(generating);
         if (stopBtn) stopBtn.classList.toggle('d-none', !generating);
     }
 
@@ -1553,8 +1738,100 @@
         const badge = document.getElementById('contextTurnsBadge');
         if (!badge) return;
         const count = state.messages.length;
-        badge.textContent = `Context: ${count} msg${count === 1 ? '' : 's'}`;
+        const maxTurns = Number(WEBLLM_SETTINGS.context_window_turns || 12);
+        badge.textContent = `Context: ${count} / ${maxTurns} msg${count === 1 ? '' : 's'}`;
     }
+
+    async function copyTextToClipboard(text, btnEl, origHtml) {
+        const val = String(text || '');
+        if (!val) return false;
+        try {
+            await navigator.clipboard.writeText(val);
+        } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            document.body.removeChild(ta);
+        }
+        if (btnEl) {
+            const prev = origHtml || btnEl.innerHTML;
+            btnEl.innerHTML = '<i class="bi bi-check2 me-1 text-emerald"></i>Copied';
+            setTimeout(() => { btnEl.innerHTML = prev; }, 1400);
+        }
+        return true;
+    }
+
+    function attachCopyButton(bubbleEl, getTextFn) {
+        if (!bubbleEl) return;
+        const row = document.createElement('div');
+        row.className = 'msg-copy-row';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'msg-copy-btn';
+        btn.innerHTML = '<i class="bi bi-clipboard me-1"></i>Copy';
+        btn.onclick = () => copyTextToClipboard(getTextFn(), btn, '<i class="bi bi-clipboard me-1"></i>Copy');
+        row.appendChild(btn);
+        bubbleEl.appendChild(row);
+    }
+
+    window.autoResizeComposer = function(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        const nextH = Math.min(180, Math.max(52, el.scrollHeight));
+        el.style.height = nextH + 'px';
+    };
+
+    window.handleComposerKeydown = function(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            window.sendClientAiPrompt();
+        }
+    };
+
+    window.pasteToComposer = async function() {
+        const inp = document.getElementById('clientChatInput');
+        const btn = document.getElementById('pastePromptBtn');
+        if (!inp || inp.disabled) return;
+        try {
+            const clip = await navigator.clipboard.readText();
+            if (clip) {
+                const start = inp.selectionStart ?? inp.value.length;
+                const end = inp.selectionEnd ?? inp.value.length;
+                inp.value = inp.value.slice(0, start) + clip + inp.value.slice(end);
+                const nextPos = start + clip.length;
+                inp.setSelectionRange(nextPos, nextPos);
+                window.autoResizeComposer(inp);
+                inp.focus();
+                if (btn) {
+                    const prev = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2 me-1 text-emerald"></i>Pasted';
+                    setTimeout(() => { btn.innerHTML = prev; }, 1400);
+                }
+            }
+        } catch (_) {
+            inp.focus();
+            appendSystemBanner('Clipboard read permission blocked by browser — press Ctrl+V directly inside the multi-line input box.', 'warning');
+        }
+    };
+
+    window.copyFromComposer = async function() {
+        const inp = document.getElementById('clientChatInput');
+        const btn = document.getElementById('copyPromptBtn');
+        if (!inp || !inp.value.trim()) return;
+        await copyTextToClipboard(inp.value, btn, '<i class="bi bi-clipboard me-1 text-emerald"></i>Copy');
+    };
+
+    window.clearComposer = function() {
+        const inp = document.getElementById('clientChatInput');
+        if (!inp) return;
+        inp.value = '';
+        window.autoResizeComposer(inp);
+        inp.focus();
+    };
 
     function saveChatHistory() {
         try {
@@ -1586,11 +1863,16 @@
                 const div = document.createElement('div');
                 if (m.role === 'user') {
                     div.className = 'msg-bubble-user';
-                    div.textContent = m.content;
+                    const body = document.createElement('div');
+                    body.textContent = m.content;
+                    div.appendChild(body);
                 } else {
                     div.className = 'msg-bubble-bot md-content';
-                    div.innerHTML = renderSimpleMarkdown(m.content);
+                    const body = document.createElement('div');
+                    body.innerHTML = renderSimpleMarkdown(m.content);
+                    div.appendChild(body);
                 }
+                attachCopyButton(div, () => m.content);
                 if (approvalBox && approvalBox.parentNode === box) {
                     box.insertBefore(div, approvalBox);
                 } else {
@@ -1669,10 +1951,110 @@
         return toolResults;
     }
 
+    function buildVerifiedExperienceTableMarkdown(toolResults) {
+        let rows = null;
+        for (const entry of (toolResults || [])) {
+            if (entry.tool === 'search_rohit_profile' && entry.output && Array.isArray(entry.output.matchedFacts)) {
+                const match = entry.output.matchedFacts.find((f) => Array.isArray(f.rows) && f.rows.length > 0);
+                if (match) {
+                    rows = match.rows;
+                    break;
+                }
+            }
+        }
+        if (!rows) {
+            const timelineChunk = PROFILE_CHUNKS.find((c) => c.id === 'experience-timeline-table' && Array.isArray(c.rows));
+            if (timelineChunk) rows = timelineChunk.rows;
+        }
+        if (!rows || rows.length === 0) return '';
+        const lines = [
+            '**Rohit Jain — Year-Wise Work Experience (9+ Years Total, 2015–Present):**',
+            '',
+            '| Period (Year) | Role | Company | Key Impact |',
+            '|---|---|---|---|'
+        ];
+        rows.forEach((r) => {
+            const period = String(r.period || '').replace(/\|/g, '/');
+            const role = String(r.role || '').replace(/\|/g, '/');
+            const company = String(r.company || '').replace(/\|/g, '/');
+            const highlight = String(r.highlight || '').replace(/\|/g, '/');
+            lines.push(`| ${period} | ${role} | ${company} | ${highlight} |`);
+        });
+        return lines.join('\n');
+    }
+
+    function runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, reasonLabel = '') {
+        const lower = String(userPrompt || '').toLowerCase();
+        const box = document.getElementById('chatMessages');
+        const botDiv = document.createElement('div');
+        botDiv.className = 'msg-bubble-bot md-content';
+
+        let replyText = '';
+        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/.test(lower)) {
+            replyText =
+                `I prefer not to discuss pricing, rates, or custom quotes over automated chat.\n\n` +
+                `Please connect with me directly to discuss your scope:\n` +
+                `- **Call / WhatsApp:** +91 89469 19241\n` +
+                `- **Email:** engrohitjain5@gmail.com`;
+        } else if (isExperienceTableQuery(userPrompt)) {
+            const tableMd = buildVerifiedExperienceTableMarkdown(toolResults);
+            if (tableMd) {
+                replyText = tableMd + `\n\n*Verified directly via client-side WebMCP \`search_rohit_profile()\` (${state.engineReady ? 'exact structured table' : 'Browser-Local WebMCP + RAG'}).*`;
+            }
+        }
+        if (!replyText) {
+            const parts = [];
+            if (isFollowUpPrompt(userPrompt) && state.messages.length >= 2) {
+                const prevUser = state.messages.filter((m) => m.role === 'user').slice(-1)[0];
+                if (prevUser) {
+                    parts.push(`*Continuing context from:* \`${prevUser.content.slice(0, 90)}${prevUser.content.length > 90 ? '...' : ''}\``);
+                }
+            }
+            for (const entry of (toolResults || [])) {
+                const out = entry.output || {};
+                if (entry.tool === 'search_rohit_profile' && Array.isArray(out.matchedFacts)) {
+                    const factsMd = out.matchedFacts.slice(0, 2).map((f) => `- **${f.title}:** ${f.text}`).join('\n');
+                    if (factsMd) parts.push(factsMd);
+                } else if (entry.tool === 'get_webgpu_specs') {
+                    parts.push(`- **WebGPU Hardware:** ${out.device || 'Unavailable'} (${out.vendor || '--'}, ${out.architecture || '--'}), Precision: \`${out.shaderPrecision || 'unavailable'}\`, Max Buffer: \`${out.maxBufferSizeMB || 0} MB\`, Supported: \`${Boolean(out.supported)}\``);
+                } else if (entry.tool === 'get_pipeline_timings') {
+                    parts.push(`- **5-Stage Timings (ms):** Stage 1=${out.stage1_browser_ms ?? '--'}, Stage 2=${out.stage2_webgpu_probe_ms ?? '--'}, Stage 3=${out.stage3_webmcp_registry_ms ?? '--'}, Stage 4=${out.stage4_assets_ms ?? '--'}, Stage 5=${out.stage5_shader_compile_ms ?? '--'}`);
+                } else if (entry.tool === 'check_local_cache_status') {
+                    parts.push(`- **Local Cache Status:** \`${out.modelId}\` cachedLocally=\`${Boolean(out.cachedLocally)}\` (${out.storageBackend})`);
+                } else if (entry.tool === 'get_app_environment_status') {
+                    parts.push(`- **Environment:** \`${out.route}\` • Chromium=${out.chromiumVersion || 'N/A'} • WebMCP=\`${out.webmcpMode}\` • Zero-Server=\`${Boolean(out.serverBypassed)}\``);
+                }
+            }
+            if (parts.length === 0) {
+                parts.push(`No matching local facts were found. Reach Rohit Jain directly via **Call / WhatsApp +91 89469 19241** or **engrohitjain5@gmail.com**.`);
+            }
+            const modeNote = reasonLabel || (state.webgpuSupported ? 'approve WebGPU assets above for generative streaming' : 'WebGPU unavailable in this browser');
+            parts.push(`\n*Mode: Browser-Local WebMCP + RAG (${modeNote}).*`);
+            replyText = parts.join('\n\n');
+        }
+
+        const botBody = document.createElement('div');
+        botBody.innerHTML = renderSimpleMarkdown(replyText);
+        botDiv.appendChild(botBody);
+        attachCopyButton(botDiv, () => replyText);
+        box.appendChild(botDiv);
+        scrollChatBottom();
+
+        if (pushToHistory) {
+            state.messages.push({ role: 'user', content: userPrompt });
+            state.messages.push({ role: 'assistant', content: replyText });
+            saveChatHistory();
+        }
+    }
+
     window.invokeToolManually = async function(toolName) {
         const results = await executeRegisteredTools([toolName], 'who is rohit jain and total experience');
-        if (state.engineReady && results.length > 0) {
-            await runWebLlmCompletion(`Summarize this live WebMCP tool output concisely.`, results, false);
+        if (results.length > 0) {
+            if (state.engineReady) {
+                await runWebLlmCompletion(`Summarize this live WebMCP tool output concisely.`, results, false);
+            } else {
+                runClientFallbackSynthesis(`Inspect ${toolName}`, results, false);
+            }
         }
     };
 
@@ -1684,40 +2066,56 @@
 
     window.sendClientAiPrompt = async function() {
         const inp = document.getElementById('clientChatInput');
-        if (!inp || !state.engineReady || state.isGenerating) return;
+        if (!inp || state.isGenerating) return;
         const prompt = inp.value.trim();
         if (!prompt) return;
         inp.value = '';
+        window.autoResizeComposer(inp);
 
         const box = document.getElementById('chatMessages');
         const userDiv = document.createElement('div');
         userDiv.className = 'msg-bubble-user';
-        userDiv.textContent = prompt;
+        const userBody = document.createElement('div');
+        userBody.textContent = prompt;
+        userDiv.appendChild(userBody);
+        attachCopyButton(userDiv, () => prompt);
         box.appendChild(userDiv);
         scrollChatBottom();
 
         const matchedTools = detectMatchingWebMcpTools(prompt);
         const toolResults = await executeRegisteredTools(matchedTools, prompt);
-        await runWebLlmCompletion(prompt, toolResults, true);
+        if (state.engineReady && !isExperienceTableQuery(prompt)) {
+            await runWebLlmCompletion(prompt, toolResults, true);
+        } else {
+            runClientFallbackSynthesis(prompt, toolResults, true);
+        }
+        if (inp) inp.focus();
     };
 
-    function buildCompactToolContext(toolResults) {
-        return (toolResults || []).map((entry) => {
-            if (entry.tool === 'search_rohit_profile' && entry.output && Array.isArray(entry.output.matchedFacts)) {
-                return {
-                    tool: entry.tool,
-                    facts: entry.output.matchedFacts.map((f) => ({
-                        title: f.title,
-                        text: String(f.text || '').slice(0, 460)
-                    }))
-                };
+    function formatPlainContextForLlm(toolResults) {
+        const lines = [];
+        for (const entry of (toolResults || [])) {
+            const out = entry.output || {};
+            if (entry.tool === 'search_rohit_profile' && Array.isArray(out.matchedFacts)) {
+                out.matchedFacts.forEach((f) => {
+                    lines.push(`- ${f.title}: ${String(f.text || '').slice(0, 650)}`);
+                });
+            } else if (entry.tool === 'get_webgpu_specs') {
+                lines.push(`- WebGPU Hardware: Device=${out.device}, Vendor=${out.vendor}, Precision=${out.shaderPrecision}, MaxBufferMB=${out.maxBufferSizeMB}, Supported=${out.supported}`);
+            } else if (entry.tool === 'get_pipeline_timings') {
+                lines.push(`- Boot Timings (ms): Stage1=${out.stage1_browser_ms}, Stage2=${out.stage2_webgpu_probe_ms}, Stage3=${out.stage3_webmcp_registry_ms}, Stage4=${out.stage4_assets_ms}, Stage5=${out.stage5_shader_compile_ms}, Total=${out.totalBootMs}`);
+            } else if (entry.tool === 'check_local_cache_status') {
+                lines.push(`- Local Browser Cache: Model=${out.modelId}, Cached=${out.cachedLocally}`);
+            } else if (entry.tool === 'get_app_environment_status') {
+                lines.push(`- Browser Environment: Route=${out.route}, Chromium=${out.chromiumVersion}, WebMCP=${out.webmcpMode}, ZeroServer=${out.serverBypassed}`);
             }
-            return { tool: entry.tool, output: entry.output };
-        });
+        }
+        return lines.join('\n');
     }
 
     async function runWebLlmCompletion(userPrompt, toolResults, pushToHistory) {
         state.isGenerating = true;
+        state.loopAborted = false;
         toggleGeneratingUi(true);
 
         const box = document.getElementById('chatMessages');
@@ -1731,13 +2129,14 @@
         currentStreamingRawText = '';
 
         let systemPrompt = WEBLLM_SETTINGS.system_prompt ||
-            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts and maintain conversation context.';
-        if (toolResults && toolResults.length > 0) {
-            systemPrompt += '\n\nAuthoritative WebMCP Context:\n' + JSON.stringify(buildCompactToolContext(toolResults));
+            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts and answer concisely in first person.';
+        const plainCtx = formatPlainContextForLlm(toolResults);
+        if (plainCtx) {
+            systemPrompt += '\n\nRelevant Verified Context:\n' + plainCtx;
         }
-        systemPrompt += '\nUse prior conversation turns to resolve follow-up pronouns and references accurately. Never discuss pricing or quotes.';
+        systemPrompt += '\nRespond directly using clean Markdown bullet points or a clean Markdown table when requested. Never output raw JSON, never repeat digits/words, and never discuss pricing.';
 
-        const turns = Number(WEBLLM_SETTINGS.context_window_turns || 12);
+        const turns = Number(WEBLLM_SETTINGS.context_window_turns || 10);
         const convo = [
             { role: 'system', content: systemPrompt },
             ...state.messages.slice(-turns),
@@ -1749,17 +2148,27 @@
                 messages: convo,
                 temperature: Number(WEBLLM_SETTINGS.temperature ?? 0.15),
                 topP: Number(WEBLLM_SETTINGS.top_p ?? 0.90),
-                maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 450),
-                repetitionPenalty: Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.08),
+                maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 600),
+                repetitionPenalty: Math.max(1.15, Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.15)),
             });
             const replyText = (done && done.fullText) ? done.fullText : currentStreamingRawText;
-            if (pushToHistory && replyText) {
-                state.messages.push({ role: 'user', content: userPrompt });
-                state.messages.push({ role: 'assistant', content: replyText });
-                saveChatHistory();
+            if (state.loopAborted || hasRepetitionCorruption(replyText)) {
+                botDiv.remove();
+                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'anti-hallucination guard recovered verified response');
+            } else {
+                attachCopyButton(botDiv, () => replyText);
+                if (pushToHistory && replyText) {
+                    state.messages.push({ role: 'user', content: userPrompt });
+                    state.messages.push({ role: 'assistant', content: replyText });
+                    saveChatHistory();
+                }
             }
         } catch (err) {
-            if (pushToHistory && currentStreamingRawText && currentStreamingRawText.trim().length > 0) {
+            if (state.loopAborted) {
+                botDiv.remove();
+                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'anti-hallucination guard recovered verified response');
+            } else if (pushToHistory && currentStreamingRawText && currentStreamingRawText.trim().length > 0 && !hasRepetitionCorruption(currentStreamingRawText)) {
+                attachCopyButton(botDiv, () => currentStreamingRawText.trim());
                 state.messages.push({ role: 'user', content: userPrompt });
                 state.messages.push({ role: 'assistant', content: currentStreamingRawText.trim() });
                 saveChatHistory();
@@ -1767,6 +2176,8 @@
                 botDiv.textContent = 'Inference stopped or failed: ' + err.message;
             }
         } finally {
+            currentStreamingBubble = null;
+            state.loopAborted = false;
             state.isGenerating = false;
             toggleGeneratingUi(false);
         }
@@ -1795,6 +2206,38 @@
             if (btn) btn.disabled = false;
         }
     };
+
+    window.switchClientModel = async function(nextId) {
+        if (!nextId || nextId === MODEL_ID) return;
+        if (state.isGenerating) window.abortGeneration();
+        MODEL_ID = nextId;
+        ASSET_SIZE_LABEL = MODEL_CATALOG[MODEL_ID] || '~1 GB VRAM';
+        try { localStorage.setItem(MODEL_PREF_KEY, MODEL_ID); } catch (_) {}
+        const lbl = document.getElementById('activeModelLabel');
+        if (lbl) lbl.textContent = MODEL_ID;
+        state.engineReady = false;
+        state.userApprovedDownload = false;
+        enableChatControls(false);
+        appendSystemBanner(`Switched active WebLLM model to ${MODEL_ID} (${ASSET_SIZE_LABEL}). Checking local cache...`, 'info');
+        await runInspectionPipeline();
+    };
+
+    const modelSel = document.getElementById('webllmModelSelect');
+    if (modelSel && MODEL_CATALOG[MODEL_ID]) {
+        modelSel.value = MODEL_ID;
+    }
+    const activeModelLbl = document.getElementById('activeModelLabel');
+    if (activeModelLbl) activeModelLbl.textContent = MODEL_ID;
+
+    const chatInputEl = document.getElementById('clientChatInput');
+    if (chatInputEl) {
+        chatInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                window.sendClientAiPrompt();
+            }
+        });
+    }
 
     restoreChatHistory();
     runInspectionPipeline();
