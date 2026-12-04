@@ -221,21 +221,60 @@ def _is_price_query(query: str) -> bool:
     return False
 
 
+def compute_total_experience_till_today() -> Dict[str, Any]:
+    """Calculate Rohit Jain's continuous career duration from December 2015 through today."""
+    import datetime as _dt
+
+    today = _dt.date.today()
+    start_year, start_month = 2015, 12
+    total_months = max(0, (today.year - start_year) * 12 + (today.month - start_month))
+    years, months = divmod(total_months, 12)
+    single_value = f"{years} Years" if months == 0 else f"{years} Years {months} Months"
+    return {
+        "years": years,
+        "months": months,
+        "total_months": total_months,
+        "single_value": single_value,
+        "as_of": today.isoformat(),
+    }
+
+
+def _is_total_experience_query(q: str) -> bool:
+    low = (q or "").lower()
+    if _is_price_query(low):
+        return False
+    # Exclude explicit table requests (handled by experience_timeline)
+    if any(w in low for w in ("year wise", "year-wise", "single table", "timeline", "chronological")):
+        return False
+    if "table" in low:
+        return False
+    mentions_exp = bool(re.search(r"\b(?:experi[ea]nce|experice|experiance|exp|career\s+span)\b", low))
+    mentions_total_or_today = bool(
+        re.search(r"\b(?:total|how\s+many\s+years?|number\s+of|till\s+today|till\s+now|to\s+date|as\s+of\s+today|single\s+value|exact|overall|count)\b", low)
+    )
+    return mentions_exp and mentions_total_or_today
+
+
 def _classify_intent(query: str) -> str:
     q = (query or "").lower()
     if _is_price_query(q):
         return "pricing_blocked"
     if any(w in q for w in ("year wise", "year-wise", "timeline", "career history", "chronological")) or (
-        any(w in q for w in ("experience", "career", "work")) and any(w in q for w in ("year", "table", "single table", "history", "all companies"))
+        re.search(r"\b(?:experi[ea]nce|experice|experiance|career|work)\b", q)
+        and any(w in q for w in ("year", "table", "single table", "history", "all companies"))
+        and "single value" not in q
+        and "total number" not in q
     ):
         return "experience_timeline"
+    if _is_total_experience_query(q):
+        return "total_experience"
     if any(w in q for w in ("service", "offer", "offering", "build", "help with", "consult", "hire", "freelance", "available", "full-time", "part-time")):
         return "services_availability"
     if any(w in q for w in ("contact", "phone", "call", "whatsapp", "email", "reach", "address", "location", "map")):
         return "contact"
     if any(w in q for w in ("laravel", "php", "mariadb", "project", "portal", "grievance", "mailai", "mukesh", "e-court")):
         return "projects_experience"
-    if any(w in q for w in ("rag", "agentic", "langchain", "langgraph", "chromadb", "ollama", "pgvector", "fastmcp", "ai", "llm", "chatbot")):
+    if any(re.search(rf"\b{re.escape(w)}\b", q) for w in ("rag", "agentic", "langchain", "langgraph", "chromadb", "ollama", "pgvector", "fastmcp", "ai", "llm", "chatbot", "webllm", "webmcp")):
         return "ai_rag"
     if any(w in q for w in ("education", "mca", "bca", "mba", "award", "browserstack", "claude", "hackathon", "uipath")):
         return "education_awards"
@@ -405,6 +444,12 @@ def _build_deterministic_fallback(
             "• Location: Jaipur, Rajasthan, India (Google Maps: Rohit jain software engineer, Chordia City)\n"
             "• GitHub & Hugging Face: rislrohitjain | LinkedIn: rohit-jain-061571a3"
         )
+    if intent == "total_experience":
+        exp_info = compute_total_experience_till_today()
+        q_low = (query or "").lower()
+        if re.search(r"\b(?:single\s+value|only\s+value|exact\s+value|number\s+only|short)\b", q_low):
+            return exp_info["single_value"]
+        return f"{att_note}{exp_info['single_value']} (December 2015 – Today, {exp_info['as_of']})"
     if intent == "experience_timeline":
         timeline_chunk = next((c for c in chunks if c.get("id") == "experience-timeline-table" and c.get("rows")), None)
         if timeline_chunk:
@@ -565,6 +610,18 @@ def generate_chat_reply(
             "steps": steps,
             "latency_ms": int((time.time() - t0) * 1000),
             "blocked_pricing": True,
+        }
+
+    # Exact grounded single-value total experience short-circuit (Dec 2015 -> Today)
+    if rag_result["intent"] == "total_experience":
+        steps.append({"step": "Total Experience Calculation", "detail": "Computed exact continuous duration from December 2015 to today."})
+        return {
+            "reply": _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments),
+            "provider": "agentic-rag",
+            "model": "verified-experience-counter",
+            "environment": "local" if _is_local_ollama_mode() else "production",
+            "steps": steps,
+            "latency_ms": int((time.time() - t0) * 1000),
         }
 
     # Exact grounded table short-circuit for chronological work experience queries

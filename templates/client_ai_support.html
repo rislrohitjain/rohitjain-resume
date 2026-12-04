@@ -1403,8 +1403,27 @@
         return out.replace(/\n{3,}/g, '\n\n').trim();
     }
 
+    function getTotalExperienceTillToday() {
+        const now = new Date();
+        const totalMonths = Math.max(0, (now.getFullYear() - 2015) * 12 + ((now.getMonth() + 1) - 12));
+        const years = Math.floor(totalMonths / 12);
+        const months = totalMonths % 12;
+        const singleValue = months === 0 ? `${years} Years` : `${years} Years ${months} Months`;
+        return { years, months, totalMonths, singleValue, asOf: now.toISOString().slice(0, 10) };
+    }
+
+    function isTotalExperienceQuery(text) {
+        const lower = buildContextualQuery(text || '').toLowerCase();
+        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge)/.test(lower)) return false;
+        if (/(table|year[\s-]*wise|chronolog|single\s+table|timeline|all\s+companies)/.test(lower)) return false;
+        const mentionsExp = /\b(?:experi[ea]nce|experice|experiance|exp|career\s+span)\b/.test(lower);
+        const mentionsTotal = /\b(?:total|how\s+many\s+years?|number\s+of|till\s+today|till\s+now|to\s+date|as\s+of\s+today|single\s+value|exact|overall|count)\b/.test(lower);
+        return mentionsExp && mentionsTotal;
+    }
+
     function isExperienceTableQuery(text) {
         const lower = buildContextualQuery(text || '').toLowerCase();
+        if (isTotalExperienceQuery(text)) return false;
         const mentionsExp = /(experi[ea]nce|experice|career|timeline|work\s*history|employment|roles|compan(y|ies))/.test(lower);
         const mentionsTableOrYear = /(table|year[\s-]*wise|chronolog|single\s+table|breakdown|timeline|2015|2024)/.test(lower);
         return mentionsExp && mentionsTableOrYear;
@@ -1471,6 +1490,7 @@
                     const q = (args && args.query) ? args.query : 'who is rohit jain and total experience';
                     return {
                         query: q,
+                        totalExperienceTillToday: getTotalExperienceTillToday(),
                         matchedFacts: searchProfileChunksLocal(q),
                         source: 'Embedded Verified Portfolio Knowledge (0 Server Calls)'
                     };
@@ -2184,6 +2204,13 @@
                 `Please connect with me directly to discuss your scope:\n` +
                 `- **Call / WhatsApp:** +91 89469 19241\n` +
                 `- **Email:** engrohitjain5@gmail.com`;
+        } else if (isTotalExperienceQuery(userPrompt)) {
+            const exp = getTotalExperienceTillToday();
+            if (/\b(?:single\s+value|only\s+value|exact\s+value|number\s+only|short)\b/.test(lower)) {
+                replyText = exp.singleValue;
+            } else {
+                replyText = `${exp.singleValue} (December 2015 – Today, ${exp.asOf})`;
+            }
         } else if (isExperienceTableQuery(userPrompt)) {
             const tableMd = buildVerifiedExperienceTableMarkdown(toolResults);
             if (tableMd) {
@@ -2264,7 +2291,7 @@
 
         const matchedTools = detectMatchingWebMcpTools(prompt);
         const toolResults = await executeRegisteredTools(matchedTools, prompt);
-        if (state.engineReady && !isExperienceTableQuery(prompt)) {
+        if (state.engineReady && !isExperienceTableQuery(prompt) && !isTotalExperienceQuery(prompt)) {
             await runWebLlmCompletion(prompt, toolResults, true);
         } else {
             runClientFallbackSynthesis(prompt, toolResults, true);
