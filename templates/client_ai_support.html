@@ -1402,9 +1402,10 @@
 
     function isFollowUpPrompt(text) {
         const lower = String(text || '').trim().toLowerCase();
-        const wordCount = lower.split(/\s+/).filter(Boolean).length;
-        if (wordCount <= 5) return true;
-        return /\b(it|its|that|those|them|this|these|they|their|he|his|more|details|elaborate|compare|difference|versus|vs|both|above|previous|earlier|second|first|explain more|tell me more)\b/.test(lower);
+        const words = lower.split(/\s+/).filter(Boolean);
+        const hasAnaphora = /\b(it|its|that|those|them|this|these|they|their|he|him|his|more|details|elaborate|compare|difference|versus|vs|both|above|previous|earlier|second|first|explain more|tell me more|also|same)\b/.test(lower);
+        if (hasAnaphora) return true;
+        return words.length <= 2;
     }
 
     function buildContextualQuery(query) {
@@ -1440,6 +1441,8 @@
         for (const pat of fillerPatterns) {
             out = out.replace(pat, '');
         }
+        // Correct minor 1-digit email drops from tiny 135M/360M quantized models
+        out = out.replace(/\bengrohitjain(?:\d{0,1})@gmail\.com\b/gi, 'engrohitjain5@gmail.com');
         return out.replace(/\n{3,}/g, '\n\n').trim();
     }
 
@@ -1478,23 +1481,37 @@
     const GENERIC_QUERY_STOPWORDS = new Set([
         'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'could', 'did', 'do', 'does',
         'for', 'from', 'had', 'has', 'have', 'he', 'her', 'him', 'his', 'how', 'i', 'in', 'is',
-        'it', 'jain', 'list', 'many', 'me', 'my', 'of', 'on', 'or', 'please', 'rohit', 'she',
+        'it', 'list', 'many', 'me', 'my', 'of', 'on', 'or', 'please', 'she',
         'show', 'tell', 'that', 'the', 'their', 'them', 'they', 'this', 'to', 'us', 'was',
         'we', 'were', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'would',
-        'you', 'your'
+        'you', 'your', 'about', 'give', 'explain', 'summarize', 'describe'
     ]);
 
+    function isPortfolioIdentityOrOverviewQuery(text) {
+        const lower = String(text || '').trim().toLowerCase().replace(/[?!.,]+/g, ' ').replace(/\s+/g, ' ');
+        if (/^(?:who is (?:rohit|rohit jain)|about (?:rohit|rohit jain|yourself)|tell me about (?:rohit|rohit jain|yourself)|introduce (?:rohit|rohit jain|yourself)|who are you|hi|hello|hey|namaste)\b/.test(lower)) {
+            return true;
+        }
+        return /\b(bio|profile|portfolio|resume|cv|overview|summary|background|career|work|experience|skills|tech|stack|projects?|services?|awards?|events?|education|contact|capabilities)\b/.test(lower);
+    }
+
     function hasStrictTopicMatch(query, matchedFacts) {
-        const contextual = buildContextualQuery(query || '').toLowerCase();
-        const tokens = contextual.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2 && !GENERIC_QUERY_STOPWORDS.has(t));
-        if (tokens.length === 0) return false;
+        const raw = String(query || '').trim();
+        const contextual = buildContextualQuery(raw).toLowerCase();
+        const extraStop = new Set(['rohit', 'jain']);
+        const tokens = contextual.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2 && !GENERIC_QUERY_STOPWORDS.has(t) && !extraStop.has(t));
+        if (tokens.length === 0) {
+            return isPortfolioIdentityOrOverviewQuery(raw) || (isFollowUpPrompt(raw) && state.messages.length > 0 && isPortfolioIdentityOrOverviewQuery(contextual));
+        }
         const corpus = (matchedFacts || []).map((f) => `${f.title || ''} ${f.category || ''} ${f.text || ''}`).join(' ').toLowerCase();
         const hits = tokens.filter((t) => corpus.includes(t)).length;
-        return hits >= 1;
+        return hits >= 1 || isPortfolioIdentityOrOverviewQuery(raw);
     }
 
     function searchProfileChunksLocal(query) {
-        const contextual = buildContextualQuery(query || 'rohit jain experience');
+        const rawQuery = String(query || 'rohit jain experience').trim();
+        const contextual = buildContextualQuery(rawQuery);
+        const rawTokens = new Set(rawQuery.toLowerCase().split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2));
         const q = contextual.toLowerCase();
         const tokens = q.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2);
         const expHints = {
@@ -1505,7 +1522,17 @@
             wise: ['year-wise', 'chronological', 'timeline', '2015', '2024'],
             table: ['year-wise', 'timeline', '2015', '2024', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
             years: ['9+ years', '2015', 'april 2024', 'february 2020'],
-            rohit: ['rohit jain', 'jaipur', 'senior', 'architect'],
+            rohit: ['rohit jain', 'jaipur', 'senior', 'architect', '9+ years'],
+            jain: ['rohit jain', 'jaipur', 'senior', 'architect'],
+            bio: ['rohit jain', 'jaipur', 'senior', '9+ years'],
+            profile: ['rohit jain', 'jaipur', 'senior', '9+ years'],
+            portfolio: ['rohit jain', 'laravel', 'mailai', 'ecourt', 'rsos'],
+            stack: ['php', 'laravel', '.net', 'python', 'angular', 'mariadb', 'postgresql', 'docker'],
+            skills: ['php', 'laravel', '.net', 'python', 'angular', 'mariadb', 'postgresql', 'docker'],
+            projects: ['mailai', 'ecourt', 'rsos', 'samadhan setu', 'lic mitra', 'grievance'],
+            awards: ['browserstack', '105', 'claude', 'top 5', 'uipath', 'microsoft'],
+            award: ['browserstack', '105', 'claude', 'top 5', 'uipath', 'microsoft'],
+            achievements: ['browserstack', '1st rank', 'claude', 'top 5', '0.34ms', '100,000+'],
             laravel: ['php 8.5', 'laravel 13', 'mariadb', '342 tables', '0.34ms'],
             php: ['php 8.5', 'laravel 13', 'cakephp', 'yii', 'codeigniter', 'symfony', '0.34ms'],
             sql: ['sql server', 'zero-trust', 'lexer', 'middleware', 'injection'],
@@ -1516,7 +1543,6 @@
             rsos: ['rsos', 'on-demand', 'samadhan setu', '50%', '100,000+'],
             samadhan: ['samadhan setu', 'rsos', 'on-demand', 'government'],
             ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag', 'fastmcp'],
-            award: ['browserstack', '105', 'claude', 'top 5', 'uipath', 'microsoft'],
             event: ['events', 'attended', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
             events: ['event', 'attended', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
             attended: ['events', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
@@ -1539,7 +1565,11 @@
             const hay = `${c.title} ${c.category} ${c.text}`.toLowerCase();
             let score = 0;
             for (const term of expanded) {
-                if (hay.includes(term)) score += term.length > 4 ? 3 : 1.5;
+                if (hay.includes(term)) {
+                    const baseW = term.length > 4 ? 3 : 1.5;
+                    const boost = rawTokens.has(term) ? 2.5 : 1;
+                    score += baseW * boost;
+                }
             }
             if (wantsTimeline && c.id === 'experience-timeline-table') score += 50;
             if (wantsEvents && c.id === 'events-attended-summary') score += 50;
@@ -2363,6 +2393,54 @@
         bubbleEl.appendChild(row);
     }
 
+    function getClientVisitorToken() {
+        try {
+            return localStorage.getItem('rohit_portfolio_visitor_token_v1') || '';
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function getClientSupportSessionId() {
+        try {
+            let sid = sessionStorage.getItem('rohit_webllm_support_sid_v1');
+            if (!sid) {
+                sid = 'wcs-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+                sessionStorage.setItem('rohit_webllm_support_sid_v1', sid);
+            }
+            return sid;
+        } catch (_) {
+            return 'wcs-session';
+        }
+    }
+
+    function logClientAiSupportTurn(details) {
+        try {
+            fetch('/api/chat/log-client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                body: JSON.stringify({
+                    channel: 'webllm_chat_support',
+                    session_id: getClientSupportSessionId(),
+                    visitor_token: getClientVisitorToken(),
+                    provider: details.provider || 'webllm',
+                    model_name: details.modelName || MODEL_ID,
+                    source_mode: details.sourceMode || 'webgpu_chat',
+                    status: details.status || 'success',
+                    latency_ms: Math.max(0, Math.round(Number(details.latencyMs || 0))),
+                    user_message: details.userPrompt || '',
+                    assistant_reply: details.replyText || '',
+                    metadata: {
+                        route: '/client-ai-support',
+                        tokens_per_sec: details.tokensPerSec || null,
+                        tools_used: details.toolsUsed || []
+                    }
+                })
+            }).catch(() => {});
+        } catch (_) {}
+    }
+
     function renderStrictContactFallback(userPrompt, pushToHistory, customText = '') {
         const box = document.getElementById('chatMessages');
         const botDiv = document.createElement('div');
@@ -2379,6 +2457,15 @@
             state.messages.push({ role: 'user', content: userPrompt });
             state.messages.push({ role: 'assistant', content: replyText });
             saveChatHistory();
+            logClientAiSupportTurn({
+                userPrompt,
+                replyText,
+                provider: 'client-fallback',
+                modelName: MODEL_ID,
+                sourceMode: 'strict_guard',
+                status: 'fallback',
+                latencyMs: 0
+            });
         }
     }
 
@@ -2412,20 +2499,25 @@
 
     function isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt) {
         const low = String(replyText || '').toLowerCase().trim();
-        if (!low) return false;
-        const uncertaintyPatterns = [
-            "i don't have", "i do not have", "i'm not sure", "i am not sure",
-            "cannot answer", "can't answer", "unable to answer", "unable to verify",
-            "no verified", "not mentioned", "not provided", "i cannot verify",
-            "don't know", "do not know", "no information"
-        ];
-        if (uncertaintyPatterns.some((p) => low.includes(p))) return false;
+        if (!low || low.length < 4) return false;
+        // Reject known cross-person hallucinations if not in context
+        if (/\b(paytm|payumoney|vijay shekhar|one97)\b/.test(low) && !/paytm/.test((plainCtx || '').toLowerCase())) {
+            return false;
+        }
+        // Only treat as refusal if the entire short reply is a refusal statement
+        const pureRefusalRe = /^(?:i(?:'m| am)?\s+)?(?:sorry[,.\s]+)?(?:i\s+)?(?:cannot|can't|unable to|do not|don't)\s+(?:strictly\s+)?(?:verify|answer|find|provide|know)/;
+        if (low.length < 240 && pureRefusalRe.test(low)) return false;
 
+        // Allow current year, computed experience years, and formatted numbers present in context digits
+        const expYears = String(getTotalExperienceTillToday().years);
+        const curYear = String(new Date().getFullYear());
         const corpus = `${systemPrompt || ''}\n${plainCtx || ''}`.toLowerCase();
-        const nums = replyText.match(/\b\d{2,}\b/g) || [];
+        const corpusDigits = corpus.replace(/,/g, '');
+        const nums = replyText.match(/\b\d{3,}\b/g) || [];
         for (const num of nums) {
-            if (num === '91' || num === '89469' || num === '19241' || num === '8946919241') continue;
-            if (!corpus.includes(num)) return false;
+            if (num === curYear || num === expYears || num === '89469' || num === '19241' || num === '8946919241') continue;
+            if (corpusDigits.includes(num)) continue;
+            return false;
         }
         return true;
     }
@@ -2505,6 +2597,18 @@
             state.messages.push({ role: 'user', content: userPrompt });
             state.messages.push({ role: 'assistant', content: replyText });
             saveChatHistory();
+            const toolsUsed = (toolResults || []).map((t) => t.tool);
+            const isPricing = /(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/i.test(userPrompt);
+            logClientAiSupportTurn({
+                userPrompt,
+                replyText,
+                provider: 'webmcp-client-synthesis',
+                modelName: MODEL_ID,
+                sourceMode: toolsUsed.length ? 'webmcp_tool' : 'client_synthesis',
+                status: isPricing ? 'blocked_pricing' : 'fallback',
+                latencyMs: 0,
+                toolsUsed
+            });
         }
     }
 
@@ -2546,7 +2650,7 @@
         const matchedTools = detectMatchingWebMcpTools(prompt);
         const toolResults = await executeRegisteredTools(matchedTools, prompt);
         const isPricing = /(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/i.test(prompt);
-        if (isPricing || isExperienceTableQuery(prompt) || isTotalExperienceQuery(prompt) || isEventsQuery(prompt)) {
+        if (isPricing) {
             runClientFallbackSynthesis(prompt, toolResults, true);
         } else if (!hasStrictToolMatch(toolResults)) {
             renderStrictContactFallback(prompt, true);
@@ -2562,18 +2666,32 @@
         const lines = [];
         for (const entry of (toolResults || [])) {
             const out = entry.output || {};
-            if (entry.tool === 'search_rohit_profile' && Array.isArray(out.matchedFacts)) {
-                out.matchedFacts.forEach((f) => {
-                    lines.push(`- ${f.title}: ${String(f.text || '').slice(0, 650)}`);
-                });
+            if (entry.tool === 'search_rohit_profile') {
+                if (out.totalExperienceTillToday) {
+                    const exp = out.totalExperienceTillToday;
+                    lines.push(`- Total Experience Till Today: ${exp.singleValue} (December 2015 – Today, as of ${exp.asOf})`);
+                }
+                if (Array.isArray(out.matchedFacts)) {
+                    out.matchedFacts.forEach((f) => {
+                        if (Array.isArray(f.rows) && f.rows.length > 0 && f.id === 'experience-timeline-table') {
+                            const rowText = f.rows.map((r) => `${r.period} | ${r.role} | ${r.company} | ${r.highlight}`).join('\n  ');
+                            lines.push(`- ${f.title}:\n  ${rowText}`);
+                        } else if (Array.isArray(f.rows) && f.rows.length > 0 && f.id === 'events-attended-summary') {
+                            const evText = f.rows.map((r) => `${r.index}. ${r.title} (${r.date}, ${r.location})`).join('\n  ');
+                            lines.push(`- ${f.title}:\n  ${evText}`);
+                        } else {
+                            lines.push(`- ${f.title}: ${String(f.text || '').slice(0, 1250)}`);
+                        }
+                    });
+                }
             } else if (entry.tool === 'get_webgpu_specs') {
-                lines.push(`- WebGPU Hardware: Device=${out.device}, Vendor=${out.vendor}, Precision=${out.shaderPrecision}, MaxBufferMB=${out.maxBufferSizeMB}, Supported=${out.supported}`);
+                lines.push(`- WebGPU Hardware: Device=${out.device}, Vendor=${out.vendor}, Architecture=${out.architecture}, Precision=${out.shaderPrecision}, MaxBufferMB=${out.maxBufferSizeMB}, MaxWorkgroup=${out.maxComputeInvocationsPerWorkgroup}, Supported=${out.supported}`);
             } else if (entry.tool === 'get_pipeline_timings') {
                 lines.push(`- Boot Timings (ms): Stage1=${out.stage1_browser_ms}, Stage2=${out.stage2_webgpu_probe_ms}, Stage3=${out.stage3_webmcp_registry_ms}, Stage4=${out.stage4_assets_ms}, Stage5=${out.stage5_shader_compile_ms}, Total=${out.totalBootMs}`);
             } else if (entry.tool === 'check_local_cache_status') {
-                lines.push(`- Local Browser Cache: Model=${out.modelId}, Cached=${out.cachedLocally}`);
+                lines.push(`- Local Browser Cache: Model=${out.modelId}, Cached=${out.cachedLocally}, Backend=${out.storageBackend}`);
             } else if (entry.tool === 'get_app_environment_status') {
-                lines.push(`- Browser Environment: Route=${out.route}, Chromium=${out.chromiumVersion}, WebMCP=${out.webmcpMode}, ZeroServer=${out.serverBypassed}`);
+                lines.push(`- Browser Environment: Route=${out.route}, Origin=${out.origin}, Chromium=${out.chromiumVersion}, WebMCP=${out.webmcpMode}, ZeroServer=${out.serverBypassed}`);
             }
         }
         return lines.join('\n');
@@ -2595,12 +2713,12 @@
         currentStreamingRawText = '';
 
         let systemPrompt = WEBLLM_SETTINGS.system_prompt ||
-            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts and answer concisely in first person.';
+            'You are Client Machine AI for Rohit Jain (Senior Full-Stack Developer & AI Automation Architect in Jaipur, India; 9+ years experience December 2015–Present).';
         const plainCtx = formatPlainContextForLlm(toolResults);
         if (plainCtx) {
-            systemPrompt += '\n\nRelevant Verified Context:\n' + plainCtx;
+            systemPrompt += '\n\nVerified Facts for THIS Question:\n' + plainCtx;
         }
-        systemPrompt += '\nSTRICT RULE: Answer ONLY using exact verified facts from the Relevant Verified Context. Never guess, invent numbers, or fabricate events/details. If you cannot strictly answer from the context, reply ONLY with: "I cannot strictly verify an exact answer to that question from my portfolio data. Please call +91 8946919241 or WhatsApp: https://wa.me/918946919241". Never add filler intros, Ctrl+Enter remarks, or raw JSON.';
+        systemPrompt += '\nResponse Guidelines: Cover ALL parts of the user question thoroughly in 2-5 concise sentences or bullet points using exact project names, tools, emails (engrohitjain5@gmail.com), and phone (+91 8946919241) from the Verified Facts above. Do not invent facts or filler remarks.';
 
         const turns = Number(WEBLLM_SETTINGS.context_window_turns || 10);
         const convo = [
@@ -2609,6 +2727,7 @@
             { role: 'user', content: userPrompt }
         ];
 
+        const tWebLlmStart = performance.now();
         try {
             const done = await postWorkerRequest('chat', {
                 messages: convo,
@@ -2618,11 +2737,29 @@
                 repetitionPenalty: Math.max(1.15, Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.15)),
             });
             const rawReply = (done && done.fullText) ? done.fullText : currentStreamingRawText;
-            const replyText = cleanLlmResponseText(rawReply);
+            let replyText = cleanLlmResponseText(rawReply);
             if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText || !isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt)) {
                 botDiv.remove();
-                renderStrictContactFallback(userPrompt, pushToHistory);
+                if (hasStrictToolMatch(toolResults)) {
+                    runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'webllm_repaired');
+                } else {
+                    renderStrictContactFallback(userPrompt, pushToHistory);
+                }
             } else {
+                // Ensure structured multi-row tables / full event lists are complete even with compact 135M models
+                if (isExperienceTableQuery(userPrompt) && !/\|\s*Role\s*\|/i.test(replyText)) {
+                    const tbl = buildVerifiedExperienceTableMarkdown(toolResults);
+                    if (tbl) {
+                        replyText = `${replyText}\n\n${tbl}`;
+                        botDiv.innerHTML = renderSimpleMarkdown(replyText);
+                    }
+                } else if (isEventsQuery(userPrompt) && !/BrowserStack/i.test(replyText)) {
+                    const evMd = buildVerifiedEventsMarkdown(toolResults);
+                    if (evMd) {
+                        replyText = `${replyText}\n\n${evMd}`;
+                        botDiv.innerHTML = renderSimpleMarkdown(replyText);
+                    }
+                }
                 if (replyText.includes('8946919241') || replyText.includes('wa.me/')) {
                     attachDirectContactButtons(botDiv);
                 }
@@ -2631,21 +2768,43 @@
                     state.messages.push({ role: 'user', content: userPrompt });
                     state.messages.push({ role: 'assistant', content: replyText });
                     saveChatHistory();
+                    logClientAiSupportTurn({
+                        userPrompt,
+                        replyText,
+                        provider: 'webllm-webgpu',
+                        modelName: MODEL_ID,
+                        sourceMode: 'webgpu_chat',
+                        status: 'success',
+                        latencyMs: (done && done.latencyMs) ? done.latencyMs : Math.round(performance.now() - tWebLlmStart),
+                        tokensPerSec: done && done.tokensPerSec,
+                        toolsUsed: (toolResults || []).map((t) => t.tool)
+                    });
                 }
             }
         } catch (err) {
-            if (state.loopAborted) {
-                botDiv.remove();
-                renderStrictContactFallback(userPrompt, pushToHistory);
-            } else if (pushToHistory && cleanLlmResponseText(currentStreamingRawText).length > 0 && !hasRepetitionCorruption(currentStreamingRawText) && isWebLlmReplyStrictlyGrounded(cleanLlmResponseText(currentStreamingRawText), plainCtx, systemPrompt)) {
-                const cleanPartial = cleanLlmResponseText(currentStreamingRawText);
+            const cleanPartial = cleanLlmResponseText(currentStreamingRawText);
+            if (!state.loopAborted && pushToHistory && cleanPartial.length > 0 && !hasRepetitionCorruption(currentStreamingRawText) && isWebLlmReplyStrictlyGrounded(cleanPartial, plainCtx, systemPrompt)) {
                 attachCopyButton(botDiv, () => cleanPartial);
                 state.messages.push({ role: 'user', content: userPrompt });
                 state.messages.push({ role: 'assistant', content: cleanPartial });
                 saveChatHistory();
+                logClientAiSupportTurn({
+                    userPrompt,
+                    replyText: cleanPartial,
+                    provider: 'webllm-webgpu',
+                    modelName: MODEL_ID,
+                    sourceMode: 'webgpu_chat',
+                    status: 'success',
+                    latencyMs: Math.round(performance.now() - tWebLlmStart),
+                    toolsUsed: (toolResults || []).map((t) => t.tool)
+                });
             } else {
                 botDiv.remove();
-                renderStrictContactFallback(userPrompt, pushToHistory);
+                if (hasStrictToolMatch(toolResults)) {
+                    runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, 'webllm_error_recovered');
+                } else {
+                    renderStrictContactFallback(userPrompt, pushToHistory);
+                }
             }
         } finally {
             currentStreamingBubble = null;
