@@ -115,6 +115,12 @@
             <a href="/services" class="nav-link-pill {% if page_type in ['services', 'service_detail'] %}active{% endif %}">Services</a>
             <a href="/projects" class="nav-link-pill {% if page_type == 'projects' %}active{% endif %}">Projects</a>
             <a href="/contact" class="nav-link-pill {% if page_type == 'contact' %}active{% endif %}">Contact</a>
+            <a href="/client-ai-support" target="_blank" rel="noopener noreferrer" class="nav-link-pill font-mono" style="background: #0b1120; border: 1px solid rgba(56, 189, 248, 0.55); color: #7dd3fc;" title="Opens WebMCP + WebLLM in a new tab">
+                <i class="bi bi-gpu-card me-1"></i> WebMCP + WebLLM
+            </a>
+            <a href="{{ '/admin/resumes' if session.get('user_id') else '/login' }}" class="nav-link-pill font-mono" style="background: #f59e0b; color: #0f172a; font-weight: 700;">
+                <i class="bi bi-shield-lock-fill me-1"></i> {{ 'Admin' if session.get('user_id') else 'Login' }}
+            </a>
         </nav>
     </div>
 </header>
@@ -284,6 +290,7 @@
             <a href="/services/agentic-ai-rag-development" class="text-warning text-decoration-none">Agentic AI &amp; RAG</a>
             <a href="/projects" class="text-warning text-decoration-none">Projects</a>
             <a href="/contact" class="text-warning text-decoration-none">Contact</a>
+            <a href="/login" class="text-info text-decoration-none">Admin Login</a>
         </div>
         <div class="text-secondary" style="font-size: 0.76rem;">
             Some workflows and content on this site use AI and can make mistakes. Please verify critical details directly.

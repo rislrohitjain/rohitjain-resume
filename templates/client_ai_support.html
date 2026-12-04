@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Machine AI (WebLLM + WebMCP) | Rohit Jain</title>
+    <meta name="description" content="100% browser-local Client Machine AI chat support powered by WebLLM (WebGPU) and WebMCP client tools with explicit asset permission setup and zero server calls.">
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #060913;
+            --bg-surface: #0d1323;
+            --bg-glass: rgba(15, 23, 42, 0.88);
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --border-cyan: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.09), transparent 36%),
+                radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.08), transparent 40%),
+                var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .ai-topbar {
+            background: rgba(9, 14, 28, 0.94);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        .glass-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-secondary);
+        }
+        .status-pill.ready { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+        .status-pill.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+        .status-pill.info { border-color: var(--border-cyan); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+
+        /* How Both Chats Work Banner */
+        .arch-card {
+            background: rgba(13, 19, 35, 0.92);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            height: 100%;
+        }
+        .arch-card.active-client {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: linear-gradient(135deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.92));
+        }
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .flow-node {
+            background: rgba(2, 6, 23, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.71rem;
+        }
+
+        /* 5-Stage Pipeline */
+        .pipeline-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 991.98px) { .pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 575.98px) { .pipeline-grid { grid-template-columns: 1fr; } }
+        .stage-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .stage-card.active { border-color: var(--accent-cyan); background: rgba(14, 116, 144, 0.18); }
+        .stage-card.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(6, 78, 59, 0.18); }
+        .stage-card.paused { border-color: rgba(245, 158, 11, 0.55); background: rgba(120, 53, 15, 0.22); }
+        .stage-card.failed { border-color: rgba(244, 63, 94, 0.6); background: rgba(136, 19, 55, 0.22); }
+        .stage-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(148, 163, 184, 0.18);
+            color: var(--text-secondary);
+        }
+        .stage-card.active .stage-num { background: var(--accent-cyan); color: #061322; }
+        .stage-card.done .stage-num { background: var(--accent-emerald); color: #042117; }
+        .stage-card.paused .stage-num { background: var(--accent-amber); color: #1f1402; }
+        .stage-card.failed .stage-num { background: var(--accent-rose); color: #fff; }
+        .pipeline-progress-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+        }
+        .pipeline-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #10b981);
+            transition: width 0.28s ease;
+        }
+
+        /* Permission & Setup Gate */
+        .permission-banner {
+            background: linear-gradient(135deg, rgba(120, 53, 15, 0.26), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            border-radius: 14px;
+        }
+        .diag-item {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        /* Telemetry & Chat */
+        .telemetry-kv {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+            font-size: 0.78rem;
+        }
+        .telemetry-kv:last-child { border-bottom: none; }
+        .tool-item {
+            background: rgba(19, 28, 49, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 11px;
+        }
+        .chat-shell { display: flex; flex-direction: column; height: 590px; }
+        @media (max-width: 991.98px) { .chat-shell { height: 520px; } }
+        .chat-messages {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-bubble-user {
+            align-self: flex-end;
+            max-width: 82%;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 14px 14px 4px 14px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .msg-bubble-bot {
+            align-self: flex-start;
+            max-width: 92%;
+            background: rgba(19, 28, 49, 0.94);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 12px 14px;
+            border-radius: 14px 14px 14px 4px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            word-break: break-word;
+        }
+        .tool-call-log {
+            align-self: flex-start;
+            width: 100%;
+            max-width: 92%;
+            background: rgba(6, 78, 59, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.76rem;
+        }
+        .tool-call-log pre {
+            margin: 6px 0 0;
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(2, 6, 23, 0.75);
+            color: #a7f3d0;
+            font-size: 0.72rem;
+            max-height: 160px;
+            overflow: auto;
+        }
+        .prompt-chip {
+            background: rgba(19, 28, 49, 0.92);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #bae6fd;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.74rem;
+            cursor: pointer;
+        }
+        .prompt-chip:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+        }
+        .prompt-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+        .chat-input {
+            background: rgba(15, 23, 42, 0.95) !important;
+            border: 1px solid var(--border-subtle) !important;
+            color: #f8fafc !important;
+            font-size: 0.88rem;
+        }
+        .md-content pre {
+            background: #050811;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+        .md-content code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.82em;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sticky Top Bar -->
+<header class="ai-topbar py-3">
+    <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: linear-gradient(135deg, #0284c7, #6366f1);">
+                <i class="bi bi-gpu-card fs-5 text-white"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h1 class="h6 mb-0 fw-bold text-white">Client Machine AI &mdash; WebLLM + WebMCP</h1>
+                    <span class="status-pill info font-mono">
+                        <i class="bi bi-shield-lock-fill"></i> Zero-Server Browser Mode
+                    </span>
+                </div>
+                <div class="font-mono text-secondary mt-1" style="font-size: 0.72rem;">
+                    Model: <span class="text-info">{{ webllm_settings.model_id }}</span> &bull; Temp: <span class="text-light">{{ webllm_settings.temperature }}</span> &bull; Max Tokens: <span class="text-light">{{ webllm_settings.max_tokens }}</span> &bull; Top-P: <span class="text-light">{{ webllm_settings.top_p }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="cacheStatusPill" class="status-pill font-mono">
+                <i class="bi bi-hdd-fill"></i> Assets: Checking...
+            </span>
+            <span id="totalBootTimePill" class="status-pill font-mono">
+                <i class="bi bi-stopwatch-fill text-info"></i> Boot: -- ms
+            </span>
+            <button type="button" id="clearCacheBtn" class="btn btn-sm btn-outline-danger font-mono rounded-pill px-3" onclick="clearLocalModelCache()">
+                <i class="bi bi-trash3 me-1"></i> Clear Local Model Cache
+            </button>
+            <a href="/" class="btn btn-sm btn-outline-light font-mono rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Portfolio
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="container-fluid px-3 px-lg-4 py-4">
+
+    <!-- TOP ARCHITECTURE OVERVIEW: How Each Chat System Works -->
+    <section class="glass-card p-3 p-md-4 mb-4" aria-label="How Each Chat System Works">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="h6 mb-1 fw-bold text-white">
+                    <i class="bi bi-layers-fill text-info me-2"></i>How Both Chat Systems Work
+                </h2>
+                <p class="mb-0 text-secondary" style="font-size: 0.8rem;">
+                    This application runs two independent AI architectures side by side without interfering with one another.
+                </p>
+            </div>
+            <span class="status-pill info font-mono">Side-by-Side Architecture</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="arch-card">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <strong class="text-white font-mono" style="font-size: 0.85rem;">
+                            <i class="bi bi-server text-success me-1"></i> 1. Existing Server Chat (Main Site Widget)
+                        </strong>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success font-mono" style="font-size: 0.65rem;">Server + Ollama / HF</span>
+                    </div>
+                    <p class="mb-2 text-muted" style="font-size: 0.78rem;">
+                        Runs via the existing floating <strong>Ask Rohit AI</strong> widget on the portfolio using Python Flask, Agentic RAG retrieval, and your local <strong>Ollama</strong> model (or Hugging Face in cloud production).
+                    </p>
+                    <div class="arch-flow font-mono">
+                        <span class="flow-node">Floating Widget</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node">Flask /api/chat</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node">Agentic RAG</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node text-success">Ollama / PostgreSQL</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="arch-card active-client">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <strong class="text-white font-mono" style="font-size: 0.85rem;">
+                            <i class="bi bi-gpu-card text-info me-1"></i> 2. Client Machine AI (This Tab &mdash; Zero Server)
+                        </strong>
+                        <span class="badge bg-info bg-opacity-25 text-info border border-info font-mono" style="font-size: 0.65rem;">Active Here &bull; WebLLM + WebMCP</span>
+                    </div>
+                    <p class="mb-2 text-secondary" style="font-size: 0.78rem;">
+                        Runs <strong>100% inside your browser</strong> on your local GPU via <strong>WebGPU + WebLLM</strong> inside a Web Worker, executing live <strong>WebMCP</strong> browser tools without sending any prompt to Python or PostgreSQL.
+                    </p>
+                    <div class="arch-flow font-mono">
+                        <span class="flow-node text-info">Asset Check / Permission</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node">WebMCP Tools</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node">Web Worker (WebLLM)</span>
+                        <span class="text-muted">&rarr;</span>
+                        <span class="flow-node text-info">Client WebGPU Cache</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5-Stage Pipeline -->
+    <section class="glass-card p-3 p-md-4 mb-4" aria-label="5-Stage Initialization Pipeline">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="h6 mb-1 fw-bold text-white">
+                    <i class="bi bi-diagram-3-fill text-info me-2"></i>5-Stage Client Machine Initialization Pipeline
+                </h2>
+                <div class="font-mono text-muted" style="font-size: 0.74rem;" id="pipelineHeadline">
+                    Inspecting browser capabilities, WebGPU hardware, WebMCP tools, and cached AI assets...
+                </div>
+            </div>
+            <div class="font-mono text-info fw-bold" style="font-size: 0.85rem;" id="pipelinePercentLabel">0%</div>
+        </div>
+
+        <div class="pipeline-progress-track mb-3">
+            <div id="pipelineProgressFill" class="pipeline-progress-fill"></div>
+        </div>
+
+        <div class="pipeline-grid">
+            <div class="stage-card" id="stage-1">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="stage-num font-mono">1</span>
+                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-1-time">-- ms</span>
+                </div>
+                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Browser &amp; Secure Context</div>
+                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-1-detail">Chromium 133+ &amp; HTTPS/localhost</div>
+            </div>
+
+            <div class="stage-card" id="stage-2">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="stage-num font-mono">2</span>
+                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-2-time">-- ms</span>
+                </div>
+                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebGPU Hardware Probe</div>
+                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-2-detail">navigator.gpu, f16, buffer limits</div>
+            </div>
+
+            <div class="stage-card" id="stage-3">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="stage-num font-mono">3</span>
+                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-3-time">-- ms</span>
+                </div>
+                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">WebMCP Context &amp; Tools</div>
+                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-3-detail">modelContext &amp; 4 client tools</div>
+            </div>
+
+            <div class="stage-card" id="stage-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="stage-num font-mono">4</span>
+                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-4-time">-- ms</span>
+                </div>
+                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Asset Check / Permission</div>
+                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-4-detail">hasModelInCache() &amp; weights</div>
+            </div>
+
+            <div class="stage-card" id="stage-5">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="stage-num font-mono">5</span>
+                    <span class="font-mono text-muted" style="font-size: 0.72rem;" id="stage-5-time">-- ms</span>
+                </div>
+                <div class="fw-semibold text-white mb-1" style="font-size: 0.82rem;">Shader Compile &amp; Ready</div>
+                <div class="font-mono text-muted" style="font-size: 0.7rem;" id="stage-5-detail">WebGPU pipeline &amp; chat ready</div>
+            </div>
+        </div>
+
+        <!-- Download / Init Progress Detail Bar -->
+        <div id="downloadProgressBox" class="mt-3 p-2 rounded-3 d-none" style="background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-cyan);">
+            <div class="d-flex align-items-center justify-content-between font-mono mb-1" style="font-size: 0.73rem;">
+                <span id="downloadProgressText" class="text-info text-truncate">Loading WebLLM weights...</span>
+                <span id="downloadProgressPct" class="text-white fw-bold">0%</span>
+            </div>
+            <div class="pipeline-progress-track" style="height: 6px;">
+                <div id="downloadProgressFill" class="pipeline-progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Permission & Asset Setup Gate (Shown when assets are not cached yet or WebGPU needs setup) -->
+    <section id="assetPermissionPanel" class="permission-banner p-3 p-md-4 mb-4 d-none" aria-label="Client Machine Asset Permission and Setup">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+            <div>
+                <h2 class="h6 mb-1 fw-bold text-warning">
+                    <i class="bi bi-shield-exclamation me-1"></i>
+                    <span id="permissionPanelTitle">Client Machine AI Setup &amp; Permission Required</span>
+                </h2>
+                <p class="mb-0 text-light" style="font-size: 0.85rem;" id="permissionPanelDesc">
+                    Your browser does not have the required local WebLLM model assets cached yet. Approve below to download and store <strong>{{ webllm_settings.model_id }}</strong> ({{ webllm_settings.approx_asset_size_label }}) in your browser cache and run the local chat support system.
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" id="approveAssetsBtn" class="btn btn-success font-mono fw-bold rounded-pill px-4 py-2 shadow-sm" onclick="approveAndSetupAssets()">
+                    <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Setup AI Assets on My Machine
+                </button>
+                <button type="button" id="declineAssetsBtn" class="btn btn-sm btn-outline-light font-mono rounded-pill px-3 py-2" onclick="declineAssetSetup()">
+                    Decline Setup
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-info font-mono rounded-pill px-3 py-2" onclick="recheckClientMachine()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Re-check Machine
+                </button>
+            </div>
+        </div>
+
+        <!-- Environment & Asset Readiness Checklist -->
+        <div class="row g-2 mb-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="diag-item d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="font-mono text-muted" style="font-size: 0.66rem;">BROWSER ENGINE</div>
+                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagBrowserValue">Checking...</div>
+                    </div>
+                    <span id="diagBrowserBadge" class="badge bg-secondary font-mono">...</span>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="diag-item d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBGPU HARDWARE</div>
+                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebgpuValue">Checking...</div>
+                    </div>
+                    <span id="diagWebgpuBadge" class="badge bg-secondary font-mono">...</span>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="diag-item d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBMCP CONTEXT</div>
+                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagWebmcpValue">Checking...</div>
+                    </div>
+                    <span id="diagWebmcpBadge" class="badge bg-secondary font-mono">...</span>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="diag-item d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="font-mono text-muted" style="font-size: 0.66rem;">WEBLLM MODEL ASSETS</div>
+                        <div class="fw-semibold font-mono" style="font-size: 0.76rem;" id="diagAssetsValue">Checking...</div>
+                    </div>
+                    <span id="diagAssetsBadge" class="badge bg-secondary font-mono">...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Browser Flags & Upgrade Tools -->
+        <div id="browserFlagHelpRow" class="row g-2 align-items-center">
+            <div class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
+                    <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
+                </button>
+                <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono" onclick="copyFlagUrl('#enable-unsafe-webgpu', this)">
+                    <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-unsafe-webgpu
+                </button>
+            </div>
+            <div class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+                <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
+                    <i class="bi bi-browser-chrome me-1 text-warning"></i> Upgrade Chrome
+                </a>
+                <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
+                    <i class="bi bi-browser-edge me-1 text-info"></i> Upgrade Edge
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Workspace: Chat Support System + Telemetry Sidebar -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="glass-card chat-shell overflow-hidden" aria-label="Local WebLLM Chat Support System">
+                <div class="px-3 px-md-4 py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: var(--border-subtle) !important; background: rgba(11, 18, 34, 0.9);">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="rounded-circle bg-success d-inline-block" id="engineLiveDot" style="width: 9px; height: 9px; opacity: 0.4;"></span>
+                        <strong class="font-mono text-white" style="font-size: 0.88rem;">Client Machine AI Chat Support</strong>
+                        <span class="badge bg-dark border border-secondary font-mono text-info" id="engineStateChip" style="font-size: 0.68rem;">Checking Assets</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 font-mono" style="font-size: 0.74rem;">
+                        <span class="status-pill"><i class="bi bi-speedometer2 text-info"></i> <span id="tokensPerSecStat">0.0</span> tok/s</span>
+                        <span class="status-pill"><i class="bi bi-clock-history text-emerald"></i> <span id="lastLatencyStat">--</span> ms</span>
+                    </div>
+                </div>
+
+                <div id="chatMessages" class="chat-messages">
+                    <div class="msg-bubble-bot">
+                        <div class="fw-semibold text-info font-mono mb-1" style="font-size: 0.78rem;">Client Machine AI (WebLLM + WebMCP)</div>
+                        If your browser already has the model assets cached locally, chat initializes automatically. Otherwise, grant permission below to download and run the model directly on your GPU without touching the existing Ollama server chat.
+                    </div>
+                    <div id="chatInlineApprovalBox" class="p-3 rounded-3 d-none" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);">
+                        <div class="fw-bold text-warning font-mono mb-1" style="font-size: 0.8rem;">
+                            <i class="bi bi-download me-1"></i> Model Assets Not Cached Yet ({{ webllm_settings.approx_asset_size_label }})
+                        </div>
+                        <div class="text-light mb-2" style="font-size: 0.82rem;">
+                            Approve setup to download &amp; cache <strong>{{ webllm_settings.model_id }}</strong> in your browser and start local WebGPU chat.
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button type="button" id="chatApproveBtn" class="btn btn-sm btn-success font-mono fw-bold rounded-pill px-3" onclick="approveAndSetupAssets()">
+                                <i class="bi bi-check-circle-fill me-1"></i> Approve &amp; Setup AI Assets Now
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-light font-mono rounded-pill px-3" onclick="declineAssetSetup()">
+                                Decline
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-3 pb-2 pt-2 border-top d-flex flex-wrap gap-1" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.75);">
+                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Who is Rohit Jain and what is his total experience?')" disabled>Who is Rohit Jain &amp; experience?</button>
+                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What services and projects has Rohit built?')" disabled>Services &amp; projects?</button>
+                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('Show my WebGPU hardware specs')" disabled>WebGPU hardware specs</button>
+                    <button type="button" class="prompt-chip font-mono" onclick="sendQuickPrompt('What were the 5-stage startup timings?')" disabled>5-stage timings</button>
+                </div>
+
+                <div class="p-3 border-top" style="border-color: var(--border-subtle) !important; background: rgba(9, 14, 28, 0.94);">
+                    <form id="clientChatForm" class="d-flex align-items-center gap-2" onsubmit="event.preventDefault(); sendClientAiPrompt();">
+                        <input type="text"
+                               id="clientChatInput"
+                               class="form-control chat-input rounded-pill px-3 py-2"
+                               placeholder="Waiting for WebLLM assets / approval..."
+                               disabled
+                               autocomplete="off">
+                        <button type="button" id="stopGenBtn" class="btn btn-outline-warning rounded-pill px-3 font-mono d-none" onclick="abortGeneration()">
+                            <i class="bi bi-stop-fill"></i> Stop
+                        </button>
+                        <button type="submit" id="sendChatBtn" class="btn btn-info rounded-pill px-3 py-2 font-mono fw-bold text-dark" disabled>
+                            <i class="bi bi-send-fill me-1"></i> Send
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Telemetry Sidebar -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+            <section class="glass-card p-3 p-md-4" aria-label="WebGPU Hardware Telemetry">
+                <h2 class="h6 fw-bold text-white mb-3 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-cpu-fill text-info me-2"></i>WebGPU Hardware Specs</span>
+                    <span id="gpuPrecisionBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">--</span>
+                </h2>
+                <div>
+                    <div class="telemetry-kv"><span class="text-muted">GPU Vendor</span><span class="font-mono text-white text-end" id="gpuVendor">--</span></div>
+                    <div class="telemetry-kv"><span class="text-muted">Architecture</span><span class="font-mono text-white text-end" id="gpuArch">--</span></div>
+                    <div class="telemetry-kv"><span class="text-muted">Device / Description</span><span class="font-mono text-info text-end" id="gpuDevice">--</span></div>
+                    <div class="telemetry-kv"><span class="text-muted">Shader Precision</span><span class="font-mono text-emerald text-end" id="gpuPrecision">--</span></div>
+                    <div class="telemetry-kv"><span class="text-muted">Max Buffer Size</span><span class="font-mono text-white text-end" id="gpuMaxBuffer">-- MB</span></div>
+                    <div class="telemetry-kv"><span class="text-muted">Max Compute Workgroup</span><span class="font-mono text-white text-end" id="gpuMaxWorkgroup">--</span></div>
+                </div>
+            </section>
+
+            <section class="glass-card p-3 p-md-4 flex-grow-1" aria-label="Active WebMCP Tools">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="h6 fw-bold text-white mb-0">
+                        <i class="bi bi-tools text-emerald me-2"></i>Active WebMCP Tools
+                    </h2>
+                    <span id="webmcpModeBadge" class="badge bg-dark border border-secondary font-mono" style="font-size: 0.68rem;">Pending</span>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="tool-item">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <code class="text-info fw-bold">search_rohit_profile</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('search_rohit_profile')">Run</button>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Client-side RAG tool searching Rohit Jain's verified experience, skills, projects &amp; awards.</div>
+                    </div>
+                    <div class="tool-item">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <code class="text-info fw-bold">get_webgpu_specs</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_webgpu_specs')">Run</button>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Reads live WebGPU vendor, architecture, shader-f16 precision, and buffer limits.</div>
+                    </div>
+                    <div class="tool-item">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <code class="text-info fw-bold">get_pipeline_timings</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_pipeline_timings')">Run</button>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Returns exact ms/s durations for all 5 stages and total boot time.</div>
+                    </div>
+                    <div class="tool-item">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <code class="text-info fw-bold">check_local_cache_status</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('check_local_cache_status')">Run</button>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Checks browser CacheStorage/IndexedDB via webllm.hasModelInCache().</div>
+                    </div>
+                    <div class="tool-item">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <code class="text-info fw-bold">get_app_environment_status</code>
+                            <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 font-mono" style="font-size: 0.66rem;" onclick="invokeToolManually('get_app_environment_status')">Run</button>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">Reports live browser context, Chromium version, WebMCP provider, and zero-server state.</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+(function() {
+    const WEBLLM_SETTINGS = {{ webllm_settings|tojson }};
+    const PROFILE_CHUNKS = {{ profile_chunks|tojson }};
+    const MODEL_ID = WEBLLM_SETTINGS.model_id || 'SmolLM2-360M-Instruct-q4f16_1-MLC';
+    const ASSET_SIZE_LABEL = WEBLLM_SETTINGS.approx_asset_size_label || '~230 MB (376 MB VRAM)';
+
+    const state = {
+        bootStartMs: performance.now(),
+        totalBootMs: null,
+        engineReady: false,
+        isGenerating: false,
+        modelCached: false,
+        userApprovedDownload: false,
+        webgpuSupported: false,
+        webmcpNative: false,
+        webmcpMode: 'unregistered',
+        isEdge: /\bEdg\//.test(navigator.userAgent),
+        chromiumVersion: null,
+        secureContext: Boolean(window.isSecureContext),
+        gpuSpecs: {
+            vendor: 'Unavailable',
+            architecture: 'Unavailable',
+            device: 'Unavailable',
+            shaderPrecision: 'unavailable',
+            maxBufferSizeMB: 0,
+            maxComputeInvocationsPerWorkgroup: 0
+        },
+        timings: { 1: null, 2: null, 3: null, 4: null, 5: null },
+        messages: [],
+        tools: new Map(),
+        worker: null,
+        pendingRequests: new Map()
+    };
+
+    function formatDuration(ms) {
+        if (ms === null || ms === undefined) return '-- ms';
+        return ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s';
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderSimpleMarkdown(text) {
+        let safe = escapeHtml(text || '');
+        safe = safe.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code.trim()}</code></pre>`);
+        safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        safe = safe.replace(/(?:^|\n)-\s+(.*)/g, '\n<li>$1</li>');
+        safe = safe.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+        safe = safe.replace(/<\/ul>\s*<ul>/g, '');
+        return safe.replace(/\n/g, '<br>');
+    }
+
+    function setStage(stepNum, status, detailText, elapsedMs) {
+        const el = document.getElementById('stage-' + stepNum);
+        const timeEl = document.getElementById('stage-' + stepNum + '-time');
+        const detailEl = document.getElementById('stage-' + stepNum + '-detail');
+        if (el) {
+            el.classList.remove('active', 'done', 'paused', 'failed');
+            if (status) el.classList.add(status);
+        }
+        if (detailEl && detailText !== undefined) detailEl.textContent = detailText;
+        if (timeEl && elapsedMs !== undefined) {
+            state.timings[stepNum] = elapsedMs;
+            timeEl.textContent = formatDuration(elapsedMs);
+        }
+    }
+
+    function setPipelineProgress(pct, headline) {
+        const fill = document.getElementById('pipelineProgressFill');
+        const lbl = document.getElementById('pipelinePercentLabel');
+        const head = document.getElementById('pipelineHeadline');
+        if (fill) fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+        if (lbl) lbl.textContent = Math.round(pct) + '%';
+        if (head && headline) head.textContent = headline;
+    }
+
+    function updateCachePill(cached, customLabel) {
+        state.modelCached = Boolean(cached);
+        const pill = document.getElementById('cacheStatusPill');
+        if (!pill) return;
+        pill.className = 'status-pill font-mono ' + (cached ? 'ready' : 'warn');
+        pill.innerHTML = '<i class="bi bi-hdd-fill"></i> ' + (customLabel || (cached ? 'Assets Ready (Cached)' : 'Permission Needed'));
+    }
+
+    function updateGpuSidebar() {
+        document.getElementById('gpuVendor').textContent = state.gpuSpecs.vendor;
+        document.getElementById('gpuArch').textContent = state.gpuSpecs.architecture;
+        document.getElementById('gpuDevice').textContent = state.gpuSpecs.device;
+        document.getElementById('gpuPrecision').textContent = state.gpuSpecs.shaderPrecision;
+        document.getElementById('gpuMaxBuffer').textContent = state.gpuSpecs.maxBufferSizeMB + ' MB';
+        document.getElementById('gpuMaxWorkgroup').textContent = state.gpuSpecs.maxComputeInvocationsPerWorkgroup;
+
+        const badge = document.getElementById('gpuPrecisionBadge');
+        badge.textContent = state.gpuSpecs.shaderPrecision;
+        badge.className = 'badge font-mono ' + (state.gpuSpecs.shaderPrecision === 'shader-f16' ? 'bg-success text-white' : 'bg-warning text-dark');
+    }
+
+    function ensureWorker() {
+        if (state.worker) return state.worker;
+        const worker = new Worker('/static/js/web-llm.worker.js', { type: 'module' });
+        worker.onmessage = handleWorkerMessage;
+        worker.onerror = (err) => appendSystemBanner('Worker error: ' + (err?.message || 'Worker failed'), 'danger');
+        state.worker = worker;
+        return worker;
+    }
+
+    function postWorkerRequest(type, payload) {
+        const worker = ensureWorker();
+        const requestId = `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        return new Promise((resolve, reject) => {
+            state.pendingRequests.set(requestId, { resolve, reject, type });
+            worker.postMessage({ type, requestId, payload });
+        });
+    }
+
+    let currentStreamingBubble = null;
+    let currentStreamingRawText = '';
+
+    function handleWorkerMessage(event) {
+        const { type, requestId, payload } = event.data || {};
+        if (type === 'cache_status') {
+            updateCachePill(payload.cached);
+            const entry = state.pendingRequests.get(requestId);
+            if (entry && entry.type === 'check_cache') {
+                state.pendingRequests.delete(requestId);
+                entry.resolve(payload);
+            }
+            return;
+        }
+        if (type === 'init_progress') {
+            const box = document.getElementById('downloadProgressBox');
+            const pctEl = document.getElementById('downloadProgressPct');
+            const txtEl = document.getElementById('downloadProgressText');
+            const fillEl = document.getElementById('downloadProgressFill');
+            if (box) box.classList.remove('d-none');
+            const pct = Math.round((payload.progress || 0) * 100);
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (txtEl) txtEl.textContent = payload.text || 'Setting up WebLLM weights...';
+            if (fillEl) fillEl.style.width = pct + '%';
+            setStage(4, 'active', (payload.cached ? 'Loading cache • ' : 'Downloading • ') + pct + '%');
+            setPipelineProgress(60 + Math.round((payload.progress || 0) * 28), payload.text || 'Installing WebLLM weights locally...');
+            return;
+        }
+        if (type === 'phase_transition' && payload?.stage === 'shader_compile') {
+            const t4 = Math.round(performance.now() - (state.stage4StartMs || performance.now()));
+            setStage(4, 'done', state.modelCached ? 'Loaded from cache' : 'Assets installed locally', t4);
+            state.stage5StartMs = performance.now();
+            setStage(5, 'active', 'Compiling WebGPU shaders...');
+            setPipelineProgress(92, 'Stage 5: Compiling WebGPU compute shaders...');
+            return;
+        }
+        if (type === 'init_done') {
+            const t5 = Math.round(performance.now() - (state.stage5StartMs || state.stage4StartMs || performance.now()));
+            if (state.timings[4] === null) {
+                setStage(4, 'done', payload.wasCached ? 'Loaded from cache' : 'Assets installed', payload.elapsedMs);
+            }
+            setStage(5, 'done', 'WebGPU Chat Ready', t5);
+            state.totalBootMs = Math.round(performance.now() - state.bootStartMs);
+            state.engineReady = true;
+            updateCachePill(true, 'Assets Ready (Cached)');
+            document.getElementById('assetPermissionPanel').classList.add('d-none');
+            const chatBox = document.getElementById('chatInlineApprovalBox');
+            if (chatBox) chatBox.classList.add('d-none');
+            document.getElementById('downloadProgressBox').classList.add('d-none');
+            document.getElementById('totalBootTimePill').innerHTML = `<i class="bi bi-stopwatch-fill text-emerald"></i> Boot: ${formatDuration(state.totalBootMs)}`;
+            document.getElementById('totalBootTimePill').className = 'status-pill ready font-mono';
+            setPipelineProgress(100, 'All assets verified — Client Machine AI (WebLLM + WebMCP) ready.');
+            enableChatControls(true);
+
+            const entry = state.pendingRequests.get(requestId);
+            if (entry) {
+                state.pendingRequests.delete(requestId);
+                entry.resolve(payload);
+            }
+            return;
+        }
+        if (type === 'chat_chunk') {
+            currentStreamingRawText = payload.fullText || '';
+            if (currentStreamingBubble) {
+                currentStreamingBubble.innerHTML = renderSimpleMarkdown(currentStreamingRawText);
+                scrollChatBottom();
+            }
+            return;
+        }
+        if (type === 'chat_done') {
+            state.isGenerating = false;
+            toggleGeneratingUi(false);
+            if (currentStreamingBubble) {
+                currentStreamingBubble.innerHTML = renderSimpleMarkdown(payload.fullText || currentStreamingRawText);
+            }
+            currentStreamingBubble = null;
+            document.getElementById('tokensPerSecStat').textContent = payload.tokensPerSec ?? '0.0';
+            document.getElementById('lastLatencyStat').textContent = payload.latencyMs ?? '--';
+            const entry = state.pendingRequests.get(requestId);
+            if (entry) {
+                state.pendingRequests.delete(requestId);
+                entry.resolve(payload);
+            }
+            return;
+        }
+        if (type === 'cache_cleared' || type === 'aborted') {
+            const entry = state.pendingRequests.get(requestId);
+            if (entry) {
+                state.pendingRequests.delete(requestId);
+                entry.resolve(payload || {});
+            }
+            return;
+        }
+        if (type === 'error') {
+            state.isGenerating = false;
+            toggleGeneratingUi(false);
+            const msg = payload?.message || 'Worker error';
+            const entry = state.pendingRequests.get(requestId);
+            if (entry) {
+                state.pendingRequests.delete(requestId);
+                entry.reject(new Error(msg));
+            } else {
+                appendSystemBanner(msg, 'danger');
+            }
+        }
+    }
+
+    function detectBrowserEngine() {
+        const ua = navigator.userAgent;
+        const edgMatch = ua.match(/Edg\/(\d+)/);
+        const chromeMatch = ua.match(/Chrome\/(\d+)/);
+        const ver = edgMatch ? parseInt(edgMatch[1], 10) : (chromeMatch ? parseInt(chromeMatch[1], 10) : null);
+        state.chromiumVersion = ver;
+        const engineName = edgMatch ? `Edge ${ver}` : (chromeMatch ? `Chromium ${ver}` : 'Non-Chromium');
+        const ok = Boolean(ver && ver >= 133 && state.secureContext);
+        return { engineName, ver, ok };
+    }
+
+    function searchProfileChunksLocal(query) {
+        const q = String(query || 'rohit jain experience').toLowerCase();
+        const tokens = q.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2);
+        const expHints = {
+            experience: ['9+ years', '2015', 'data ingenious', 'devit', 'akal', 'vertex', 'on-graph'],
+            years: ['9+ years', '2015', 'april 2024', 'february 2020'],
+            rohit: ['rohit jain', 'jaipur', 'senior', 'architect'],
+            laravel: ['php 8.5', 'laravel 13', 'mariadb', '342 tables', '0.34ms'],
+            ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag'],
+            award: ['browserstack', '105', 'claude', 'uipath', 'microsoft'],
+        };
+        const expanded = new Set(tokens);
+        for (const t of tokens) {
+            if (expHints[t]) expHints[t].forEach((h) => expanded.add(h));
+        }
+        const scored = PROFILE_CHUNKS.map((c) => {
+            const hay = `${c.title} ${c.category} ${c.text}`.toLowerCase();
+            let score = 0;
+            for (const term of expanded) {
+                if (hay.includes(term)) score += term.length > 4 ? 3 : 1.5;
+            }
+            if (c.id === 'identity-availability' || c.id === 'experience-key') score += 1;
+            return { id: c.id, title: c.title, category: c.category, text: c.text, score };
+        });
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, 3);
+    }
+
+    function registerWebMcpTools() {
+        const defs = [
+            {
+                name: 'search_rohit_profile',
+                description: 'Searches Rohit Jain verified portfolio chunks (experience, 9+ years timeline, skills, projects, awards, contact) locally in browser.',
+                inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+                execute: async (args) => {
+                    const q = (args && args.query) ? args.query : 'who is rohit jain and total experience';
+                    return {
+                        query: q,
+                        matchedFacts: searchProfileChunksLocal(q),
+                        source: 'Embedded Verified Portfolio Knowledge (0 Server Calls)'
+                    };
+                }
+            },
+            {
+                name: 'get_webgpu_specs',
+                description: 'Reads live WebGPU vendor, architecture, shader precision (f16/f32), and compute limits.',
+                inputSchema: { type: 'object', properties: {} },
+                execute: async () => ({ supported: state.webgpuSupported, ...state.gpuSpecs })
+            },
+            {
+                name: 'get_pipeline_timings',
+                description: 'Returns exact ms durations for all 5 boot phases and total boot time.',
+                inputSchema: { type: 'object', properties: {} },
+                execute: async () => ({
+                    stage1_browser_ms: state.timings[1],
+                    stage2_webgpu_probe_ms: state.timings[2],
+                    stage3_webmcp_registry_ms: state.timings[3],
+                    stage4_assets_ms: state.timings[4],
+                    stage5_shader_compile_ms: state.timings[5],
+                    totalBootMs: state.totalBootMs
+                })
+            },
+            {
+                name: 'check_local_cache_status',
+                description: 'Checks browser IndexedDB/CacheStorage via webllm.hasModelInCache().',
+                inputSchema: { type: 'object', properties: {} },
+                execute: async () => {
+                    let cached = state.modelCached;
+                    try {
+                        const res = await postWorkerRequest('check_cache', { modelId: MODEL_ID });
+                        cached = Boolean(res?.cached);
+                        updateCachePill(cached);
+                    } catch (_) {}
+                    return { modelId: MODEL_ID, cachedLocally: cached, storageBackend: 'Browser CacheStorage / IndexedDB' };
+                }
+            },
+            {
+                name: 'get_app_environment_status',
+                description: 'Returns live browser route, Chromium version, WebMCP provider, and zero-server isolation.',
+                inputSchema: { type: 'object', properties: {} },
+                execute: async () => ({
+                    route: window.location.pathname,
+                    origin: window.location.origin,
+                    secureContext: state.secureContext,
+                    chromiumVersion: state.chromiumVersion,
+                    webmcpMode: state.webmcpMode,
+                    serverBypassed: true
+                })
+            }
+        ];
+
+        state.tools.clear();
+        const nativeCtx = document.modelContext || navigator.modelContext;
+        if (nativeCtx) {
+            state.webmcpNative = true;
+            state.webmcpMode = 'native-webmcp';
+            for (const tool of defs) {
+                state.tools.set(tool.name, tool);
+                try {
+                    if (typeof nativeCtx.registerTool === 'function') {
+                        nativeCtx.registerTool(tool);
+                    }
+                } catch (_) {}
+            }
+            if (typeof nativeCtx.provideContext === 'function') {
+                try { nativeCtx.provideContext({ tools: defs }); } catch (_) {}
+            }
+        } else {
+            state.webmcpNative = false;
+            state.webmcpMode = 'client-polyfill-bridge';
+            for (const tool of defs) {
+                state.tools.set(tool.name, tool);
+            }
+        }
+
+        const badge = document.getElementById('webmcpModeBadge');
+        if (badge) {
+            badge.textContent = state.webmcpNative ? 'Native WebMCP Active' : 'WebMCP Polyfill Bridge';
+            badge.className = 'badge font-mono ' + (state.webmcpNative ? 'bg-success text-white' : 'bg-warning text-dark');
+        }
+    }
+
+    function renderPermissionPanel(browserInfo, cachedInBrowser) {
+        const panel = document.getElementById('assetPermissionPanel');
+        panel.classList.remove('d-none');
+
+        const scheme = state.isEdge ? 'edge' : 'chrome';
+        document.querySelectorAll('.flag-scheme').forEach((el) => { el.textContent = scheme; });
+
+        const bVal = document.getElementById('diagBrowserValue');
+        const bBad = document.getElementById('diagBrowserBadge');
+        bVal.textContent = `${browserInfo.engineName} (${state.secureContext ? 'Secure' : 'Insecure'})`;
+        bBad.textContent = browserInfo.ok ? 'PASS' : 'NEEDS >= 133';
+        bBad.className = 'badge font-mono ' + (browserInfo.ok ? 'bg-success' : 'bg-warning text-dark');
+
+        const gVal = document.getElementById('diagWebgpuValue');
+        const gBad = document.getElementById('diagWebgpuBadge');
+        gVal.textContent = state.webgpuSupported ? state.gpuSpecs.device : 'navigator.gpu unavailable';
+        gBad.textContent = state.webgpuSupported ? 'PASS' : 'MISSING';
+        gBad.className = 'badge font-mono ' + (state.webgpuSupported ? 'bg-success' : 'bg-danger');
+
+        const mVal = document.getElementById('diagWebmcpValue');
+        const mBad = document.getElementById('diagWebmcpBadge');
+        mVal.textContent = state.webmcpNative ? 'Native WebMCP Active' : 'Polyfill Bridge Ready';
+        mBad.textContent = state.webmcpNative ? 'PASS' : 'POLYFILL';
+        mBad.className = 'badge font-mono ' + (state.webmcpNative ? 'bg-success' : 'bg-info text-dark');
+
+        const aVal = document.getElementById('diagAssetsValue');
+        const aBad = document.getElementById('diagAssetsBadge');
+        aVal.textContent = cachedInBrowser ? 'Cached in Browser' : `${ASSET_SIZE_LABEL} Download Needed`;
+        aBad.textContent = cachedInBrowser ? 'READY' : 'NEEDS SETUP';
+        aBad.className = 'badge font-mono ' + (cachedInBrowser ? 'bg-success' : 'bg-warning text-dark');
+
+        const titleEl = document.getElementById('permissionPanelTitle');
+        const descEl = document.getElementById('permissionPanelDesc');
+        const approveBtn = document.getElementById('approveAssetsBtn');
+        const declineBtn = document.getElementById('declineAssetsBtn');
+        const chatApproveBox = document.getElementById('chatInlineApprovalBox');
+        const chatApproveBtn = document.getElementById('chatApproveBtn');
+
+        if (!state.webgpuSupported) {
+            titleEl.textContent = 'WebGPU Capability Missing — Browser Setup Required';
+            descEl.innerHTML = 'Your browser does not currently expose <code>navigator.gpu</code> (WebGPU). Enable the WebGPU flag below or upgrade Chrome/Edge (over <code>https://</code> or <code>localhost</code>), then click <strong>Re-check Machine</strong>.';
+            approveBtn.classList.add('d-none');
+            declineBtn.classList.add('d-none');
+            if (chatApproveBox) chatApproveBox.classList.add('d-none');
+        } else if (!cachedInBrowser) {
+            titleEl.textContent = 'Permission Required: Setup WebLLM Assets on Client Machine';
+            descEl.innerHTML = `Your WebGPU GPU is ready, but the browser does not have <strong>${escapeHtml(MODEL_ID)}</strong> (${escapeHtml(ASSET_SIZE_LABEL)}) cached yet. Click <strong>Approve &amp; Setup AI Assets on My Machine</strong> to download and cache the model locally.`;
+            approveBtn.classList.remove('d-none');
+            approveBtn.disabled = false;
+            declineBtn.classList.remove('d-none');
+            if (chatApproveBox) chatApproveBox.classList.remove('d-none');
+            if (chatApproveBtn) chatApproveBtn.disabled = false;
+        }
+    }
+
+    window.approveAndSetupAssets = function() {
+        state.userApprovedDownload = true;
+        const topBtn = document.getElementById('approveAssetsBtn');
+        const chatBtn = document.getElementById('chatApproveBtn');
+        const chatBox = document.getElementById('chatInlineApprovalBox');
+        if (topBtn) topBtn.disabled = true;
+        if (chatBtn) chatBtn.disabled = true;
+        if (chatBox) chatBox.classList.add('d-none');
+        document.getElementById('declineAssetsBtn').classList.add('d-none');
+        document.getElementById('permissionPanelTitle').textContent = 'Permission Granted — Downloading & Installing Client AI Assets...';
+        startWorkerModelInit(false);
+    };
+
+    window.declineAssetSetup = function() {
+        state.userApprovedDownload = false;
+        setStage(4, 'paused', 'User declined download');
+        setPipelineProgress(50, 'Setup paused — model download declined by user. You can approve setup anytime above.');
+        document.getElementById('permissionPanelTitle').textContent = 'Setup Declined — Zero Assets Downloaded';
+        document.getElementById('permissionPanelDesc').textContent = 'No model files were downloaded to your machine. Click "Approve & Setup AI Assets on My Machine" whenever you want to enable local browser AI chat.';
+    };
+
+    window.recheckClientMachine = function() {
+        runInspectionPipeline();
+    };
+
+    window.copyFlagUrl = async function(hash, btnEl) {
+        const scheme = state.isEdge ? 'edge' : 'chrome';
+        const url = `${scheme}://flags/${hash}`;
+        try {
+            await navigator.clipboard.writeText(url);
+            const orig = btnEl.innerHTML;
+            btnEl.innerHTML = `<i class="bi bi-check2-circle me-1 text-emerald"></i> Copied: ${url}`;
+            setTimeout(() => { btnEl.innerHTML = orig; }, 1800);
+        } catch (_) {
+            prompt('Copy this browser flag URL:', url);
+        }
+    };
+
+    async function startWorkerModelInit(wasCached) {
+        state.stage4StartMs = performance.now();
+        setStage(4, 'active', wasCached ? 'Loading cached assets...' : 'Downloading approved assets...');
+        setPipelineProgress(60, wasCached ? 'Stage 4: Loading already-cached WebLLM assets...' : 'Stage 4: Downloading & caching approved WebLLM assets...');
+        try {
+            await postWorkerRequest('init', { modelId: MODEL_ID });
+        } catch (err) {
+            setStage(4, 'failed', 'Asset setup failed', Math.round(performance.now() - state.stage4StartMs));
+            appendSystemBanner('WebLLM Asset Setup Error: ' + err.message, 'danger');
+        }
+    }
+
+    async function runInspectionPipeline() {
+        state.bootStartMs = performance.now();
+        state.engineReady = false;
+        enableChatControls(false);
+
+        // Stage 1: Browser & Secure Context
+        const t1Start = performance.now();
+        setStage(1, 'active', 'Verifying Chromium 133+ & HTTPS...');
+        setPipelineProgress(12, 'Stage 1: Checking browser & secure context...');
+        const browserInfo = detectBrowserEngine();
+        setStage(1, browserInfo.ok ? 'done' : 'paused', `${browserInfo.engineName} • ${state.secureContext ? 'Secure' : 'Insecure'}`, Math.max(1, Math.round(performance.now() - t1Start)));
+
+        // Stage 2: WebGPU Hardware Probe
+        const t2Start = performance.now();
+        setStage(2, 'active', 'Probing navigator.gpu...');
+        setPipelineProgress(28, 'Stage 2: Probing WebGPU adapter & limits...');
+        state.webgpuSupported = false;
+        if (navigator.gpu) {
+            try {
+                const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+                if (adapter) {
+                    state.webgpuSupported = true;
+                    const info = adapter.info || {};
+                    const hasF16 = adapter.features && adapter.features.has('shader-f16');
+                    state.gpuSpecs = {
+                        vendor: info.vendor || 'WebGPU Adapter',
+                        architecture: info.architecture || 'GPU Architecture',
+                        device: info.description || info.device || 'WebGPU Hardware Device',
+                        shaderPrecision: hasF16 ? 'shader-f16' : 'f32',
+                        maxBufferSizeMB: Math.round((adapter.limits?.maxBufferSize || 0) / (1024 * 1024)),
+                        maxComputeInvocationsPerWorkgroup: adapter.limits?.maxComputeInvocationsPerWorkgroup || 0
+                    };
+                }
+            } catch (_) { state.webgpuSupported = false; }
+        }
+        updateGpuSidebar();
+        setStage(2, state.webgpuSupported ? 'done' : 'failed', state.webgpuSupported ? `${state.gpuSpecs.device} (${state.gpuSpecs.shaderPrecision})` : 'WebGPU missing', Math.max(1, Math.round(performance.now() - t2Start)));
+
+        // Stage 3: WebMCP Registry
+        const t3Start = performance.now();
+        setStage(3, 'active', 'Registering WebMCP tools...');
+        setPipelineProgress(44, 'Stage 3: Registering WebMCP client tools...');
+        registerWebMcpTools();
+        setStage(3, 'done', state.webmcpNative ? 'Native WebMCP (4 tools)' : 'WebMCP Polyfill Bridge (4 tools)', Math.max(1, Math.round(performance.now() - t3Start)));
+
+        // Stage 4: Check if Client Machine already has WebLLM model assets cached
+        let cachedInBrowser = false;
+        if (state.webgpuSupported) {
+            try {
+                const cacheRes = await postWorkerRequest('check_cache', { modelId: MODEL_ID });
+                cachedInBrowser = Boolean(cacheRes?.cached);
+                updateCachePill(cachedInBrowser);
+            } catch (_) {}
+        }
+
+        // If WebGPU is missing OR assets are not cached yet (and not yet approved) -> Ask user permission before downloading
+        if (!state.webgpuSupported || (!cachedInBrowser && !state.userApprovedDownload)) {
+            setStage(4, 'paused', state.webgpuSupported ? `Awaiting permission (${ASSET_SIZE_LABEL})` : 'WebGPU required');
+            setPipelineProgress(52, state.webgpuSupported ? 'Permission needed: approve model asset setup to start chat.' : 'WebGPU missing: follow setup guide to enable WebGPU.');
+            renderPermissionPanel(browserInfo, cachedInBrowser);
+            return;
+        }
+
+        // Already cached on client machine (or explicitly approved) -> Start WebLLM Chat Support immediately
+        document.getElementById('assetPermissionPanel').classList.add('d-none');
+        await startWorkerModelInit(cachedInBrowser);
+    }
+
+    function enableChatControls(enabled) {
+        const inp = document.getElementById('clientChatInput');
+        const send = document.getElementById('sendChatBtn');
+        const dot = document.getElementById('engineLiveDot');
+        const chip = document.getElementById('engineStateChip');
+        document.querySelectorAll('.prompt-chip').forEach((btn) => { btn.disabled = !enabled; });
+        if (inp) {
+            inp.disabled = !enabled;
+            inp.placeholder = enabled ? 'Chat locally with WebLLM + WebMCP (0 server calls)...' : 'Waiting for WebLLM assets / approval...';
+        }
+        if (send) send.disabled = !enabled;
+        if (dot) dot.style.opacity = enabled ? '1' : '0.4';
+        if (chip) {
+            chip.textContent = enabled ? 'WebGPU Ready' : 'Waiting Assets';
+            chip.className = 'badge font-mono ' + (enabled ? 'bg-success text-white' : 'bg-dark border border-secondary text-info');
+        }
+    }
+
+    function toggleGeneratingUi(generating) {
+        const sendBtn = document.getElementById('sendChatBtn');
+        const stopBtn = document.getElementById('stopGenBtn');
+        const inp = document.getElementById('clientChatInput');
+        if (sendBtn) sendBtn.disabled = generating || !state.engineReady;
+        if (inp) inp.disabled = generating || !state.engineReady;
+        if (stopBtn) stopBtn.classList.toggle('d-none', !generating);
+    }
+
+    function scrollChatBottom() {
+        const box = document.getElementById('chatMessages');
+        if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystemBanner(msg, level = 'info') {
+        const box = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `alert alert-${level} font-mono py-2 px-3 mb-0`;
+        div.style.fontSize = '0.78rem';
+        div.textContent = msg;
+        box.appendChild(div);
+        scrollChatBottom();
+    }
+
+    function appendToolLogCard(toolName, durationMs, resultObj) {
+        const box = document.getElementById('chatMessages');
+        const card = document.createElement('div');
+        card.className = 'tool-call-log font-mono';
+        card.innerHTML =
+            `<div class="d-flex align-items-center justify-content-between gap-2">` +
+            `<span class="text-emerald fw-bold"><i class="bi bi-wrench-adjustable-circle-fill me-1"></i> WebMCP Tool Call: <code>${escapeHtml(toolName)}()</code></span>` +
+            `<span class="badge bg-dark border border-success text-emerald">${formatDuration(durationMs)} &bull; ${escapeHtml(state.webmcpMode)}</span>` +
+            `</div>` +
+            `<pre>${escapeHtml(JSON.stringify(resultObj, null, 2))}</pre>`;
+        box.appendChild(card);
+        scrollChatBottom();
+    }
+
+    function detectMatchingWebMcpTools(promptText) {
+        const lower = (promptText || '').toLowerCase();
+        const selected = [];
+        if (/(gpu|webgpu|vram|shader|f16|f32|hardware|vendor|adapter|buffer|workgroup)/.test(lower)) selected.push('get_webgpu_specs');
+        if (/(time|timing|boot|stage|startup|step|duration|speed|ms|pipeline)/.test(lower)) selected.push('get_pipeline_timings');
+        if (/(cache|cached|download|storage|indexeddb|offline|weights|asset)/.test(lower)) selected.push('check_local_cache_status');
+        if (/(env|environment|status|route|browser|chromium|context|webmcp|server)/.test(lower)) selected.push('get_app_environment_status');
+        const profileRegex = /(rohit|jain|who|experience|year|career|work|company|data ingenious|devit|skill|project|service|award|browserstack|laravel|php|python|contact|phone|email|jaipur|education)/;
+        if (WEBLLM_SETTINGS.enable_profile_rag && (profileRegex.test(lower) || selected.length === 0)) {
+            selected.unshift('search_rohit_profile');
+        }
+        return selected;
+    }
+
+    async function executeRegisteredTools(toolNames, userQuery = '') {
+        const toolResults = [];
+        for (const name of toolNames) {
+            const tool = state.tools.get(name);
+            if (!tool) continue;
+            const t0 = performance.now();
+            const output = await tool.execute({ query: userQuery });
+            const durationMs = Math.max(1, Math.round(performance.now() - t0));
+            appendToolLogCard(name, durationMs, output);
+            toolResults.push({ tool: name, durationMs, output });
+        }
+        return toolResults;
+    }
+
+    window.invokeToolManually = async function(toolName) {
+        const results = await executeRegisteredTools([toolName], 'who is rohit jain and total experience');
+        if (state.engineReady && results.length > 0) {
+            await runWebLlmCompletion(`Summarize this live WebMCP tool output accurately: ${JSON.stringify(results[0])}`, results, false);
+        }
+    };
+
+    window.sendQuickPrompt = function(text) {
+        const inp = document.getElementById('clientChatInput');
+        if (inp) inp.value = text;
+        window.sendClientAiPrompt();
+    };
+
+    window.sendClientAiPrompt = async function() {
+        const inp = document.getElementById('clientChatInput');
+        if (!inp || !state.engineReady || state.isGenerating) return;
+        const prompt = inp.value.trim();
+        if (!prompt) return;
+        inp.value = '';
+
+        const box = document.getElementById('chatMessages');
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg-bubble-user';
+        userDiv.textContent = prompt;
+        box.appendChild(userDiv);
+        scrollChatBottom();
+
+        const matchedTools = detectMatchingWebMcpTools(prompt);
+        const toolResults = await executeRegisteredTools(matchedTools, prompt);
+        await runWebLlmCompletion(prompt, toolResults, true);
+    };
+
+    async function runWebLlmCompletion(userPrompt, toolResults, pushToHistory) {
+        state.isGenerating = true;
+        toggleGeneratingUi(true);
+
+        const box = document.getElementById('chatMessages');
+        const botDiv = document.createElement('div');
+        botDiv.className = 'msg-bubble-bot md-content';
+        botDiv.innerHTML = '<span class="font-mono text-info" style="font-size:0.78rem;">Generating on local WebGPU...</span>';
+        box.appendChild(botDiv);
+        scrollChatBottom();
+
+        currentStreamingBubble = botDiv;
+        currentStreamingRawText = '';
+
+        let systemPrompt = WEBLLM_SETTINGS.system_prompt ||
+            'You are Client Machine AI for Rohit Jain (Senior Software Engineer & AI Automation Architect in Jaipur, 9+ years experience 2015-Present). ONLY state verified facts.';
+        if (toolResults && toolResults.length > 0) {
+            systemPrompt += '\n\nLive WebMCP Tool Results (Authoritative Context):\n' + JSON.stringify(toolResults, null, 2);
+        }
+
+        const turns = Number(WEBLLM_SETTINGS.context_window_turns || 6);
+        const convo = [
+            { role: 'system', content: systemPrompt },
+            ...state.messages.slice(-turns),
+            { role: 'user', content: userPrompt }
+        ];
+
+        try {
+            const done = await postWorkerRequest('chat', {
+                messages: convo,
+                temperature: Number(WEBLLM_SETTINGS.temperature ?? 0.15),
+                topP: Number(WEBLLM_SETTINGS.top_p ?? 0.90),
+                maxTokens: Number(WEBLLM_SETTINGS.max_tokens ?? 350),
+                repetitionPenalty: Number(WEBLLM_SETTINGS.repetition_penalty ?? 1.08),
+            });
+            if (pushToHistory) {
+                state.messages.push({ role: 'user', content: userPrompt });
+                state.messages.push({ role: 'assistant', content: done.fullText });
+            }
+        } catch (err) {
+            botDiv.textContent = 'Inference stopped or failed: ' + err.message;
+        } finally {
+            state.isGenerating = false;
+            toggleGeneratingUi(false);
+        }
+    }
+
+    window.abortGeneration = function() {
+        postWorkerRequest('abort', {}).catch(() => {});
+        state.isGenerating = false;
+        toggleGeneratingUi(false);
+    };
+
+    window.clearLocalModelCache = async function() {
+        const btn = document.getElementById('clearCacheBtn');
+        if (btn) btn.disabled = true;
+        try {
+            await postWorkerRequest('clear_cache', { modelId: MODEL_ID });
+            state.userApprovedDownload = false;
+            state.engineReady = false;
+            updateCachePill(false, 'Cache Cleared');
+            enableChatControls(false);
+            appendSystemBanner('Cleared local @mlc-ai/web-llm model assets from browser cache.', 'warning');
+            await runInspectionPipeline();
+        } catch (err) {
+            appendSystemBanner('Failed to clear cache: ' + err.message, 'danger');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    runInspectionPipeline();
+})();
+</script>
+
+</body>
+</html>

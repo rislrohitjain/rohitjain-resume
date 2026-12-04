@@ -1121,7 +1121,7 @@
 <header class="gov-brand-header">
     <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2 gap-md-3">
         <!-- Identity Emblem & Name -->
-        <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <a href="/" class="d-flex align-items-center gap-2 gap-sm-3 text-decoration-none" style="color: inherit;" aria-label="Rohit Jain – Software Engineer Home">
             <div class="position-relative flex-shrink-0">
                 <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="50" height="50" class="rounded-circle border border-3 shadow-sm gov-avatar-border" style="width: 50px; height: 50px; object-fit: cover;">
                 <span class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-2 border-white" style="width: 12px; height: 12px;" title="Online • Available for Enterprise Roles"></span>
@@ -1143,7 +1143,7 @@
                     <span>1st Rank BrowserStack Champion</span>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- Right Header Actions (Responsive) -->
         <div class="d-flex align-items-center gap-2 ms-auto">
@@ -1165,10 +1165,53 @@
                     <i class="bi bi-chat-square-text-fill text-success"></i>
                     <span>Contact Me</span>
                 </button>
+                <a href="/client-ai-support"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 font-mono py-2 px-3 text-white text-decoration-none shadow-sm"
+                   style="background: linear-gradient(135deg, #0b1120, #1e293b); border: 1px solid rgba(56, 189, 248, 0.55); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35); font-size: 0.82rem;"
+                   title="Opens Client Machine AI (WebMCP + WebLLM) in a new tab — runs 100% locally in your browser without touching the existing server Ollama chat."
+                   aria-label="Open Client Machine AI (WebLLM + WebMCP) in a new tab">
+                    <i class="bi bi-gpu-card text-info"></i>
+                    <span>WebMCP + WebLLM</span>
+                </a>
+                {% if session.get('user_id') %}
+                <a href="/admin/resumes"
+                   class="btn btn-sm btn-warning text-dark fw-bold rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3 shadow-sm text-decoration-none"
+                   style="font-size: 0.82rem;"
+                   aria-label="Open Admin Resumes Console">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Admin</span>
+                </a>
+                {% else %}
+                <a href="/login"
+                   class="btn btn-sm btn-gov-navy rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3 text-white text-decoration-none shadow-sm"
+                   style="font-size: 0.82rem;"
+                   aria-label="Login to Admin Portal">
+                    <i class="bi bi-shield-lock-fill text-warning"></i>
+                    <span>Login</span>
+                </a>
+                {% endif %}
             </div>
 
             <!-- Mobile & Tablet Compact Actions -->
             <div class="d-flex d-lg-none align-items-center gap-2">
+                <a href="/client-ai-support"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center shadow-sm text-info"
+                   style="width: 38px; height: 38px; background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.55);"
+                   title="WebMCP + WebLLM (Opens in new tab)"
+                   aria-label="Open WebMCP + WebLLM in new tab">
+                    <i class="bi bi-gpu-card fs-6"></i>
+                </a>
+                <a href="{{ '/admin/resumes' if session.get('user_id') else '/login' }}"
+                   class="btn btn-sm btn-gov-navy rounded-circle d-flex align-items-center justify-content-center shadow-sm text-warning"
+                   style="width: 38px; height: 38px;"
+                   title="{{ 'Admin Resumes Console' if session.get('user_id') else 'Admin Login' }}"
+                   aria-label="{{ 'Admin Resumes Console' if session.get('user_id') else 'Admin Login' }}">
+                    <i class="bi {{ 'bi-speedometer2' if session.get('user_id') else 'bi-shield-lock-fill' }} fs-6"></i>
+                </a>
                 <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-whatsapp rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;" title="WhatsApp Rohit Jain" aria-label="WhatsApp Rohit Jain">
                     <i class="bi bi-whatsapp fs-6"></i>
                 </a>
@@ -1287,6 +1330,15 @@
                     <span><i class="bi bi-chat-square-text-fill text-success me-2"></i> Contact Me</span>
                     <span class="badge badge-gov-green rounded-pill">Direct</span>
                 </button>
+                <a href="/client-ai-support"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn text-start py-2 px-3 rounded-3 d-flex align-items-center justify-content-between text-white text-decoration-none"
+                   style="background: linear-gradient(135deg, #0b1120, #1e293b); border: 1px solid rgba(56, 189, 248, 0.5);"
+                   title="Opens WebMCP + WebLLM browser AI in a new tab">
+                    <span><i class="bi bi-gpu-card text-info me-2"></i> WebMCP + WebLLM</span>
+                    <span class="badge bg-info text-dark rounded-pill">New Tab</span>
+                </a>
                 <button class="btn text-start py-2 px-3 rounded-3 d-flex align-items-center justify-content-between" style="background: var(--card-inner); border: 1px solid var(--card-border); color: var(--text-main);" data-bs-dismiss="offcanvas" onclick="switchSection('help')">
                     <span><i class="bi bi-question-circle-fill text-info me-2"></i> Help &amp; FAQs</span>
                     <span class="badge badge-gov-cyan rounded-pill">7 FAQs</span>
@@ -1304,6 +1356,15 @@
             <a href="{{ user.header.resume_url }}" target="_blank" download="Rohit_Jain_Resume.pdf" class="btn btn-gov-saffron w-100 py-2 rounded-3 font-mono text-decoration-none d-flex align-items-center justify-content-center gap-2" aria-label="Download Official CV">
                 <i class="bi bi-file-earmark-pdf-fill"></i> Download Official CV (.pdf)
             </a>
+            {% if session.get('user_id') %}
+            <a href="/admin/resumes" class="btn btn-warning text-dark fw-bold w-100 py-2 rounded-3 font-mono text-decoration-none d-flex align-items-center justify-content-center gap-2" aria-label="Admin Resumes Console">
+                <i class="bi bi-speedometer2"></i> Admin Resumes Console
+            </a>
+            {% else %}
+            <a href="/login" class="btn btn-gov-navy w-100 py-2 rounded-3 font-mono fw-bold text-decoration-none d-flex align-items-center justify-content-center gap-2 text-white" aria-label="Admin Login">
+                <i class="bi bi-shield-lock-fill text-warning"></i> Login
+            </a>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -3253,6 +3314,10 @@
             <div class="d-flex align-items-center gap-3">
                 <a href="{{ user.header.resume_url }}" target="_blank" download="Rohit_Jain_Resume.pdf" class="text-warning fw-bold text-decoration-none font-mono" aria-label="Download Verified CV">
                     <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Verified CV
+                </a>
+                <span class="text-muted">|</span>
+                <a href="/login" class="text-info fw-bold text-decoration-none font-mono" aria-label="Admin Portal Login">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Admin Login
                 </a>
                 <span class="text-muted">|</span>
                 <span class="text-muted">Last Updated: November 2026</span>

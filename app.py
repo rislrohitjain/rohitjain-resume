@@ -1,6 +1,11 @@
+import datetime
+import functools
+import io
 import json
 import os
-from flask import Flask, render_template, send_from_directory, redirect, abort, request, jsonify, Response, stream_with_context
+from flask import Flask, render_template, send_from_directory, redirect, abort, request, jsonify, Response, stream_with_context, session, url_for, flash, send_file, g
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
 
 def _load_local_env(env_path: str = ".env") -> None:
@@ -23,12 +28,14 @@ def _load_local_env(env_path: str = ".env") -> None:
 
 _load_local_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
-from rag_engine import generate_chat_reply, _is_local_ollama_mode
+from rag_engine import generate_chat_reply, _is_local_ollama_mode, build_knowledge_chunks
+import db
 
 app = Flask(__name__,
 static_folder='static',
 template_folder='templates'
 )
+app.secret_key = os.getenv("SECRET_KEY", "local-rohitjain-resume-dev-secret-2026")
 
 # Comprehensive User Data for Rohit Jain
 user_data = {
@@ -878,6 +885,48 @@ user_data = {
 user_data["learning_project"] = user_data["projects"][0]
 user_data["faqs"] = user_data["help_center"]
 
+# Initialize local PostgreSQL schema & id=1 Super Admin on startup when available
+try:
+    db.init_db_and_seed(user_data)
+except Exception:
+    pass
+
+
+def login_required(view_func):
+    @functools.wraps(view_func)
+    def wrapped(*args, **kwargs):
+        uid = session.get("user_id")
+        if not uid:
+            return redirect(url_for("login", next=request.path))
+        user = db.get_user_by_id(int(uid))
+        if not user or not user.get("is_active"):
+            session.clear()
+            flash("Your session expired or user is inactive. Please sign in again.", "warning")
+            return redirect(url_for("login"))
+        g.current_user = user
+        return view_func(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view_func):
+    @functools.wraps(view_func)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if g.current_user.get("role") not in ("super_admin", "admin"):
+            abort(403)
+        return view_func(*args, **kwargs)
+    return wrapped
+
+
+def super_admin_required(view_func):
+    @functools.wraps(view_func)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if g.current_user.get("role") != "super_admin":
+            abort(403)
+        return view_func(*args, **kwargs)
+    return wrapped
+
 @app.route('/')
 def index():
     # Renders the main resume and portfolio portal
@@ -901,6 +950,17 @@ def projects_page():
 @app.route('/contact')
 def contact_page():
     return render_template('landing.html', user=user_data, page_type='contact')
+
+@app.route('/client-ai-support')
+def client_ai_support():
+    webllm_settings = db.get_webllm_settings()
+    profile_chunks = build_knowledge_chunks(user_data)
+    return render_template(
+        'client_ai_support.html',
+        user=user_data,
+        webllm_settings=webllm_settings,
+        profile_chunks=profile_chunks,
+    )
 
 @app.route('/images/<path:filename>')
 def serve_images(filename):
@@ -1017,6 +1077,319 @@ def api_chat():
             "model": "error-safe-fallback",
             "steps": [{"step": "Fallback Guard", "detail": "Returned safe contact fallback on unexpected error."}],
         }), 200
+
+@app.route('/api/db/health', methods=['GET'])
+def db_health():
+    health = db.get_db_health()
+    return jsonify(health), (200 if health.get("connected") else 503)
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if session.get("user_id"):
+        existing = db.get_user_by_id(int(session["user_id"]))
+        if existing and existing.get("is_active"):
+            return redirect(url_for("admin_resumes"))
+
+    error = None
+    if request.method == 'POST':
+        identifier = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        try:
+            user = db.authenticate_user(identifier, password)
+        except Exception as exc:
+            error = f"Database connection error: {exc}"
+            user = None
+
+        if user:
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+            session["role"] = user["role"]
+            try:
+                db.log_admin_action(user["id"], user["username"], "LOGIN", f"Signed in as {user['role']} (id={user['id']})")
+            except Exception:
+                pass
+            next_url = request.args.get("next") or request.form.get("next") or ""
+            if next_url.startswith("/") and not next_url.startswith("//"):
+                return redirect(next_url)
+            return redirect(url_for("admin_resumes"))
+        elif not error:
+            error = "Invalid username/email or password."
+
+    return render_template("login.html", error=error, db_health=db.get_db_health(), next_url=request.args.get("next", ""))
+
+
+@app.route('/logout')
+def logout():
+    uid = session.get("user_id")
+    uname = session.get("username", "")
+    if uid:
+        try:
+            db.log_admin_action(int(uid), uname, "LOGOUT", "User logged out")
+        except Exception:
+            pass
+    session.clear()
+    flash("You have been signed out.", "info")
+    return redirect(url_for("login"))
+
+
+@app.route('/admin')
+@admin_required
+def admin_root():
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/resumes', methods=['GET'])
+@admin_required
+def admin_resumes():
+    q = (request.args.get("q") or "").strip()
+    status_filter = (request.args.get("status") or "all").strip().lower()
+    resumes = db.list_resumes(search_q=q, status_filter=status_filter)
+    users_list = db.list_users() if g.current_user.get("role") == "super_admin" else []
+    audit_logs = db.list_audit_logs(15)
+    health = db.get_db_health()
+    webllm_settings = db.get_webllm_settings()
+    return render_template(
+        "admin_resumes.html",
+        current_user=g.current_user,
+        resumes=resumes,
+        users_list=users_list,
+        audit_logs=audit_logs,
+        db_health=health,
+        webllm_settings=webllm_settings,
+        search_q=q,
+        status_filter=status_filter,
+    )
+
+
+@app.route('/admin/webllm-settings', methods=['POST'])
+@admin_required
+def admin_webllm_settings():
+    try:
+        saved = db.update_webllm_settings(request.form, updated_by=g.current_user["username"])
+        db.log_admin_action(
+            g.current_user["id"],
+            g.current_user["username"],
+            "UPDATE_WEBLLM_SETTINGS",
+            (
+                f"model={saved['model_id']}, temp={saved['temperature']}, "
+                f"max_tokens={saved['max_tokens']}, top_p={saved['top_p']}, "
+                f"rag={saved['enable_profile_rag']}"
+            ),
+        )
+        flash(
+            f"WebLLM settings saved (Model: {saved['model_id']}, Temp: {saved['temperature']}, Max Tokens: {saved['max_tokens']}).",
+            "success",
+        )
+    except Exception as exc:
+        flash(f"Failed to update WebLLM settings: {exc}", "danger")
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/resumes/add', methods=['POST'])
+@admin_required
+def admin_resumes_add():
+    full_name = (request.form.get("full_name") or "").strip()
+    professional_title = (request.form.get("professional_title") or "").strip()
+    if not full_name or not professional_title:
+        flash("Full Name and Professional Title are required.", "danger")
+        return redirect(url_for("admin_resumes"))
+
+    created = db.create_resume(request.form, g.current_user["id"])
+    db.log_admin_action(
+        g.current_user["id"],
+        g.current_user["username"],
+        "CREATE_RESUME",
+        f"Created resume id={created['id']} ({created['full_name']})",
+    )
+    flash(f"Resume #{created['id']} ({created['full_name']}) saved.", "success")
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/resumes/<int:resume_id>/edit', methods=['POST'])
+@admin_required
+def admin_resumes_edit(resume_id):
+    updated = db.update_resume(resume_id, request.form)
+    if not updated:
+        flash(f"Resume #{resume_id} not found.", "warning")
+    else:
+        db.log_admin_action(
+            g.current_user["id"],
+            g.current_user["username"],
+            "UPDATE_RESUME",
+            f"Updated resume id={resume_id} ({updated['full_name']})",
+        )
+        flash(f"Resume #{resume_id} updated.", "success")
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/resumes/<int:resume_id>/delete', methods=['POST'])
+@admin_required
+def admin_resumes_delete(resume_id):
+    deleted = db.delete_resume(resume_id)
+    if deleted:
+        db.log_admin_action(
+            g.current_user["id"],
+            g.current_user["username"],
+            "DELETE_RESUME",
+            f"Deleted resume id={resume_id}",
+        )
+        flash(f"Resume #{resume_id} deleted.", "info")
+    else:
+        flash(f"Resume #{resume_id} not found.", "warning")
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/users/add', methods=['POST'])
+@super_admin_required
+def admin_users_add():
+    username = (request.form.get("username") or "").strip()
+    email = (request.form.get("email") or "").strip()
+    full_name = (request.form.get("full_name") or "").strip()
+    password = request.form.get("password") or ""
+    role = (request.form.get("role") or "admin").strip()
+    if role not in ("super_admin", "admin", "user"):
+        role = "admin"
+    if not username or not email or not full_name or len(password) < 6:
+        flash("Username, email, full name, and password (6+ chars) are required.", "danger")
+        return redirect(url_for("admin_resumes"))
+    try:
+        new_u = db.create_user(username, email, full_name, password, role=role)
+        db.log_admin_action(
+            g.current_user["id"],
+            g.current_user["username"],
+            "CREATE_USER",
+            f"Created user id={new_u['id']} ({new_u['username']}, role={new_u['role']})",
+        )
+        flash(f"User #{new_u['id']} ({new_u['username']}) created.", "success")
+    except Exception as exc:
+        flash(f"Could not create user: {exc}", "danger")
+    return redirect(url_for("admin_resumes"))
+
+
+@app.route('/admin/resumes/export', methods=['GET'])
+@admin_required
+def admin_resumes_export():
+    q = (request.args.get("q") or "").strip()
+    status_filter = (request.args.get("status") or "all").strip().lower()
+    rows = db.list_resumes(search_q=q, status_filter=status_filter)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Resumes Data"
+
+    headers = [
+        "ID",
+        "Full Name",
+        "Professional Title",
+        "Email",
+        "Phone",
+        "Location",
+        "Years Experience",
+        "Primary Skills",
+        "Services Offered",
+        "Summary",
+        "Projects Summary",
+        "Experience Summary",
+        "Resume PDF URL",
+        "Source",
+        "Status",
+        "Created By",
+        "Created At",
+    ]
+
+    header_fill = PatternFill(start_color="0C2340", end_color="0C2340", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    cell_font = Font(name="Calibri", size=10, color="0F172A")
+    thin_border = Border(
+        left=Side(style="thin", color="CBD5E1"),
+        right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"),
+        bottom=Side(style="thin", color="CBD5E1"),
+    )
+
+    ws.append(headers)
+    ws.row_dimensions[1].height = 24
+    for col_idx in range(1, len(headers) + 1):
+        c = ws.cell(row=1, column=col_idx)
+        c.fill = header_fill
+        c.font = header_font
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = thin_border
+
+    for r in rows:
+        created_at_str = r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("created_at") else ""
+        ws.append([
+            r.get("id"),
+            r.get("full_name", ""),
+            r.get("professional_title", ""),
+            r.get("email", ""),
+            r.get("phone", ""),
+            r.get("location", ""),
+            r.get("years_experience", ""),
+            r.get("primary_skills", ""),
+            r.get("services_offered", ""),
+            r.get("summary", ""),
+            r.get("projects_summary", ""),
+            r.get("experience_summary", ""),
+            r.get("resume_pdf_url", ""),
+            r.get("source", ""),
+            r.get("status", ""),
+            r.get("created_by_username") or f"user#{r.get('created_by_user_id') or ''}",
+            created_at_str,
+        ])
+
+    for row_idx in range(2, ws.max_row + 1):
+        for col_idx in range(1, len(headers) + 1):
+            c = ws.cell(row=row_idx, column=col_idx)
+            c.font = cell_font
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+            c.border = thin_border
+
+    col_widths = [8, 28, 36, 26, 18, 24, 14, 42, 42, 48, 42, 42, 32, 14, 14, 16, 22]
+    for idx, width in enumerate(col_widths, start=1):
+        col_letter = ws.cell(row=1, column=idx).column_letter
+        ws.column_dimensions[col_letter].width = width
+
+    ws.freeze_panes = "A2"
+
+    # Second metadata sheet
+    meta_ws = wb.create_sheet("Export Metadata")
+    meta_ws.append(["Field", "Value"])
+    meta_rows = [
+        ("Exported By User ID", g.current_user["id"]),
+        ("Exported By Username", g.current_user["username"]),
+        ("User Role", g.current_user["role"]),
+        ("Database", db.get_db_config()["dbname"]),
+        ("Search Query", q or "(none)"),
+        ("Status Filter", status_filter),
+        ("Total Records Exported", len(rows)),
+        ("Exported At (UTC)", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")),
+    ]
+    for mr in meta_rows:
+        meta_ws.append(list(mr))
+    meta_ws.column_dimensions["A"].width = 28
+    meta_ws.column_dimensions["B"].width = 45
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    db.log_admin_action(
+        g.current_user["id"],
+        g.current_user["username"],
+        "EXPORT_EXCEL",
+        f"Exported {len(rows)} resume(s) (q='{q}', status='{status_filter}')",
+    )
+
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    return send_file(
+        output,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=f"rohitjain_resumes_export_{ts}.xlsx",
+    )
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', debug=True)
