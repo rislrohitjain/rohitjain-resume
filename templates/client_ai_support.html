@@ -1052,6 +1052,18 @@
 (function() {
     const WEBLLM_SETTINGS = {{ webllm_settings|tojson }};
     const PROFILE_CHUNKS = {{ profile_chunks|tojson }};
+    const SAME_HOST_LAN_HTTP = {{ 'true' if same_host_lan else 'false' }};
+    if (
+        SAME_HOST_LAN_HTTP
+        && !window.isSecureContext
+        && window.location.protocol === 'http:'
+        && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname.toLowerCase())
+    ) {
+        const portPart = window.location.port ? `:${window.location.port}` : '';
+        try {
+            window.location.replace(`http://localhost${portPart}${window.location.pathname}${window.location.search}`);
+        } catch (_) {}
+    }
     const MODEL_CATALOG = {
         'SmolLM2-360M-Instruct-q4f16_1-MLC': '~230 MB (376 MB VRAM)',
         'SmolLM2-135M-Instruct-q0f16-MLC': '~270 MB (360 MB VRAM)',

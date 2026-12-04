@@ -966,9 +966,9 @@ def contact_page():
 @app.route('/client-ai-support')
 def client_ai_support():
     # Chromium disables navigator.gpu (WebGPU) on plain HTTP LAN IPs (e.g. 172.18.x.x:5000).
-    # If the request comes from a browser on this same host machine over plain HTTP LAN IP,
-    # transparently redirect to http://localhost:<port>/client-ai-support so WebGPU is enabled automatically,
-    # while leaving remote LAN clients (different IP) on the LAN origin.
+    # Detect whether a plain-HTTP LAN request originated from this same host machine so the client
+    # can safely switch to http://localhost:<port>/client-ai-support without HTTP 302 aborts.
+    same_host_lan = False
     if (
         not os.getenv("VERCEL")
         and not request.is_secure
@@ -986,11 +986,7 @@ def client_ai_support():
                     local_ips.add(info[4][0].split("%", 1)[0])
             except Exception:
                 local_ips = {"127.0.0.1", "::1"}
-            if remote_ip in local_ips:
-                port_part = f":{raw_host.split(':', 1)[1]}" if ":" in raw_host and not raw_host.startswith("[") else ""
-                query = request.query_string.decode("utf-8", errors="ignore")
-                target = f"http://localhost{port_part}/client-ai-support" + (f"?{query}" if query else "")
-                return redirect(target, code=302)
+            same_host_lan = remote_ip in local_ips
 
     webllm_settings = db.get_webllm_settings()
     profile_chunks = build_knowledge_chunks(user_data)
@@ -999,6 +995,7 @@ def client_ai_support():
         user=user_data,
         webllm_settings=webllm_settings,
         profile_chunks=profile_chunks,
+        same_host_lan=same_host_lan,
     )
 
 @app.route('/images/<path:filename>')
