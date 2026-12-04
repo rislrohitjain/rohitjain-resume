@@ -9,7 +9,8 @@ async function ensureWebLLM() {
   if (webllm) return webllm;
   const cdnCandidates = [
     'https://esm.run/@mlc-ai/web-llm',
-    'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm'
+    'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm',
+    'https://esm.sh/@mlc-ai/web-llm@0.2.79'
   ];
   let lastErr = null;
   for (const url of cdnCandidates) {
@@ -21,6 +22,15 @@ async function ensureWebLLM() {
     }
   }
   throw new Error(`Unable to load @mlc-ai/web-llm module: ${lastErr?.message || lastErr}`);
+}
+
+async function safeCheckModelCache(lib, modelId) {
+  if (!lib || typeof lib.hasModelInCache !== 'function') return false;
+  try {
+    return Boolean(await lib.hasModelInCache(modelId));
+  } catch (_) {
+    return false;
+  }
 }
 
 async function clearBrowserModelCaches(lib, modelId) {
@@ -60,10 +70,7 @@ self.onmessage = async (event) => {
     if (type === 'check_cache') {
       const modelId = payload?.modelId || activeModelId;
       const lib = await ensureWebLLM();
-      let cached = false;
-      if (typeof lib.hasModelInCache === 'function') {
-        cached = await lib.hasModelInCache(modelId);
-      }
+      const cached = await safeCheckModelCache(lib, modelId);
       self.postMessage({ type: 'cache_status', requestId, payload: { cached, modelId } });
       return;
     }
@@ -73,10 +80,7 @@ self.onmessage = async (event) => {
       activeModelId = modelId;
       const lib = await ensureWebLLM();
 
-      let wasCached = false;
-      if (typeof lib.hasModelInCache === 'function') {
-        wasCached = await lib.hasModelInCache(modelId);
-      }
+      const wasCached = await safeCheckModelCache(lib, modelId);
       self.postMessage({ type: 'cache_status', requestId, payload: { cached: wasCached, modelId } });
 
       let shaderPhaseSignaled = false;

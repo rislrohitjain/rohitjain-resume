@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,6 +41,8 @@
         }
         .row > * { min-width: 0; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .text-muted { color: var(--text-muted) !important; }
+        .text-secondary { color: var(--text-secondary) !important; }
         .ai-topbar {
             background: rgba(9, 14, 28, 0.94);
             backdrop-filter: blur(16px);
@@ -527,10 +529,11 @@
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <select id="webllmModelSelect" class="form-select form-select-sm bg-dark text-info border-info font-mono rounded-pill" style="width: auto; max-width: 240px; font-size: 0.72rem;" aria-label="Select Client WebLLM Model" onchange="switchClientModel(this.value)">
-                <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B (Quality &bull; ~1.05 GB)</option>
-                <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B (Balanced &bull; ~880 MB)</option>
-                <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B (Pro &bull; ~2.2 GB)</option>
                 <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M (Lite &bull; ~230 MB)</option>
+                <option value="SmolLM2-135M-Instruct-q0f16-MLC">SmolLM2-135M (Smallest &bull; ~270 MB)</option>
+                <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B (Quality &bull; ~1.05 GB)</option>
+                <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B (Balanced &bull; ~700 MB)</option>
+                <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B (Pro &bull; ~1.8 GB)</option>
             </select>
             <span id="cacheStatusPill" class="status-pill font-mono">
                 <i class="bi bi-hdd-fill"></i> Assets: Checking...
@@ -725,9 +728,9 @@
     <section id="assetPermissionPanel" class="permission-banner p-3 p-md-4 mb-4 d-none" aria-label="Client Machine Asset Permission and Setup">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
             <div class="flex-grow-1">
-                <h2 class="h6 mb-1 fw-bold text-warning">
-                    <i class="bi bi-shield-exclamation me-1"></i>
-                    <span id="permissionPanelTitle">Client Machine AI Setup &amp; Permission Required</span>
+                <h2 id="permissionPanelHeading" class="h6 mb-1 fw-bold text-info">
+                    <i id="permissionPanelIcon" class="bi bi-cloud-arrow-down-fill me-1"></i>
+                    <span id="permissionPanelTitle">Client Machine AI Asset Setup</span>
                 </h2>
                 <p class="mb-0 text-light" style="font-size: 0.85rem;" id="permissionPanelDesc">
                     Your browser does not have the required local WebLLM model assets cached yet. Approve below to download and store <strong>{{ webllm_settings.model_id }}</strong> ({{ webllm_settings.approx_asset_size_label }}) in your browser cache and run the local chat support system.
@@ -869,11 +872,11 @@
                             If your browser already has the model assets cached locally, chat initializes automatically. Multi-turn context is preserved automatically &mdash; try follow-up questions or pick from the <strong>Top 20 deep prompts</strong> below.
                         </div>
                         <div id="chatInlineApprovalBox" class="p-3 rounded-3 d-none" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);">
-                            <div class="fw-bold text-warning font-mono mb-1" style="font-size: 0.8rem;">
-                                <i class="bi bi-download me-1"></i> Model Assets Not Cached Yet ({{ webllm_settings.approx_asset_size_label }})
+                            <div class="fw-bold text-info font-mono mb-1" style="font-size: 0.8rem;">
+                                <i class="bi bi-download me-1"></i> Model Assets Not Cached Yet (<span id="chatApproveSizeLabel">{{ webllm_settings.approx_asset_size_label }}</span>)
                             </div>
                             <div class="text-light mb-2" style="font-size: 0.82rem;">
-                                Approve setup to download &amp; cache <strong>{{ webllm_settings.model_id }}</strong> in your browser and start local WebGPU chat.
+                                Approve setup to download &amp; cache <strong id="chatApproveModelLabel">{{ webllm_settings.model_id }}</strong> in your browser and start local WebGPU chat, or chat right now in WebMCP Instant Mode.
                             </div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                 <button type="button" id="chatApproveBtn" class="btn btn-sm btn-success font-mono fw-bold rounded-pill px-3" onclick="approveAndSetupAssets()">
@@ -1050,16 +1053,20 @@
     const WEBLLM_SETTINGS = {{ webllm_settings|tojson }};
     const PROFILE_CHUNKS = {{ profile_chunks|tojson }};
     const MODEL_CATALOG = {
+        'SmolLM2-360M-Instruct-q4f16_1-MLC': '~230 MB (376 MB VRAM)',
+        'SmolLM2-135M-Instruct-q0f16-MLC': '~270 MB (360 MB VRAM)',
         'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': '~1.05 GB (1.6 GB VRAM)',
-        'Llama-3.2-1B-Instruct-q4f16_1-MLC': '~880 MB (1.1 GB VRAM)',
-        'Llama-3.2-3B-Instruct-q4f16_1-MLC': '~2.2 GB (2.9 GB VRAM)',
-        'SmolLM2-360M-Instruct-q4f16_1-MLC': '~230 MB (376 MB VRAM)'
+        'Llama-3.2-1B-Instruct-q4f16_1-MLC': '~700 MB (879 MB VRAM)',
+        'Llama-3.2-3B-Instruct-q4f16_1-MLC': '~1.8 GB (2.2 GB VRAM)'
     };
+    if (WEBLLM_SETTINGS.model_id && !MODEL_CATALOG[WEBLLM_SETTINGS.model_id]) {
+        MODEL_CATALOG[WEBLLM_SETTINGS.model_id] = WEBLLM_SETTINGS.approx_asset_size_label || '~300 MB';
+    }
     const MODEL_PREF_KEY = 'rohit_client_webllm_model_v1';
     let savedModelId = null;
     try { savedModelId = localStorage.getItem(MODEL_PREF_KEY); } catch (_) {}
-    let MODEL_ID = (savedModelId && MODEL_CATALOG[savedModelId]) ? savedModelId : (WEBLLM_SETTINGS.model_id || 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC');
-    let ASSET_SIZE_LABEL = MODEL_CATALOG[MODEL_ID] || WEBLLM_SETTINGS.approx_asset_size_label || '~1.05 GB (1.6 GB VRAM)';
+    let MODEL_ID = (savedModelId && MODEL_CATALOG[savedModelId]) ? savedModelId : (WEBLLM_SETTINGS.model_id || 'SmolLM2-360M-Instruct-q4f16_1-MLC');
+    let ASSET_SIZE_LABEL = MODEL_CATALOG[MODEL_ID] || WEBLLM_SETTINGS.approx_asset_size_label || '~230 MB (376 MB VRAM)';
 
     const state = {
         bootStartMs: performance.now(),
@@ -1199,11 +1206,28 @@
         return worker;
     }
 
-    function postWorkerRequest(type, payload) {
+    function postWorkerRequest(type, payload, timeoutMs = 0) {
         const worker = ensureWorker();
         const requestId = `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         return new Promise((resolve, reject) => {
-            state.pendingRequests.set(requestId, { resolve, reject, type });
+            let timerId = null;
+            if (timeoutMs > 0) {
+                timerId = setTimeout(() => {
+                    state.pendingRequests.delete(requestId);
+                    reject(new Error(`${type} timed out after ${Math.round(timeoutMs / 1000)}s`));
+                }, timeoutMs);
+            }
+            state.pendingRequests.set(requestId, {
+                type,
+                resolve: (val) => {
+                    if (timerId) clearTimeout(timerId);
+                    resolve(val);
+                },
+                reject: (err) => {
+                    if (timerId) clearTimeout(timerId);
+                    reject(err);
+                }
+            });
             worker.postMessage({ type, requestId, payload });
         });
     }
@@ -1246,8 +1270,10 @@
         }
         if (type === 'init_done') {
             const t5 = Math.round(performance.now() - (state.stage5StartMs || state.stage4StartMs || performance.now()));
-            if (state.timings[4] === null) {
-                setStage(4, 'done', payload.wasCached ? 'Loaded from cache' : 'Assets installed', payload.elapsedMs);
+            const t4El = document.getElementById('stage-4');
+            if (state.timings[4] === null || (t4El && !t4El.classList.contains('done'))) {
+                const t4Elapsed = state.stage4StartMs ? Math.round(performance.now() - state.stage4StartMs) : (payload.elapsedMs || 1);
+                setStage(4, 'done', payload.wasCached ? 'Loaded from cache' : 'Assets installed locally', state.timings[4] ?? t4Elapsed);
             }
             setStage(5, 'done', 'WebGPU Chat Ready', t5);
             state.totalBootMs = Math.round(performance.now() - state.bootStartMs);
@@ -1528,7 +1554,7 @@
         }
     }
 
-    function renderPermissionPanel(browserInfo, cachedInBrowser) {
+    function renderPermissionPanel(browserInfo, cachedInBrowser, cacheCheckErr = null) {
         const panel = document.getElementById('assetPermissionPanel');
         panel.classList.remove('d-none');
 
@@ -1582,18 +1608,32 @@
 
         const aVal = document.getElementById('diagAssetsValue');
         const aBad = document.getElementById('diagAssetsBadge');
-        aVal.textContent = cachedInBrowser ? 'Cached in Browser' : `${ASSET_SIZE_LABEL} Download Needed`;
-        aBad.textContent = cachedInBrowser ? 'READY' : 'NEEDS SETUP';
-        aBad.className = 'badge font-mono ' + (cachedInBrowser ? 'bg-success' : 'bg-warning text-dark');
+        if (cacheCheckErr) {
+            aVal.textContent = 'Cache check error (see notice)';
+            aBad.textContent = 'RETRY';
+            aBad.className = 'badge font-mono bg-danger';
+        } else {
+            aVal.textContent = cachedInBrowser ? 'Cached in Browser' : `${ASSET_SIZE_LABEL} Download Needed`;
+            aBad.textContent = cachedInBrowser ? 'READY' : 'NEEDS SETUP';
+            aBad.className = 'badge font-mono ' + (cachedInBrowser ? 'bg-success' : 'bg-info text-dark');
+        }
 
+        const headingEl = document.getElementById('permissionPanelHeading');
+        const iconEl = document.getElementById('permissionPanelIcon');
         const titleEl = document.getElementById('permissionPanelTitle');
         const descEl = document.getElementById('permissionPanelDesc');
         const approveBtn = document.getElementById('approveAssetsBtn');
         const declineBtn = document.getElementById('declineAssetsBtn');
         const chatApproveBox = document.getElementById('chatInlineApprovalBox');
         const chatApproveBtn = document.getElementById('chatApproveBtn');
+        const chatSizeLbl = document.getElementById('chatApproveSizeLabel');
+        const chatModelLbl = document.getElementById('chatApproveModelLabel');
+        if (chatSizeLbl) chatSizeLbl.textContent = ASSET_SIZE_LABEL;
+        if (chatModelLbl) chatModelLbl.textContent = MODEL_ID;
 
         if (!state.webgpuSupported) {
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-warning';
+            if (iconEl) iconEl.className = 'bi bi-shield-exclamation me-1';
             if (!state.secureContext && window.location.protocol === 'http:') {
                 titleEl.textContent = 'Insecure HTTP Origin — Switch to localhost or HTTPS for WebGPU';
                 descEl.innerHTML = `Your browser (<strong>${browserInfo.engineName}</strong>) supports WebGPU, but Chromium blocks <code>navigator.gpu</code> on non-localhost HTTP origins (<code>${window.location.origin}</code>). Click <strong>Open on localhost</strong> below, or add this origin to <code>${scheme}://flags/#unsafely-treat-insecure-origin-as-secure</code>.`;
@@ -1604,9 +1644,21 @@
             approveBtn.classList.add('d-none');
             declineBtn.classList.add('d-none');
             if (chatApproveBox) chatApproveBox.classList.add('d-none');
+        } else if (cacheCheckErr) {
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-warning';
+            if (iconEl) iconEl.className = 'bi bi-exclamation-triangle-fill me-1';
+            titleEl.textContent = 'Browser Cache Check Issue — Manual Setup or Instant WebMCP Mode Available';
+            descEl.innerHTML = `Could not inspect local browser cache cleanly (<code>${escapeHtml(cacheCheckErr)}</code>). You can still click <strong>Approve &amp; Setup AI Assets on My Machine</strong> to initialize <strong>${escapeHtml(MODEL_ID)}</strong>, click <strong>Re-check Machine</strong>, or chat immediately in <strong>WebMCP Instant Mode</strong> below.`;
+            approveBtn.classList.remove('d-none');
+            approveBtn.disabled = false;
+            declineBtn.classList.remove('d-none');
+            if (chatApproveBox) chatApproveBox.classList.remove('d-none');
+            if (chatApproveBtn) chatApproveBtn.disabled = false;
         } else if (!cachedInBrowser) {
-            titleEl.textContent = 'Permission Required: Setup WebLLM Assets on Client Machine';
-            descEl.innerHTML = `Your WebGPU GPU is ready, but the browser does not have <strong>${escapeHtml(MODEL_ID)}</strong> (${escapeHtml(ASSET_SIZE_LABEL)}) cached yet. Click <strong>Approve &amp; Setup AI Assets on My Machine</strong> to download and cache the model locally.`;
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-info';
+            if (iconEl) iconEl.className = 'bi bi-cloud-arrow-down-fill me-1';
+            titleEl.textContent = 'Client AI Model Ready to Download & Cache Locally';
+            descEl.innerHTML = `Your WebGPU GPU is ready, and <strong>${escapeHtml(MODEL_ID)}</strong> (${escapeHtml(ASSET_SIZE_LABEL)}) is not cached yet. Click <strong>Approve &amp; Setup AI Assets on My Machine</strong> to cache weights once in your browser, or use <strong>WebMCP Instant Mode</strong> in the chat below without waiting.`;
             approveBtn.classList.remove('d-none');
             approveBtn.disabled = false;
             declineBtn.classList.remove('d-none');
@@ -1657,15 +1709,45 @@
         try {
             await postWorkerRequest('init', { modelId: MODEL_ID });
         } catch (err) {
-            setStage(4, 'failed', 'Asset setup failed', Math.round(performance.now() - state.stage4StartMs));
+            const elapsed = Math.round(performance.now() - state.stage4StartMs);
+            setStage(4, 'failed', 'Asset setup failed', elapsed);
+            setPipelineProgress(52, `Asset setup error: ${err.message}. You can retry below or use WebMCP Instant Mode.`);
+            const panel = document.getElementById('assetPermissionPanel');
+            if (panel) panel.classList.remove('d-none');
+            const headingEl = document.getElementById('permissionPanelHeading');
+            const iconEl = document.getElementById('permissionPanelIcon');
+            const titleEl = document.getElementById('permissionPanelTitle');
+            const descEl = document.getElementById('permissionPanelDesc');
+            const topBtn = document.getElementById('approveAssetsBtn');
+            const declineBtn = document.getElementById('declineAssetsBtn');
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-danger';
+            if (iconEl) iconEl.className = 'bi bi-exclamation-octagon-fill me-1';
+            if (titleEl) titleEl.textContent = 'WebLLM Asset Download / Setup Failed — Retry or Use WebMCP Mode';
+            if (descEl) descEl.innerHTML = `Setup error for <strong>${escapeHtml(MODEL_ID)}</strong>: <code>${escapeHtml(err.message)}</code>. Click <strong>Approve &amp; Setup AI Assets on My Machine</strong> to retry, switch to a smaller model above, or chat immediately using <strong>WebMCP Instant Mode</strong>.`;
+            if (topBtn) { topBtn.classList.remove('d-none'); topBtn.disabled = false; }
+            if (declineBtn) declineBtn.classList.remove('d-none');
             appendSystemBanner('WebLLM Asset Setup Error: ' + err.message, 'danger');
+            enableChatControls(false);
         }
     }
 
     async function runInspectionPipeline() {
         state.bootStartMs = performance.now();
+        state.totalBootMs = null;
+        state.stage4StartMs = null;
+        state.stage5StartMs = null;
+        state.timings = { 1: null, 2: null, 3: null, 4: null, 5: null };
         state.engineReady = false;
         enableChatControls(false);
+
+        const dlBox = document.getElementById('downloadProgressBox');
+        if (dlBox) dlBox.classList.add('d-none');
+        for (const s of [1, 2, 3, 4, 5]) {
+            const tEl = document.getElementById('stage-' + s + '-time');
+            if (tEl) tEl.textContent = '-- ms';
+        }
+        setStage(4, '', 'hasModelInCache() & weights');
+        setStage(5, '', 'WebGPU pipeline & chat ready');
 
         // Stage 1: Browser & Secure Context
         const t1Start = performance.now();
@@ -1709,19 +1791,36 @@
 
         // Stage 4: Check if Client Machine already has WebLLM model assets cached
         let cachedInBrowser = false;
+        let cacheCheckErr = null;
         if (state.webgpuSupported) {
+            const t4CheckStart = performance.now();
+            setStage(4, 'active', 'Checking browser cache...');
+            setPipelineProgress(50, 'Stage 4: Checking local WebLLM cache...');
             try {
-                const cacheRes = await postWorkerRequest('check_cache', { modelId: MODEL_ID });
+                const cacheRes = await postWorkerRequest('check_cache', { modelId: MODEL_ID }, 15000);
                 cachedInBrowser = Boolean(cacheRes?.cached);
                 updateCachePill(cachedInBrowser);
-            } catch (_) {}
+            } catch (err) {
+                cacheCheckErr = err?.message || 'Cache inspection failed';
+                updateCachePill(false, 'Cache Check Error');
+                setStage(4, 'failed', 'Cache check error', Math.max(1, Math.round(performance.now() - t4CheckStart)));
+            }
         }
 
-        // If WebGPU is missing OR assets are not cached yet (and not yet approved) -> Ask user permission before downloading
-        if (!state.webgpuSupported || (!cachedInBrowser && !state.userApprovedDownload)) {
-            setStage(4, 'paused', state.webgpuSupported ? `Awaiting permission (${ASSET_SIZE_LABEL})` : 'WebGPU required');
-            setPipelineProgress(52, state.webgpuSupported ? 'Permission needed: approve model asset setup to start chat.' : 'WebGPU missing: follow setup guide to enable WebGPU.');
-            renderPermissionPanel(browserInfo, cachedInBrowser);
+        // If WebGPU is missing OR cache check errored OR assets are not cached yet -> Show setup / consent panel
+        if (!state.webgpuSupported || cacheCheckErr || (!cachedInBrowser && !state.userApprovedDownload)) {
+            if (!cacheCheckErr) {
+                setStage(4, 'paused', state.webgpuSupported ? `Ready to cache (${ASSET_SIZE_LABEL})` : 'WebGPU required');
+            }
+            setPipelineProgress(
+                52,
+                cacheCheckErr
+                    ? `Stage 4 notice: ${cacheCheckErr} — WebMCP Instant Mode is active.`
+                    : (state.webgpuSupported
+                        ? 'Model download ready: approve setup below to cache locally, or chat now in WebMCP mode.'
+                        : 'WebGPU missing: follow setup guide to enable WebGPU.')
+            );
+            renderPermissionPanel(browserInfo, cachedInBrowser, cacheCheckErr);
             return;
         }
 
@@ -2294,7 +2393,13 @@
     };
 
     const modelSel = document.getElementById('webllmModelSelect');
-    if (modelSel && MODEL_CATALOG[MODEL_ID]) {
+    if (modelSel) {
+        if (!Array.from(modelSel.options).some((opt) => opt.value === MODEL_ID)) {
+            const customOpt = document.createElement('option');
+            customOpt.value = MODEL_ID;
+            customOpt.textContent = `${MODEL_ID} (${ASSET_SIZE_LABEL})`;
+            modelSel.appendChild(customOpt);
+        }
         modelSel.value = MODEL_ID;
     }
     const activeModelLbl = document.getElementById('activeModelLabel');
