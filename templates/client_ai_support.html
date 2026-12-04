@@ -820,22 +820,41 @@
                 </div>
             </div>
 
-            <!-- Browser Flags & Upgrade Tools (shown only when browser needs upgrade or WebGPU flag) -->
-            <div id="browserFlagHelpRow" class="row g-2 align-items-center d-none">
-                <div id="flagCopyCol" class="col-lg-7 d-flex align-items-center gap-2 flex-wrap">
-                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
-                        <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
+            <!-- Browser Storage / Worker Disabled Help (shown only when CacheStorage, IndexedDB, or Web Worker is disabled) -->
+            <div id="storageHelpRow" class="d-none rounded-3 p-3 mb-3 border border-danger border-opacity-50" style="background: rgba(244, 63, 94, 0.08);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="small text-light">
+                        <strong class="text-danger"><i class="bi bi-hdd-network me-1"></i> Site Storage / Workers Disabled:</strong>
+                        Allow site data &amp; IndexedDB in your browser settings to download &amp; cache local WebLLM models, then click <strong>Re-check Machine</strong>.
+                    </div>
+                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyBrowserUrl('settings/content/siteData', this)">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy Settings: <span class="flag-scheme">chrome</span>://settings/content/siteData
                     </button>
+                </div>
+            </div>
+
+            <!-- Browser Flags & Upgrade Tools (shown only when browser needs upgrade or WebGPU/flag setup) -->
+            <div id="browserFlagHelpRow" class="row g-2 align-items-center d-none">
+                <div id="flagCopyCol" class="col-lg-8 d-flex align-items-center gap-2 flex-wrap">
                     <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-unsafe-webgpu', this)">
                         <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-unsafe-webgpu
                     </button>
+                    <button type="button" class="btn btn-sm btn-dark border-info text-info font-mono flag-btn-wrap" onclick="copyFlagUrl('#enable-webmcp-testing', this)">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy Flag: <span class="flag-scheme">chrome</span>://flags/#enable-webmcp-testing
+                    </button>
+                    <button type="button" class="btn btn-sm btn-dark border-warning text-warning font-mono flag-btn-wrap" onclick="copyBrowserUrl('settings/system', this)">
+                        <i class="bi bi-sliders me-1"></i> Copy Settings: <span class="flag-scheme">chrome</span>://settings/system
+                    </button>
+                    <button type="button" class="btn btn-sm btn-dark border-secondary text-light font-mono flag-btn-wrap" onclick="copyBrowserUrl('gpu', this)">
+                        <i class="bi bi-gpu-card me-1"></i> Copy Diagnostics: <span class="flag-scheme">chrome</span>://gpu
+                    </button>
                 </div>
-                <div id="upgradeBrowserCol" class="col-lg-5 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
-                    <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
-                        <i class="bi bi-browser-chrome me-1 text-warning"></i> Upgrade Chrome
+                <div id="upgradeBrowserCol" class="col-lg-4 d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
+                    <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning text-dark fw-semibold font-mono">
+                        <i class="bi bi-browser-chrome me-1"></i> Upgrade Chrome (133+)
                     </a>
-                    <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light font-mono">
-                        <i class="bi bi-browser-edge me-1 text-info"></i> Upgrade Edge
+                    <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info font-mono">
+                        <i class="bi bi-browser-edge me-1"></i> Upgrade Edge (133+)
                     </a>
                 </div>
             </div>
@@ -1088,9 +1107,13 @@
         modelCached: false,
         userApprovedDownload: false,
         webgpuSupported: false,
+        webgpuFailReason: 'none',
+        workerSupported: typeof Worker !== 'undefined',
+        storageSupported: typeof caches !== 'undefined' && typeof indexedDB !== 'undefined',
         webmcpNative: false,
         webmcpMode: 'unregistered',
         isEdge: /\bEdg\//.test(navigator.userAgent),
+        isChromium: /\b(Edg|Chrome|Chromium)\//.test(navigator.userAgent),
         chromiumVersion: null,
         secureContext: Boolean(window.isSecureContext),
         gpuSpecs: {
@@ -1157,6 +1180,11 @@
         safe = safe.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code.trim()}</code></pre>`);
         safe = parseMarkdownTables(safe);
         safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+        safe = safe.replace(/\[([^\]]+)\]\(((?:https?:\/\/|tel:)[^\s)]+)\)/g, (_, lbl, href) => {
+            const isTel = href.startsWith('tel:');
+            return `<a href="${href}"${isTel ? '' : ' target="_blank" rel="noopener noreferrer"'} class="text-info text-decoration-underline">${lbl}</a>`;
+        });
+        safe = safe.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer" class="text-info text-decoration-underline">$2</a>');
         safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         safe = safe.replace(/(?:^|\n)-\s+(.*)/g, '\n<li>$1</li>');
         safe = safe.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
@@ -1441,6 +1469,30 @@
         return mentionsExp && mentionsTableOrYear;
     }
 
+    function isEventsQuery(text) {
+        const lower = buildContextualQuery(text || '').toLowerCase();
+        if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge)/.test(lower)) return false;
+        return /\b(?:event|events|meetup|meetups|attended|conference|conferences)\b/.test(lower);
+    }
+
+    const GENERIC_QUERY_STOPWORDS = new Set([
+        'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'could', 'did', 'do', 'does',
+        'for', 'from', 'had', 'has', 'have', 'he', 'her', 'him', 'his', 'how', 'i', 'in', 'is',
+        'it', 'jain', 'list', 'many', 'me', 'my', 'of', 'on', 'or', 'please', 'rohit', 'she',
+        'show', 'tell', 'that', 'the', 'their', 'them', 'they', 'this', 'to', 'us', 'was',
+        'we', 'were', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'would',
+        'you', 'your'
+    ]);
+
+    function hasStrictTopicMatch(query, matchedFacts) {
+        const contextual = buildContextualQuery(query || '').toLowerCase();
+        const tokens = contextual.split(/[^a-z0-9.+]+/).filter((t) => t.length >= 2 && !GENERIC_QUERY_STOPWORDS.has(t));
+        if (tokens.length === 0) return false;
+        const corpus = (matchedFacts || []).map((f) => `${f.title || ''} ${f.category || ''} ${f.text || ''}`).join(' ').toLowerCase();
+        const hits = tokens.filter((t) => corpus.includes(t)).length;
+        return hits >= 1;
+    }
+
     function searchProfileChunksLocal(query) {
         const contextual = buildContextualQuery(query || 'rohit jain experience');
         const q = contextual.toLowerCase();
@@ -1465,6 +1517,10 @@
             samadhan: ['samadhan setu', 'rsos', 'on-demand', 'government'],
             ai: ['agentic', 'langgraph', 'ollama', 'llama', 'chromadb', 'rag', 'fastmcp'],
             award: ['browserstack', '105', 'claude', 'top 5', 'uipath', 'microsoft'],
+            event: ['events', 'attended', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
+            events: ['event', 'attended', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
+            attended: ['events', 'meetup', 'claude', 'browserstack', 'uipath', 'microsoft fabric', 'cloud coffee', 'atlassian', 'agile testing'],
+            meetup: ['events', 'attended', 'claude', 'uipath', 'cloud coffee', 'atlassian'],
             browserstack: ['browserstack', '1st rank', '105', 'jaipur', 'claude'],
             claude: ['claude', 'top 5', 'meetup', 'browserstack'],
             education: ['mca', 'rtu', 'bca', 'mba', 'finance', 'vivekananda'],
@@ -1478,6 +1534,7 @@
             if (expHints[t]) expHints[t].forEach((h) => expanded.add(h));
         }
         const wantsTimeline = isExperienceTableQuery(contextual);
+        const wantsEvents = isEventsQuery(contextual);
         const scored = PROFILE_CHUNKS.map((c) => {
             const hay = `${c.title} ${c.category} ${c.text}`.toLowerCase();
             let score = 0;
@@ -1485,6 +1542,7 @@
                 if (hay.includes(term)) score += term.length > 4 ? 3 : 1.5;
             }
             if (wantsTimeline && c.id === 'experience-timeline-table') score += 50;
+            if (wantsEvents && c.id === 'events-attended-summary') score += 50;
             if (c.id === 'identity-availability' || c.id === 'experience-key') score += 0.75;
             return { id: c.id, title: c.title, category: c.category, text: c.text, rows: c.rows || null, score };
         });
@@ -1496,14 +1554,16 @@
         const defs = [
             {
                 name: 'search_rohit_profile',
-                description: 'Searches Rohit Jain verified portfolio chunks (experience, 9+ years timeline, skills, projects, awards, contact) locally in browser.',
+                description: 'Searches Rohit Jain verified portfolio chunks (experience, 9+ years timeline, skills, projects, awards, events, contact) locally in browser.',
                 inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
                 execute: async (args) => {
                     const q = (args && args.query) ? args.query : 'who is rohit jain and total experience';
+                    const matchedFacts = searchProfileChunksLocal(q);
                     return {
                         query: q,
                         totalExperienceTillToday: getTotalExperienceTillToday(),
-                        matchedFacts: searchProfileChunksLocal(q),
+                        hasStrictMatch: hasStrictTopicMatch(q, matchedFacts),
+                        matchedFacts,
                         source: 'Embedded Verified Portfolio Knowledge (0 Server Calls)'
                     };
                 }
@@ -1609,9 +1669,12 @@
         }
 
         const insecureBox = document.getElementById('insecureOriginHelpBox');
+        const storageHelpRow = document.getElementById('storageHelpRow');
         const flagHelpRow = document.getElementById('browserFlagHelpRow');
+        const flagCopyCol = document.getElementById('flagCopyCol');
         const upgradeCol = document.getElementById('upgradeBrowserCol');
         const isInsecureHttp = !state.secureContext && window.location.protocol === 'http:';
+        const missingStorageOrWorker = !state.workerSupported || !state.storageSupported;
         if (insecureBox) {
             insecureBox.classList.toggle('d-none', !isInsecureHttp);
             if (isInsecureHttp) {
@@ -1628,21 +1691,41 @@
                 if (loopbackBtn) loopbackBtn.href = `http://127.0.0.1${portPart}${pathPart}`;
             }
         }
-        // When user has compatible browser + WebGPU ready, hide upgrade/flag clutter so only direct permission controls appear.
-        // Also hide upgrade buttons whenever browserInfo.versionOk is true.
-        if (flagHelpRow) {
-            const needsFlagOrUpgrade = !browserInfo.versionOk || (!state.webgpuSupported && !isInsecureHttp);
-            flagHelpRow.classList.toggle('d-none', !needsFlagOrUpgrade);
+        if (storageHelpRow) {
+            storageHelpRow.classList.toggle('d-none', !(state.webgpuSupported && missingStorageOrWorker));
         }
-        if (upgradeCol) {
-            upgradeCol.classList.toggle('d-none', Boolean(browserInfo.versionOk));
+        // Show flag/settings links ONLY when Chromium needs WebGPU/flag setup, and show Upgrade Chrome/Edge ONLY when version < 133 / non-Chromium.
+        // When compatible browser + WebGPU + storage are all ready, keep helper rows hidden so only direct permission controls appear.
+        if (flagHelpRow) {
+            const showUpgrade = !browserInfo.versionOk;
+            const showChromiumFlags = state.isChromium && !state.webgpuSupported && !isInsecureHttp;
+            flagHelpRow.classList.toggle('d-none', !(showUpgrade || showChromiumFlags));
+            if (flagCopyCol) flagCopyCol.classList.toggle('d-none', !showChromiumFlags);
+            if (upgradeCol) upgradeCol.classList.toggle('d-none', !showUpgrade);
         }
 
         const gVal = document.getElementById('diagWebgpuValue');
         const gBad = document.getElementById('diagWebgpuBadge');
-        gVal.textContent = state.webgpuSupported ? state.gpuSpecs.device : 'navigator.gpu unavailable';
-        gBad.textContent = state.webgpuSupported ? 'PASS' : 'MISSING';
-        gBad.className = 'badge font-mono ' + (state.webgpuSupported ? 'bg-success' : 'bg-danger');
+        if (state.webgpuSupported) {
+            const lowBufHint = (state.gpuSpecs.maxBufferSizeMB > 0 && state.gpuSpecs.maxBufferSizeMB < 256)
+                ? ` (${state.gpuSpecs.maxBufferSizeMB} MB buffer)`
+                : '';
+            gVal.textContent = `${state.gpuSpecs.device}${lowBufHint}`;
+            gBad.textContent = 'PASS';
+            gBad.className = 'badge font-mono bg-success';
+        } else if (state.webgpuFailReason === 'no_adapter' || state.webgpuFailReason === 'adapter_error') {
+            gVal.textContent = 'Hardware acceleration / GPU adapter off';
+            gBad.textContent = 'DISABLED';
+            gBad.className = 'badge font-mono bg-danger';
+        } else if (isInsecureHttp) {
+            gVal.textContent = 'Blocked on insecure HTTP IP';
+            gBad.textContent = 'HTTPS / LOCALHOST';
+            gBad.className = 'badge font-mono bg-warning text-dark';
+        } else {
+            gVal.textContent = 'navigator.gpu disabled';
+            gBad.textContent = 'DISABLED';
+            gBad.className = 'badge font-mono bg-danger';
+        }
 
         const mVal = document.getElementById('diagWebmcpValue');
         const mBad = document.getElementById('diagWebmcpBadge');
@@ -1652,7 +1735,15 @@
 
         const aVal = document.getElementById('diagAssetsValue');
         const aBad = document.getElementById('diagAssetsBadge');
-        if (cacheCheckErr) {
+        if (!state.workerSupported) {
+            aVal.textContent = 'Web Workers disabled';
+            aBad.textContent = 'DISABLED';
+            aBad.className = 'badge font-mono bg-danger';
+        } else if (!state.storageSupported) {
+            aVal.textContent = 'CacheStorage / IndexedDB disabled';
+            aBad.textContent = 'DISABLED';
+            aBad.className = 'badge font-mono bg-danger';
+        } else if (cacheCheckErr) {
             aVal.textContent = 'Cache check error (see notice)';
             aBad.textContent = 'RETRY';
             aBad.className = 'badge font-mono bg-danger';
@@ -1675,16 +1766,35 @@
         if (chatSizeLbl) chatSizeLbl.textContent = ASSET_SIZE_LABEL;
         if (chatModelLbl) chatModelLbl.textContent = MODEL_ID;
 
-        if (!state.webgpuSupported) {
+        if (!browserInfo.versionOk) {
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-warning';
+            if (iconEl) iconEl.className = 'bi bi-browser-chrome me-1';
+            titleEl.textContent = 'Browser Upgrade Required — Chrome 133+ or Edge 133+ Needed';
+            descEl.innerHTML = `Detected <strong>${escapeHtml(browserInfo.engineName)}</strong>, which does not meet the minimum <strong>Chrome 133+ / Edge 133+</strong> requirement for local WebGPU LLM inference. Upgrade using the <strong>Upgrade Chrome</strong> or <strong>Upgrade Edge</strong> links below and click <strong>Re-check Machine</strong> (WebMCP Instant Mode still works in chat below).`;
+            approveBtn.classList.add('d-none');
+            declineBtn.classList.add('d-none');
+            if (chatApproveBox) chatApproveBox.classList.add('d-none');
+        } else if (!state.webgpuSupported) {
             if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-warning';
             if (iconEl) iconEl.className = 'bi bi-shield-exclamation me-1';
-            if (!state.secureContext && window.location.protocol === 'http:') {
+            if (isInsecureHttp) {
                 titleEl.textContent = 'Insecure HTTP Origin — Switch to localhost or HTTPS for WebGPU';
-                descEl.innerHTML = `Your browser (<strong>${browserInfo.engineName}</strong>) supports WebGPU, but Chromium blocks <code>navigator.gpu</code> on non-localhost HTTP origins (<code>${window.location.origin}</code>). Click <strong>Open on localhost</strong> below, or add this origin to <code>${scheme}://flags/#unsafely-treat-insecure-origin-as-secure</code>.`;
+                descEl.innerHTML = `Your browser (<strong>${escapeHtml(browserInfo.engineName)}</strong>) supports WebGPU, but Chromium blocks <code>navigator.gpu</code> on non-localhost HTTP origins (<code>${escapeHtml(window.location.origin)}</code>). Click <strong>Open on localhost</strong> below, or add this origin to <code>${scheme}://flags/#unsafely-treat-insecure-origin-as-secure</code>.`;
+            } else if (state.webgpuFailReason === 'no_adapter' || state.webgpuFailReason === 'adapter_error') {
+                titleEl.textContent = 'WebGPU Hardware Acceleration Disabled or No GPU Adapter Found';
+                descEl.innerHTML = `Your browser (<strong>${escapeHtml(browserInfo.engineName)}</strong>) exposes <code>navigator.gpu</code>, but no GPU adapter is active. Enable <strong>Use graphics acceleration when available</strong> at <code>${scheme}://settings/system</code>, inspect <code>${scheme}://gpu</code>, or enable <code>${scheme}://flags/#enable-unsafe-webgpu</code> below, then click <strong>Re-check Machine</strong>.`;
             } else {
-                titleEl.textContent = 'WebGPU Capability Missing — Browser Setup Required';
-                descEl.innerHTML = 'Your browser does not currently expose <code>navigator.gpu</code> (WebGPU). Enable the WebGPU flag below or upgrade Chrome/Edge (over <code>https://</code> or <code>localhost</code>), then click <strong>Re-check Machine</strong>.';
+                titleEl.textContent = 'WebGPU Disabled in Browser Settings — Enable Flag Below';
+                descEl.innerHTML = `Your browser (<strong>${escapeHtml(browserInfo.engineName)}</strong>) is compatible, but WebGPU (<code>navigator.gpu</code>) is currently disabled. Copy &amp; open <code>${scheme}://flags/#enable-unsafe-webgpu</code> (set to <strong>Enabled</strong>) and ensure hardware acceleration is enabled in <code>${scheme}://settings/system</code>, then click <strong>Re-check Machine</strong>.`;
             }
+            approveBtn.classList.add('d-none');
+            declineBtn.classList.add('d-none');
+            if (chatApproveBox) chatApproveBox.classList.add('d-none');
+        } else if (missingStorageOrWorker) {
+            if (headingEl) headingEl.className = 'h6 mb-1 fw-bold text-danger';
+            if (iconEl) iconEl.className = 'bi bi-exclamation-octagon-fill me-1';
+            titleEl.textContent = 'Browser Storage / Web Workers Disabled — Enable Site Data';
+            descEl.innerHTML = `Your browser has disabled <strong>${!state.workerSupported ? 'Web Workers' : 'CacheStorage / IndexedDB'}</strong> (often caused by strict private mode or blocked site data). Allow site storage at <code>${scheme}://settings/content/siteData</code> and click <strong>Re-check Machine</strong>, or use <strong>WebMCP Instant Mode</strong> below.`;
             approveBtn.classList.add('d-none');
             declineBtn.classList.add('d-none');
             if (chatApproveBox) chatApproveBox.classList.add('d-none');
@@ -1739,6 +1849,12 @@
     window.copyFlagUrl = async function(hash, btnEl) {
         const scheme = state.isEdge ? 'edge' : 'chrome';
         const url = `${scheme}://flags/${hash}`;
+        await copyTextToClipboard(url, btnEl, btnEl ? btnEl.innerHTML : '');
+    };
+
+    window.copyBrowserUrl = async function(path, btnEl) {
+        const scheme = state.isEdge ? 'edge' : 'chrome';
+        const url = `${scheme}://${path}`;
         await copyTextToClipboard(url, btnEl, btnEl ? btnEl.innerHTML : '');
     };
 
@@ -1805,11 +1921,15 @@
         setStage(2, 'active', 'Probing navigator.gpu...');
         setPipelineProgress(28, 'Stage 2: Probing WebGPU adapter & limits...');
         state.webgpuSupported = false;
+        state.webgpuFailReason = (!state.secureContext && window.location.protocol === 'http:') ? 'insecure_http' : 'api_disabled';
+        state.workerSupported = typeof Worker !== 'undefined';
+        state.storageSupported = typeof caches !== 'undefined' && typeof indexedDB !== 'undefined';
         if (navigator.gpu) {
             try {
                 const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
                 if (adapter) {
                     state.webgpuSupported = true;
+                    state.webgpuFailReason = 'none';
                     const info = adapter.info || {};
                     const hasF16 = adapter.features && adapter.features.has('shader-f16');
                     state.gpuSpecs = {
@@ -1820,11 +1940,23 @@
                         maxBufferSizeMB: Math.round((adapter.limits?.maxBufferSize || 0) / (1024 * 1024)),
                         maxComputeInvocationsPerWorkgroup: adapter.limits?.maxComputeInvocationsPerWorkgroup || 0
                     };
+                } else {
+                    state.webgpuFailReason = 'no_adapter';
                 }
-            } catch (_) { state.webgpuSupported = false; }
+            } catch (_) {
+                state.webgpuSupported = false;
+                state.webgpuFailReason = 'adapter_error';
+            }
         }
         updateGpuSidebar();
-        setStage(2, state.webgpuSupported ? 'done' : 'failed', state.webgpuSupported ? `${state.gpuSpecs.device} (${state.gpuSpecs.shaderPrecision})` : 'WebGPU missing', Math.max(1, Math.round(performance.now() - t2Start)));
+        setStage(
+            2,
+            state.webgpuSupported ? 'done' : 'failed',
+            state.webgpuSupported
+                ? `${state.gpuSpecs.device} (${state.gpuSpecs.shaderPrecision})`
+                : (state.webgpuFailReason === 'no_adapter' ? 'No GPU adapter' : 'WebGPU disabled'),
+            Math.max(1, Math.round(performance.now() - t2Start))
+        );
 
         // Stage 3: WebMCP Registry
         const t3Start = performance.now();
@@ -1833,10 +1965,11 @@
         registerWebMcpTools();
         setStage(3, 'done', state.webmcpNative ? 'Native WebMCP (5 tools)' : 'WebMCP Polyfill Bridge (5 tools)', Math.max(1, Math.round(performance.now() - t3Start)));
 
-        // Stage 4: Check if Client Machine already has WebLLM model assets cached
+        // Stage 4: Check Browser Storage & Cached WebLLM Assets
         let cachedInBrowser = false;
         let cacheCheckErr = null;
-        if (state.webgpuSupported) {
+        const missingStorageOrWorker = !state.workerSupported || !state.storageSupported;
+        if (state.webgpuSupported && !missingStorageOrWorker) {
             const t4CheckStart = performance.now();
             setStage(4, 'active', 'Checking browser cache...');
             setPipelineProgress(50, 'Stage 4: Checking local WebLLM cache...');
@@ -1851,18 +1984,27 @@
             }
         }
 
-        // If WebGPU is missing OR cache check errored OR assets are not cached yet -> Show setup / consent panel
-        if (!state.webgpuSupported || cacheCheckErr || (!cachedInBrowser && !state.userApprovedDownload)) {
+        // If browser version < 133 OR WebGPU missing OR storage/worker disabled OR cache check errored OR uncached -> Show setup / consent panel
+        if (!browserInfo.versionOk || !state.webgpuSupported || missingStorageOrWorker || cacheCheckErr || (!cachedInBrowser && !state.userApprovedDownload)) {
             if (!cacheCheckErr) {
-                setStage(4, 'paused', state.webgpuSupported ? `Ready to cache (${ASSET_SIZE_LABEL})` : 'WebGPU required');
+                const s4Label = !browserInfo.versionOk
+                    ? 'Upgrade Chrome/Edge (133+)'
+                    : (!state.webgpuSupported
+                        ? 'WebGPU required'
+                        : (missingStorageOrWorker ? 'Storage/Worker disabled' : `Ready to cache (${ASSET_SIZE_LABEL})`));
+                setStage(4, 'paused', s4Label);
             }
             setPipelineProgress(
                 52,
-                cacheCheckErr
-                    ? `Stage 4 notice: ${cacheCheckErr} — WebMCP Instant Mode is active.`
-                    : (state.webgpuSupported
-                        ? 'Model download ready: approve setup below to cache locally, or chat now in WebMCP mode.'
-                        : 'WebGPU missing: follow setup guide to enable WebGPU.')
+                !browserInfo.versionOk
+                    ? `Browser upgrade needed (${browserInfo.engineName} < 133) — WebMCP Instant Mode is active.`
+                    : (cacheCheckErr
+                        ? `Stage 4 notice: ${cacheCheckErr} — WebMCP Instant Mode is active.`
+                        : (missingStorageOrWorker
+                            ? 'Browser CacheStorage/Workers disabled — enable site storage or use WebMCP Instant Mode.'
+                            : (state.webgpuSupported
+                                ? 'Model download ready: approve setup below to cache locally, or chat now in WebMCP mode.'
+                                : 'WebGPU disabled/missing: follow setup links below to enable WebGPU.')))
             );
             renderPermissionPanel(browserInfo, cachedInBrowser, cacheCheckErr);
             return;
@@ -2150,7 +2292,7 @@
         if (/(time|timing|boot|stage|startup|step|duration|speed|ms|pipeline)/.test(lower)) selected.push('get_pipeline_timings');
         if (/(cache|cached|download|storage|indexeddb|offline|weights|asset)/.test(lower)) selected.push('check_local_cache_status');
         if (/(env|environment|status|route|browser|chromium|context|webmcp|server)/.test(lower)) selected.push('get_app_environment_status');
-        const profileRegex = /(rohit|jain|who|experience|year|career|work|company|data ingenious|devit|akal|skill|project|service|award|browserstack|claude|laravel|php|python|dotnet|\.net|fastapi|sql|lexer|mailai|mitra|ecourt|rsos|samadhan|postgres|mariadb|docker|iis|contact|phone|whatsapp|email|jaipur|education|mba|mca|bca|architecture|webllm|ollama|rag)/;
+        const profileRegex = /(rohit|jain|who|experience|year|career|work|company|data ingenious|devit|akal|skill|project|service|award|event|events|attended|meetup|conference|browserstack|claude|laravel|php|python|dotnet|\.net|fastapi|sql|lexer|mailai|mitra|ecourt|rsos|samadhan|postgres|mariadb|docker|iis|contact|phone|whatsapp|email|jaipur|education|mba|mca|bca|architecture|webllm|ollama|rag)/;
         if (WEBLLM_SETTINGS.enable_profile_rag && (profileRegex.test(lower) || selected.length === 0)) {
             selected.unshift('search_rohit_profile');
         }
@@ -2203,6 +2345,91 @@
         return lines.join('\n');
     }
 
+    const STRICT_CONTACT_FALLBACK_TEXT =
+        `I cannot strictly verify an exact answer to that question from my portfolio data.\n\n` +
+        `Please connect with me directly:\n` +
+        `- **Call Mobile:** [+91 8946919241](tel:+918946919241)\n` +
+        `- **WhatsApp:** [Chat on WhatsApp (+91 8946919241)](https://wa.me/918946919241)`;
+
+    function attachDirectContactButtons(bubbleEl) {
+        if (!bubbleEl || bubbleEl.querySelector('.direct-contact-actions')) return;
+        const row = document.createElement('div');
+        row.className = 'direct-contact-actions d-flex align-items-center flex-wrap gap-2 mt-2';
+        row.innerHTML =
+            `<a href="tel:+918946919241" class="btn btn-sm btn-primary font-mono py-1 px-2" style="font-size: 0.72rem;">` +
+            `<i class="bi bi-telephone-fill me-1"></i> Call +91 8946919241</a>` +
+            `<a href="https://wa.me/918946919241" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success font-mono py-1 px-2" style="font-size: 0.72rem;">` +
+            `<i class="bi bi-whatsapp me-1"></i> WhatsApp Link</a>`;
+        bubbleEl.appendChild(row);
+    }
+
+    function renderStrictContactFallback(userPrompt, pushToHistory, customText = '') {
+        const box = document.getElementById('chatMessages');
+        const botDiv = document.createElement('div');
+        botDiv.className = 'msg-bubble-bot md-content';
+        const replyText = customText || STRICT_CONTACT_FALLBACK_TEXT;
+        const botBody = document.createElement('div');
+        botBody.innerHTML = renderSimpleMarkdown(replyText);
+        botDiv.appendChild(botBody);
+        attachDirectContactButtons(botDiv);
+        attachCopyButton(botDiv, () => replyText);
+        box.appendChild(botDiv);
+        scrollChatBottom();
+        if (pushToHistory) {
+            state.messages.push({ role: 'user', content: userPrompt });
+            state.messages.push({ role: 'assistant', content: replyText });
+            saveChatHistory();
+        }
+    }
+
+    function buildVerifiedEventsMarkdown(toolResults) {
+        let rows = null;
+        for (const entry of (toolResults || [])) {
+            if (entry.tool === 'search_rohit_profile' && entry.output && Array.isArray(entry.output.matchedFacts)) {
+                const match = entry.output.matchedFacts.find((f) => f.id === 'events-attended-summary' && Array.isArray(f.rows));
+                if (match) { rows = match.rows; break; }
+            }
+        }
+        if (!rows) {
+            const evChunk = PROFILE_CHUNKS.find((c) => c.id === 'events-attended-summary' && Array.isArray(c.rows));
+            if (evChunk) rows = evChunk.rows;
+        }
+        if (!rows || rows.length === 0) return '';
+        const lines = [`**Rohit Jain — Events & Meetups Attended (${rows.length} Total):**`, ''];
+        rows.forEach((r) => {
+            lines.push(`${r.index}. **${r.title}** (${r.date} — ${r.location})`);
+        });
+        return lines.join('\n');
+    }
+
+    function hasStrictToolMatch(toolResults) {
+        for (const entry of (toolResults || [])) {
+            if (entry.tool !== 'search_rohit_profile') return true;
+            if (entry.output && entry.output.hasStrictMatch) return true;
+        }
+        return false;
+    }
+
+    function isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt) {
+        const low = String(replyText || '').toLowerCase().trim();
+        if (!low) return false;
+        const uncertaintyPatterns = [
+            "i don't have", "i do not have", "i'm not sure", "i am not sure",
+            "cannot answer", "can't answer", "unable to answer", "unable to verify",
+            "no verified", "not mentioned", "not provided", "i cannot verify",
+            "don't know", "do not know", "no information"
+        ];
+        if (uncertaintyPatterns.some((p) => low.includes(p))) return false;
+
+        const corpus = `${systemPrompt || ''}\n${plainCtx || ''}`.toLowerCase();
+        const nums = replyText.match(/\b\d{2,}\b/g) || [];
+        for (const num of nums) {
+            if (num === '91' || num === '89469' || num === '19241' || num === '8946919241') continue;
+            if (!corpus.includes(num)) return false;
+        }
+        return true;
+    }
+
     function runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory, reasonLabel = '') {
         const lower = String(userPrompt || '').toLowerCase();
         const box = document.getElementById('chatMessages');
@@ -2210,12 +2437,14 @@
         botDiv.className = 'msg-bubble-bot md-content';
 
         let replyText = '';
+        let showContactButtons = false;
         if (/(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/.test(lower)) {
+            showContactButtons = true;
             replyText =
                 `I prefer not to discuss pricing, rates, or custom quotes over automated chat.\n\n` +
-                `Please connect with me directly to discuss your scope:\n` +
-                `- **Call / WhatsApp:** +91 89469 19241\n` +
-                `- **Email:** engrohitjain5@gmail.com`;
+                `Please connect with me directly:\n` +
+                `- **Call Mobile:** [+91 8946919241](tel:+918946919241)\n` +
+                `- **WhatsApp:** [Chat on WhatsApp (+91 8946919241)](https://wa.me/918946919241)`;
         } else if (isTotalExperienceQuery(userPrompt)) {
             const exp = getTotalExperienceTillToday();
             if (/\b(?:single\s+value|only\s+value|exact\s+value|number\s+only|short)\b/.test(lower)) {
@@ -2228,8 +2457,17 @@
             if (tableMd) {
                 replyText = tableMd;
             }
+        } else if (isEventsQuery(userPrompt)) {
+            const evMd = buildVerifiedEventsMarkdown(toolResults);
+            if (evMd) {
+                replyText = evMd;
+            }
         }
         if (!replyText) {
+            if (!hasStrictToolMatch(toolResults)) {
+                renderStrictContactFallback(userPrompt, pushToHistory);
+                return;
+            }
             const parts = [];
             for (const entry of (toolResults || [])) {
                 const out = entry.output || {};
@@ -2247,7 +2485,8 @@
                 }
             }
             if (parts.length === 0) {
-                parts.push(`No matching local facts were found. Reach Rohit Jain directly via **Call / WhatsApp +91 89469 19241** or **engrohitjain5@gmail.com**.`);
+                renderStrictContactFallback(userPrompt, pushToHistory);
+                return;
             }
             replyText = parts.join('\n\n');
         }
@@ -2255,6 +2494,9 @@
         const botBody = document.createElement('div');
         botBody.innerHTML = renderSimpleMarkdown(replyText);
         botDiv.appendChild(botBody);
+        if (showContactButtons || replyText.includes('8946919241') || replyText.includes('wa.me/')) {
+            attachDirectContactButtons(botDiv);
+        }
         attachCopyButton(botDiv, () => replyText);
         box.appendChild(botDiv);
         scrollChatBottom();
@@ -2303,7 +2545,12 @@
 
         const matchedTools = detectMatchingWebMcpTools(prompt);
         const toolResults = await executeRegisteredTools(matchedTools, prompt);
-        if (state.engineReady && !isExperienceTableQuery(prompt) && !isTotalExperienceQuery(prompt)) {
+        const isPricing = /(price|pricing|cost|quote|quotation|rate|hourly|budget|salary|ctc|fee|charge|chargeable|estimate)/i.test(prompt);
+        if (isPricing || isExperienceTableQuery(prompt) || isTotalExperienceQuery(prompt) || isEventsQuery(prompt)) {
+            runClientFallbackSynthesis(prompt, toolResults, true);
+        } else if (!hasStrictToolMatch(toolResults)) {
+            renderStrictContactFallback(prompt, true);
+        } else if (state.engineReady) {
             await runWebLlmCompletion(prompt, toolResults, true);
         } else {
             runClientFallbackSynthesis(prompt, toolResults, true);
@@ -2353,7 +2600,7 @@
         if (plainCtx) {
             systemPrompt += '\n\nRelevant Verified Context:\n' + plainCtx;
         }
-        systemPrompt += '\nAnswer directly with verified facts only. Never add extra intro/closing filler, copy/paste remarks, Ctrl+Enter mentions, raw JSON, or references to prompts/context. Never repeat digits/words and never discuss pricing.';
+        systemPrompt += '\nSTRICT RULE: Answer ONLY using exact verified facts from the Relevant Verified Context. Never guess, invent numbers, or fabricate events/details. If you cannot strictly answer from the context, reply ONLY with: "I cannot strictly verify an exact answer to that question from my portfolio data. Please call +91 8946919241 or WhatsApp: https://wa.me/918946919241". Never add filler intros, Ctrl+Enter remarks, or raw JSON.';
 
         const turns = Number(WEBLLM_SETTINGS.context_window_turns || 10);
         const convo = [
@@ -2372,10 +2619,13 @@
             });
             const rawReply = (done && done.fullText) ? done.fullText : currentStreamingRawText;
             const replyText = cleanLlmResponseText(rawReply);
-            if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText) {
+            if (state.loopAborted || hasRepetitionCorruption(rawReply) || !replyText || !isWebLlmReplyStrictlyGrounded(replyText, plainCtx, systemPrompt)) {
                 botDiv.remove();
-                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory);
+                renderStrictContactFallback(userPrompt, pushToHistory);
             } else {
+                if (replyText.includes('8946919241') || replyText.includes('wa.me/')) {
+                    attachDirectContactButtons(botDiv);
+                }
                 attachCopyButton(botDiv, () => replyText);
                 if (pushToHistory && replyText) {
                     state.messages.push({ role: 'user', content: userPrompt });
@@ -2386,15 +2636,16 @@
         } catch (err) {
             if (state.loopAborted) {
                 botDiv.remove();
-                runClientFallbackSynthesis(userPrompt, toolResults, pushToHistory);
-            } else if (pushToHistory && cleanLlmResponseText(currentStreamingRawText).length > 0 && !hasRepetitionCorruption(currentStreamingRawText)) {
+                renderStrictContactFallback(userPrompt, pushToHistory);
+            } else if (pushToHistory && cleanLlmResponseText(currentStreamingRawText).length > 0 && !hasRepetitionCorruption(currentStreamingRawText) && isWebLlmReplyStrictlyGrounded(cleanLlmResponseText(currentStreamingRawText), plainCtx, systemPrompt)) {
                 const cleanPartial = cleanLlmResponseText(currentStreamingRawText);
                 attachCopyButton(botDiv, () => cleanPartial);
                 state.messages.push({ role: 'user', content: userPrompt });
                 state.messages.push({ role: 'assistant', content: cleanPartial });
                 saveChatHistory();
             } else {
-                botDiv.textContent = 'Inference stopped or failed: ' + err.message;
+                botDiv.remove();
+                renderStrictContactFallback(userPrompt, pushToHistory);
             }
         } finally {
             currentStreamingBubble = null;
