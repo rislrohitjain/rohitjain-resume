@@ -1178,15 +1178,17 @@
 <!-- Main Government Brand Bar -->
 <header class="gov-brand-header">
     <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2 gap-md-3">
-        <!-- Identity Emblem & Name -->
-        <a href="/" class="d-flex align-items-center gap-2 gap-sm-3 text-decoration-none" style="color: inherit;" aria-label="Rohit Jain – Software Engineer Home">
-            <div class="position-relative flex-shrink-0">
-                <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="50" height="50" class="rounded-circle border border-3 shadow-sm gov-avatar-border" style="width: 50px; height: 50px; object-fit: cover;">
+        <!-- Identity Emblem, Name & Direct Header Social Links -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <a href="/" class="position-relative flex-shrink-0 text-decoration-none" aria-label="Rohit Jain – Software Engineer Home">
+                <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="54" height="54" class="rounded-circle border border-3 shadow-sm gov-avatar-border" style="width: 54px; height: 54px; object-fit: cover;">
                 <span class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-2 border-white" style="width: 12px; height: 12px;" title="Online • Available for Enterprise Roles"></span>
-            </div>
+            </a>
             <div>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h4 class="fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.5px;">Rohit Jain – Software Engineer</h4>
+                    <a href="/" class="text-decoration-none" style="color: inherit;" aria-label="Rohit Jain – Software Engineer Home">
+                        <h4 class="fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.5px;">Rohit Jain – Software Engineer</h4>
+                    </a>
                     <span class="badge badge-gov-green font-mono rounded-pill px-2 py-1" style="font-size: 0.68rem;">
                         <i class="bi bi-shield-check me-1"></i> Verified Lead Engineer
                     </span>
@@ -1200,8 +1202,29 @@
                     <span class="d-none d-sm-inline">Jaipur, Rajasthan, India &bull; Serving India &amp; Worldwide &bull; </span>
                     <span>1st Rank BrowserStack Champion</span>
                 </div>
+                <!-- Direct Developer Profile Links in Header (Visible on Desktop & Mobile) -->
+                <div class="d-flex align-items-center flex-wrap gap-2 mt-2" aria-label="Header Developer Profiles">
+                    <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #0A66C2; color: #ffffff; font-size: 0.72rem;" title="LinkedIn Profile: rohit-jain-061571a3">
+                        <i class="bi bi-linkedin"></i>
+                        <span>LinkedIn</span>
+                    </a>
+                    <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.4); font-size: 0.72rem;" title="GitHub: github.com/rislrohitjain">
+                        <i class="bi bi-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.72rem;" title="Hugging Face Spaces: rislrohitjain">
+                        <span>🤗</span>
+                        <span>Hugging Face</span>
+                    </a>
+                </div>
             </div>
-        </a>
+        </div>
 
         <!-- Right Header Actions (Responsive) -->
         <div class="d-flex align-items-center gap-2 ms-auto">
