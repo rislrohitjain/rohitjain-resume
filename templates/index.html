@@ -1324,12 +1324,24 @@
 
 <!-- Latest Announcements Ticker -->
 <div class="container mt-3">
-    <div class="gov-ticker d-flex align-items-center gap-2 shadow-sm">
+    <div class="gov-ticker d-flex align-items-start align-items-md-center flex-wrap gap-2 shadow-sm">
         <span class="badge bg-warning text-dark font-mono text-uppercase px-2 py-1 flex-shrink-0" style="font-size: 0.72rem; font-weight: 800;">
             <i class="bi bi-megaphone-fill me-1"></i> LATEST ANNOUNCEMENT
         </span>
-        <div class="small text-truncate flex-grow-1 font-mono" style="color: var(--text-body); font-size: 0.78rem;">
-            <strong>Ready to Build Solutions with the AI Era:</strong> Building across Google (Antigravity &amp; Gemini API), Microsoft (Azure AI &amp; 4-Tier .NET/Angular/SQL Server Live Internal Grievance Portal), Amazon (AWS AI), Ollama Local LLMs, <strong>RajMaster AI</strong> (Python + Postgres + Angular Chat &amp; Audio AI), and live Browser <strong>WebMCP + WebLLM</strong>!
+        <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" style="color: var(--text-body); font-size: 0.82rem; line-height: 1.5;">
+            <span class="fw-bold" style="color: var(--text-main);">Ready to Build Solutions with the AI Era:</span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(79, 70, 229, 0.12); color: var(--text-main); border: 1px solid rgba(79, 70, 229, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('dual-stream-portal');">
+                <strong style="color: #4f46e5;">PHP &amp; Laravel:</strong> PHP 8.2 &rarr; 8.5.9, Laravel 8 &rarr; 13.39.0 &amp; MariaDB 12.3.3 (342 Tables, 0.34ms)
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(2, 132, 199, 0.12); color: var(--text-main); border: 1px solid rgba(2, 132, 199, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('enterprise-grievance-portal');">
+                <strong style="color: #0284c7;">Microsoft 4-Tier Live:</strong> .NET Core &bull; Angular &bull; SQL Server (Internal Departments)
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(5, 150, 105, 0.12); color: var(--text-main); border: 1px solid rgba(5, 150, 105, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('rajmaster-ai');">
+                <strong style="color: #059669;">RajMaster AI:</strong> Python + PostgreSQL + Angular Chat &amp; Audio AI
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(217, 119, 6, 0.12); color: var(--text-main); border: 1px solid rgba(217, 119, 6, 0.35); cursor: pointer;" onclick="window.open('/client-ai-support', '_blank', 'noopener');">
+                <strong style="color: #d97706;">AI Era Stack:</strong> Google (Antigravity &amp; Gemini API) &bull; Azure AI &bull; AWS AI &bull; Ollama &bull; WebMCP + WebLLM
+            </span>
         </div>
     </div>
 </div>
