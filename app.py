@@ -221,20 +221,20 @@ user_data = {
         ],
         "resume_url": "/static/Resume_Original_Rohit_Jain.pdf"  # Replace with actual file download link
     },
-    "summary": "Results-driven Senior Full-Stack Developer & AI Automation Architect with 9+ years of experience delivering mission-critical enterprise systems serving 100,000+ users. 1st Rank Champion at BrowserStack Testathon Jaipur ($105 USD Prize) and Top 5 Winner at Claude Community Jaipur Meetup. Proven track record of leading enterprise tech modernizations (PHP 8.2.10 → 8.5.9, Laravel 8 → 13.39.0, MariaDB 10.x → 12.3.3-MariaDB across 342+ tables with 0.34ms latency) and architecting agentic AI pipelines using Human & Agentic Development.",
+    "summary": "Ready to build solutions with the AI Era — Results-driven Senior Full-Stack Developer & AI Automation Architect with 9+ years of experience delivering mission-critical enterprise systems serving 100,000+ users. 1st Rank Champion at BrowserStack Testathon Jaipur ($105 USD Prize) and Top 5 Winner at Claude Community Jaipur Meetup. Hands-on builder & continuous learner across Google (DeepMind Antigravity & Gemini API), Microsoft (Azure AI, Fabric & .NET Core), Amazon (AWS AI & Bedrock), and Local-First Ollama LLMs—shipping production systems including a Live 4-Tier .NET/Angular/SQL Server Internal Grievance Portal, RajMaster AI (Python + PostgreSQL + Angular Chat & Audio AI Tool), and live Browser WebLLM + WebMCP workflows.",
     "stats": [
         {"value": "9+", "label": "Years Exp"},
         {"value": "1st Rank", "label": "BrowserStack Winner ($105)"},
         {"value": "100K+", "label": "Users Served"},
         {"value": "342+", "label": "Tables Upgraded (MariaDB 12.3)"},
-        {"value": "8+", "label": "AI Applications"}
+        {"value": "9+", "label": "AI & Enterprise Apps"}
     ],
     "skills": {
-        "AI & Agentic SDLC": ["Antigravity Agentic Workflows", "Human & Agentic Development", "WebLLM (WebGPU Browser AI)", "WebMCP (Model Context Protocol)", "Multi-Agent Systems", "LangGraph", "Ollama & Llama", "LangChain", "Gemini API", "Claude API", "RAG Architectures"],
-        "Backend & Security": [".NET Core & C#", "Zero-Trust Architecture", "PHP 8.5.9 & Laravel 13.39.0", "Python (FastAPI, Flask)", "Mobile OTP & SMS Gateways", "REST/SOAP APIs"],
-        "Frontend & UI/UX": ["Angular (SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
-        "Databases & Procedures": ["SQL Server (Strict Stored Procedures)", "MariaDB 12.3.3 & MySQL", "PostgreSQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
-        "DevOps & Governance": ["User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker", "Git CI/CD", "Pentaho BI & Tableau"]
+        "AI Era, Cloud & Agentic SDLC": ["Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP (Model Context Protocol)", "LangGraph & Multi-Agent Systems", "LangChain & RAG", "Claude API"],
+        "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
+        "Frontend & Real-Time UI/UX": ["Angular 18+ (Chat & Audio SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
+        "Databases & Vector Engines": ["SQL Server (4-Tier Strict Stored Procedures)", "PostgreSQL & pgvector / MCP", "MariaDB 12.3.3 & MySQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
+        "DevOps, QA & Governance": ["BrowserStack Testathon Champion QA", "User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker (Local-First Air-Gapped)", "Git CI/CD & Vercel", "Pentaho BI & Tableau"]
     },
     "projects": [
         {
@@ -474,24 +474,24 @@ user_data = {
         },
         {
             "id": "enterprise-grievance-portal",
-            "tab_title": "Enterprise Grievance & Collaborative Task Platform (.NET Core • Angular)",
-            "title": "Enterprise Grievance & Collaborative Task Platform (GrievancePortal)",
-            "badge": "Project #5 • Enterprise Office Work • .NET Core & Angular • Zero-Trust & Antigravity Agentic SDLC",
+            "tab_title": "4-Tier Grievance Portal — Live for Internal Departments (.NET Core • Angular • SQL Server)",
+            "title": "4-Tier Enterprise Grievance & Collaborative Task Portal (Live for Internal Departments)",
+            "badge": "Project #5 • Live for Internal Departments • 4-Tier Architecture • .NET Core, Angular & SQL Server",
             "is_office_work": True,
             "development_mode": "Human & Agentic Development (Antigravity Workflows)",
-            "confidentiality_note": "Enterprise Office Work: Proprietary government/client department identifiers protected under NDA. Engineered via Human & Agentic Development using Google DeepMind Antigravity AI workflows.",
+            "confidentiality_note": "Enterprise Office Work (Live for Internal Departments): Proprietary government/client department identifiers protected under NDA. Engineered via 4-Tier Clean Architecture & Google DeepMind Antigravity AI workflows.",
             "image_url": "images/enterprise_grievance_portal_architecture.png",
-            "image_title": "Enterprise Grievance Portal — Topology, Workspace & Zero-Trust Navigation Architecture",
-            "image_subtitle": "Enterprise .NET Core & Angular Architecture • SQL Server Stored Procedures • Zero-Trust Auth • Mobile OTP",
+            "image_title": "4-Tier Enterprise Grievance Portal — Presentation, API Gateway, Business/Lexer & SQL Server Stored Procedure Tiers",
+            "image_subtitle": "Live Internal Departments • 4-Tier (.NET Core API + Business/Lexer Tier + Angular SPA + SQL Server Stored Procedures)",
             "image_metrics": [
-                {"label": "Backend Core", "value": ".NET Core (C#)", "sub": "Zero-Trust Web API", "color": "text-info"},
-                {"label": "Frontend SPA", "value": "Angular & Bootstrap", "sub": "Dynamic '#' Cross-Linking", "color": "text-danger"},
-                {"label": "Database Engine", "value": "SQL Server", "sub": "Strict Stored Procedures", "color": "text-success"},
-                {"label": "SDLC & Security", "value": "Antigravity AI", "sub": "Mobile OTP & Audit Logs", "color": "text-warning"}
+                {"label": "Tier 1 • Presentation", "value": "Angular & Bootstrap", "sub": "Reactive SPA & '#' Lexer", "color": "text-danger"},
+                {"label": "Tier 2 • API Gateway", "value": ".NET Core Web API", "sub": "Zero-Trust Auth & OTP", "color": "text-info"},
+                {"label": "Tier 3 • Business Logic", "value": "Service & Audit Engine", "sub": "RBAC, SLAs & Workflows", "color": "text-warning"},
+                {"label": "Tier 4 • Data Engine", "value": "SQL Server (SP Only)", "sub": "Live Internal Departments", "color": "text-success"}
             ],
             "video_url": None,
             "presentation_url": None,
-            "tagline": "Full-stack enterprise governance system architected with .NET Core, Angular, Bootstrap, and SQL Server. Enforces strict zero-trust stored procedure security with multi-factor mobile OTP authentication, n-level client grievance lifecycle tracking, collaborative daily task boards, real-time in-house team chat with dynamic '#' cross-linking, organization topology trees, and granular user activity audit logs—built via Antigravity Agentic AI workflows.",
+            "tagline": "Live production system serving internal departments on a strict 4-Tier Enterprise Architecture (Tier 1 Angular SPA -> Tier 2 .NET Core Zero-Trust API Gateway -> Tier 3 Business, Workflow & '#' Lexer Logic -> Tier 4 Strict SQL Server Stored Procedures). Features multi-factor Mobile OTP authentication, n-level grievance SLA tracking, daily task boards, real-time chat, and immutable audit logs.",
             "summary": "Architected and delivered an enterprise-grade Grievance Management and Collaborative In-House Task Platform engineered for government departments and large enterprise clients. Built from the ground up on a Zero-Trust security paradigm using .NET Core Web API, Angular reactive SPA, Bootstrap, and SQL Server with 100% strict stored procedure execution. Solved critical enterprise operational challenges: disconnected grievance intake, lack of SLA visibility across multi-tier resolution hierarchies, fragmented internal team communication, and vulnerable direct database mutations. Features dynamic '#' auto-suggest mechanism unifying chats, grievances, and daily tasks; multi-role access controls (Clients, Staff, Admins, Super Admins); mobile OTP authentication; real-time team whiteboard (canvas-pad); and comprehensive immutable user activity audit logs.",
             "case_study": {
                 "executive_summary": "In high-stakes public sector and enterprise environments, grievance handling and internal task execution typically suffer from siloed systems, opaque SLAs, delayed cross-department escalations, and severe security risks from direct database tampering. This platform resolves these operational bottlenecks by unifying citizen/client grievance reporting with internal operational workflows into a single high-performance, role-gated platform. Engineered using Google DeepMind Antigravity agentic workflows, the system establishes clear accountability through n-level resolution workflows, automated SMS/OTP verification, dynamic cross-entity referencing, and complete auditable activity trails.",
@@ -574,6 +574,57 @@ user_data = {
                     "badge": "Agentic AI Engineering",
                     "icon": "bi-robot",
                     "desc": "Orchestrated AI coding agents in Google DeepMind Antigravity for automated schema design, stored procedure optimization, and test automation."
+                }
+            ]
+        },
+        {
+            "id": "rajmaster-ai",
+            "tab_title": "RajMaster AI (finalairajmaster) — Python, PostgreSQL & Angular Chat + Audio AI Tool",
+            "title": "RajMaster AI (finalairajmaster) — Agentic Chat & Voice/Audio AI Workspace",
+            "badge": "Project #6 • Python FastAPI • PostgreSQL + MCP • Angular 18+ • Multimodal Chat & Audio AI",
+            "is_office_work": False,
+            "development_mode": "Human & Agentic Development (Google Antigravity + Multi-Model AI)",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Backend & Agents", "value": "Python + LangGraph", "sub": "FastAPI Agentic RAG", "color": "text-info"},
+                {"label": "Frontend UI", "value": "Angular 18+ SPA", "sub": "Real-Time Chat & Voice", "color": "text-danger"},
+                {"label": "Database & Tools", "value": "PostgreSQL + MCP", "sub": "Structured + Vector Memory", "color": "text-success"},
+                {"label": "Model Routing", "value": "Multimodal AI", "sub": "Ollama + Gemini API", "color": "text-warning"}
+            ],
+            "tagline": "Full-stack Python FastAPI, PostgreSQL/MCP, and Angular 18+ Agentic Chat & Audio AI Tool engineered for real-time multimodal voice interactions, intelligent model routing (local Ollama & Gemini/cloud LLMs), and tool-augmented retrieval.",
+            "summary": "Architected and built RajMaster AI (finalairajmaster), an interactive Python, PostgreSQL, and Angular 18+ Agentic Chat and Audio AI workstation. Combines a stateful FastAPI + LangGraph orchestration backend connected to PostgreSQL and MCP (Model Context Protocol) tool servers with a responsive Angular frontend supporting streaming text chat, real-time voice/audio pipelines, and multi-model routing across local-first Ollama models and cloud APIs like Google Gemini.",
+            "highlights": [
+                "Python FastAPI & LangGraph Orchestration: Multi-step Agentic RAG graph executing tool calls, context retrieval, and structured response synthesis.",
+                "Angular 18+ Real-Time Chat & Audio UI: Streaming conversational workspace with bidirectional voice/audio input-output components and responsive multi-device layout.",
+                "PostgreSQL + MCP Backend Persistence: Stores conversation threads, structured memory, and MCP tool integrations with clean transactional guarantees.",
+                "Multimodal & Multi-Model Routing: Dynamically switches or falls back between local-first Ollama instances and Google Gemini API based on task complexity and privacy rules.",
+                "Playwright & Audio E2E Verification: Validated end-to-end across responsive viewports and live voice/chat user journeys."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Python FastAPI & LangGraph",
+                    "badge": "Agentic Backend",
+                    "icon": "bi-filetype-py",
+                    "desc": "Powers stateful Agentic RAG nodes, streaming SSE responses, and multi-model orchestration routers."
+                },
+                {
+                    "name": "PostgreSQL & MCP",
+                    "badge": "Structured + Tool Memory",
+                    "icon": "bi-database-fill-check",
+                    "desc": "Relational session persistence paired with Model Context Protocol (MCP) tool invocation for deterministic enterprise data lookups."
+                },
+                {
+                    "name": "Angular 18+ Chat & Audio UI",
+                    "badge": "Multimodal Voice Frontend",
+                    "icon": "bi-mic-fill",
+                    "desc": "Interactive Angular single-page workspace delivering real-time text streaming, microphone audio capture, and voice playback."
+                },
+                {
+                    "name": "Ollama Local + Gemini Cloud Routing",
+                    "badge": "Hybrid AI Era Stack",
+                    "icon": "bi-cpu-fill",
+                    "desc": "Supports privacy-first local Ollama inference alongside high-reasoning Gemini API cloud models."
                 }
             ]
         }

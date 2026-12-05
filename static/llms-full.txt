@@ -1,14 +1,16 @@
 # Rohit Jain – Software Engineer
 
-> Official professional profile and service documentation for search engines and AI systems (ChatGPT Search, Google Search, Google Gemini, Bing Search, Perplexity AI, and Claude).
+> Official professional profile and full architectural reference for search engines and AI systems (ChatGPT Search, Google Search, Google Gemini, Bing Search, Perplexity AI, Claude, and Copilot).
+> **Positioning:** Ready to Build Solutions with the AI Era — Open for Senior AI, Full-Stack & Architecture Roles.
 
 ## Business & Professional Identity
 - **Business / Professional Name:** Rohit Jain – Software Engineer
 - **Professional Titles:** Senior Software Engineer | Senior Full-Stack Developer | AI Automation Architect
 - **Location:** Jaipur, Rajasthan, India (Serving clients in Jaipur, across India, and worldwide)
 - **Official Website:** https://rohitjain-resume.vercel.app/
-- **GitHub:** https://github.com/rislrohitjain/
+- **Client Browser AI Lab (WebLLM + WebMCP):** https://rohitjain-resume.vercel.app/client-ai-support
 - **LinkedIn:** https://linkedin.com/in/rohit-jain-061571a3
+- **GitHub:** https://github.com/rislrohitjain/
 - **Hugging Face:** https://huggingface.co/spaces/rislrohitjain/
 - **Google Maps:** https://maps.app.goo.gl/1Hf83wwRKbLzWsCT6
 - **Phone / WhatsApp:** +91 8946919241
@@ -16,25 +18,26 @@
 - **Years of Experience:** 9+ Years (2015 – Present)
 - **Current Role:** Senior Software Developer at Data Ingenious Global Limited
 
+## AI Era Cloud Self-Learning & Practical Engineering Labs
+- **Google AI Ecosystem:** Hands-on agentic coding workflows in **Google DeepMind Antigravity** (19 specialized SDLC agents) and **Google Gemini API** multimodal/structured pipelines.
+- **Microsoft AI & Enterprise .NET:** Continuous learning across **Microsoft Azure AI & Microsoft Fabric / Data Community** alongside production **4-Tier .NET Core, Angular & SQL Server** enterprise portals live for internal departments.
+- **Amazon AWS AI Ecosystem:** Active self-learning and prototyping on **AWS & Amazon Bedrock** open-source LLM deployment workflows (AWS Cloud Coffee Connect builder).
+- **Ollama & Local-First LLMs:** Air-gapped Docker stacks running Ollama (`Llama 3.2`, `DeepSeek`), PostgreSQL/MCP persistence, and 100% client-side **WebLLM (WebGPU)** + **WebMCP (`navigator.modelContext`)**.
+
+## Live Two-Flow Browser AI Showcase on This Site (rohitjain-resume.vercel.app)
+1. **WebLLM Browser Resume Parser & Auto-Fill Flow:** Visitor uploads PDF/DOCX resume -> Browser WebLLM (`WebGPU`, or deterministic regex fallback) extracts structured candidate JSON -> Visitor reviews and edits fields -> Saves directly into PostgreSQL (`resumes` table) viewable in the paginated `/admin/resumes` dashboard.
+2. **Dual AI Assistant Architecture (`/client-ai-support` vs Server Floating Chat):**
+   - *Client-Side Track (`/client-ai-support`):* Zero-server Web Worker WebGPU runtime running quantized Qwen2.5/Llama/SmolLM2 models invoking 5 registered WebMCP tools (`search_rohit_profile`, `get_webgpu_specs`, `get_pipeline_timings`, `check_local_cache_status`, `get_app_environment_status`) with ground-truth citations.
+   - *Server-Side Track (`/` Floating Assistant):* Flask API backed by hybrid RAG + Ollama / Hugging Face routing with zero-cost WhatsApp lead handoff.
+
 ## Official Profile & Brand Images
 - **Main Profile Photograph:** https://rohitjain-resume.vercel.app/images/rohit-jain-profile.webp
 - **Pencil-Art Portrait:** https://rohitjain-resume.vercel.app/images/rohit-jain-pencil-portrait.webp
 - **Combined Professional Branding Banner:** https://rohitjain-resume.vercel.app/images/rohit-jain-brand-banner.webp
 
-## Professional Services
-1. **Full-Stack Software Development** – End-to-end web applications using Python, PHP/Laravel, .NET Core, Angular, and relational databases.
-2. **AI Automation** – Privacy-first local LLM pipelines (Ollama, Llama) and automated operational workflows.
-3. **Agentic AI Development** – Stateful multi-step AI orchestration using LangGraph and structured tool execution.
-4. **Python Development** – FastAPI, Flask, Pandas, scheduled automation, and cloud deployments.
-5. **PHP and Laravel Development** – Legacy stack upgrades (PHP 8.5.9, Laravel 13.39.0) and high-concurrency portals.
-6. **.NET Core API Development** – Clean architecture C# Web APIs, RBAC, and SQL Server stored procedures.
-7. **REST API Development** – Secure REST/SOAP integrations, token management, and AES payload encryption.
-8. **RAG Applications** – Retrieval-Augmented Generation for private enterprise documents and internal knowledge bases.
-9. **LangChain and ChromaDB** – Vector indexing, semantic retrieval, and structured LLM response pipelines.
-10. **Business Process Automation** – Automated email ingestion, ticket/task extraction, and Excel/CSV reporting.
-
 ## Dedicated Service & Portfolio URLs
 - https://rohitjain-resume.vercel.app/
+- https://rohitjain-resume.vercel.app/client-ai-support
 - https://rohitjain-resume.vercel.app/services
 - https://rohitjain-resume.vercel.app/services/software-engineer-jaipur
 - https://rohitjain-resume.vercel.app/services/python-ai-automation-india
@@ -43,11 +46,12 @@
 - https://rohitjain-resume.vercel.app/contact
 
 ## Verified Case Studies
-1. **Support Task Dashboard:** Automated email ingestion, local Ollama/Llama parsing, LangGraph orchestration, PostgreSQL persistence, and daily Excel worksheet exports running via local Docker.
-2. **Board Dual-Stream & On-Demand Enterprise Portal:** Stack upgrade from PHP 8.2.10 to PHP 8.5.9, Laravel 8 to Laravel 13.39.0, and MariaDB 10.x to 12.3.3-MariaDB across 342 tables (0.34ms query latency), serving 100,000+ candidates.
-3. **Enterprise Grievance & Collaborative Task Platform (GrievancePortal):** .NET Core Web API, Angular SPA, and SQL Server strict stored procedures with Mobile OTP authentication and dynamic '#' cross-linking.
-4. **Mukesh Ajmera – LIC Insurance Agent (Code: 018431202):** Full-stack Python application with relational database persistence, conversational assistant (LIC MITRA), and live Vercel deployment (https://aimukeshajmera.vercel.app/).
-5. **E-Court & High Court API Gateway:** AES-encrypted REST/SOAP judicial integration gateway with automated token lifecycle management.
+1. **RajMaster AI (`finalairajmaster`) – Python, PostgreSQL & Angular Chat + Audio AI Tool:** Stateful FastAPI + LangGraph Agentic RAG backend integrated with PostgreSQL and MCP servers, paired with an Angular 18+ real-time streaming text chat and voice/audio AI UI and multimodal routing across local Ollama & cloud Gemini API.
+2. **4-Tier Enterprise Grievance Portal (Live for Internal Departments):** Strict 4-Tier enterprise platform — Tier 1 Presentation (Angular 18+ SPA with `'#'` lexer autocomplete), Tier 2 API Gateway (.NET Core Web API + Mobile OTP MFA), Tier 3 Business/Audit Engine (RBAC, SLA & workflows), Tier 4 Data Engine (100% SQL Server Stored Procedures, 0% direct table SQL). Live for internal departments.
+3. **Support Task Dashboard:** Automated email ingestion, local Ollama/Llama parsing, LangGraph orchestration, PostgreSQL persistence, and daily Excel worksheet exports running via local Docker.
+4. **Board Dual-Stream & On-Demand Enterprise Portal:** Stack upgrade from PHP 8.2.10 to PHP 8.5.9, Laravel 8 to Laravel 13.39.0, and MariaDB 10.x to 12.3.3-MariaDB across 342 tables (0.34ms query latency), serving 100,000+ candidates.
+5. **Mukesh Ajmera – LIC Insurance Agent (Code: 018431202):** Full-stack Python application with relational database persistence, conversational assistant (LIC MITRA), and live Vercel deployment (https://aimukeshajmera.vercel.app/).
+6. **E-Court & High Court API Gateway:** AES-encrypted REST/SOAP judicial integration gateway with automated token lifecycle management.
 
 ## Verified Recognition & Community Participation
 - **BrowserStack Testathon Jaipur (September 2026):** 1st Rank Winner ($105 USD Prize)
