@@ -635,7 +635,7 @@
         .gov-brand-header {
             background: var(--card-bg);
             border-bottom: 1px solid var(--border-color);
-            padding: 14px 0;
+            padding: 10px 0;
         }
 
         /* Solid Navy Government Navigation Bar (Like ITR) - Zero Vertical Slider */
@@ -1123,30 +1123,12 @@
 <!-- Top Government Accessibility Strip -->
 <div class="gov-top-bar py-1 px-3">
     <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2">
             <span class="badge rounded-pill px-2 py-1 font-mono" style="background: #0c2340; color: #ffffff; font-size: 0.68rem;">
-                <i class="bi bi-shield-check text-warning me-1"></i> GIGW / W3C
+                <i class="bi bi-shield-check text-warning me-1"></i> GIGW / W3C Standards
             </span>
-            <!-- High-Visibility Top Recruiter Links: LinkedIn, GitHub, Hugging Face -->
-            <div class="d-flex align-items-center gap-1 flex-wrap" aria-label="Primary Developer Profiles">
-                <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer"
-                   class="badge rounded-pill text-decoration-none font-mono px-2 py-1 d-inline-flex align-items-center gap-1"
-                   style="background: #0A66C2; color: #ffffff; font-size: 0.7rem;" title="Visit Rohit Jain on LinkedIn">
-                    <i class="bi bi-linkedin"></i> <span>LinkedIn</span>
-                </a>
-                <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer"
-                   class="badge rounded-pill text-decoration-none font-mono px-2 py-1 d-inline-flex align-items-center gap-1"
-                   style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.35); font-size: 0.7rem;" title="Visit Rohit Jain on GitHub">
-                    <i class="bi bi-github"></i> <span>GitHub</span>
-                </a>
-                <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer"
-                   class="badge rounded-pill text-decoration-none font-mono px-2 py-1 d-inline-flex align-items-center gap-1"
-                   style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.7rem;" title="Visit Rohit Jain on Hugging Face">
-                    <span>🤗</span> <span>Hugging Face</span>
-                </a>
-            </div>
-            <span class="d-none d-xl-inline font-mono" style="font-size: 0.72rem; color: var(--text-dim);">
-                &bull; Ready to Build Solutions with the AI Era
+            <span class="d-none d-md-inline font-mono" style="font-size: 0.74rem; color: var(--text-dim);">
+                Ready to Build Solutions with the AI Era &bull; Rohit Jain (Jaipur, India)
             </span>
         </div>
         <div class="d-flex align-items-center gap-3">
@@ -1177,19 +1159,19 @@
 
 <!-- Main Government Brand Bar -->
 <header class="gov-brand-header">
-    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2 gap-md-3">
-        <!-- Identity Emblem, Name & Direct Header Social Links -->
-        <div class="d-flex align-items-center gap-2 gap-sm-3">
+    <div class="container d-flex align-items-center justify-content-between gap-2 gap-lg-3 flex-wrap flex-lg-nowrap">
+        <!-- Left: Identity Emblem & Name -->
+        <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
             <a href="/" class="position-relative flex-shrink-0 text-decoration-none" aria-label="Rohit Jain – Software Engineer Home">
-                <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="54" height="54" class="rounded-circle border border-3 shadow-sm gov-avatar-border" style="width: 54px; height: 54px; object-fit: cover;">
+                <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="52" height="52" class="rounded-circle border border-3 shadow-sm gov-avatar-border" style="width: 52px; height: 52px; object-fit: cover;">
                 <span class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-2 border-white" style="width: 12px; height: 12px;" title="Online • Available for Enterprise Roles"></span>
             </a>
-            <div>
+            <div class="min-w-0">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <a href="/" class="text-decoration-none" style="color: inherit;" aria-label="Rohit Jain – Software Engineer Home">
                         <h4 class="fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.5px;">Rohit Jain – Software Engineer</h4>
                     </a>
-                    <span class="badge badge-gov-green font-mono rounded-pill px-2 py-1" style="font-size: 0.68rem;">
+                    <span class="badge badge-gov-green font-mono rounded-pill px-2 py-1" style="font-size: 0.66rem;">
                         <i class="bi bi-shield-check me-1"></i> Verified Lead Engineer
                     </span>
                 </div>
@@ -1202,77 +1184,100 @@
                     <span class="d-none d-sm-inline">Jaipur, Rajasthan, India &bull; Serving India &amp; Worldwide &bull; </span>
                     <span>1st Rank BrowserStack Champion</span>
                 </div>
-                <!-- Direct Developer Profile Links in Header (Visible on Desktop & Mobile) -->
-                <div class="d-flex align-items-center flex-wrap gap-2 mt-2" aria-label="Header Developer Profiles">
+                <!-- Mobile/Tablet Direct Profile Links (Compact below subtitle on < lg) -->
+                <div class="d-flex d-lg-none align-items-center flex-wrap gap-1 mt-2" aria-label="Mobile Header Developer Profiles">
                     <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer"
-                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
-                       style="background: #0A66C2; color: #ffffff; font-size: 0.72rem;" title="LinkedIn Profile: rohit-jain-061571a3">
-                        <i class="bi bi-linkedin"></i>
-                        <span>LinkedIn</span>
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none"
+                       style="background: #0A66C2; color: #ffffff; font-size: 0.68rem;">
+                        <i class="bi bi-linkedin"></i><span>LinkedIn</span>
                     </a>
                     <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer"
-                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
-                       style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.4); font-size: 0.72rem;" title="GitHub: github.com/rislrohitjain">
-                        <i class="bi bi-github"></i>
-                        <span>GitHub</span>
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none"
+                       style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.4); font-size: 0.68rem;">
+                        <i class="bi bi-github"></i><span>GitHub</span>
                     </a>
                     <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer"
-                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
-                       style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.72rem;" title="Hugging Face Spaces: rislrohitjain">
-                        <span>🤗</span>
-                        <span>Hugging Face</span>
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none"
+                       style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.68rem;">
+                        <span>🤗</span><span>Hugging Face</span>
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Right Header Actions (Responsive) -->
-        <div class="d-flex align-items-center gap-2 ms-auto">
-            <!-- Desktop Buttons -->
-            <div class="d-none d-lg-flex align-items-center gap-2">
-                <a href="{{ user.header.resume_url }}" target="_blank" download="Rohit_Jain_Resume.pdf" class="btn btn-sm btn-gov-saffron rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3" style="font-size: 0.82rem;" aria-label="Download Official CV">
-                    <i class="bi bi-file-earmark-pdf-fill"></i>
-                    <span>Download Official CV</span>
-                </a>
-                <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-whatsapp rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3" style="font-size: 0.82rem;" aria-label="WhatsApp Rohit Jain">
-                    <i class="bi bi-whatsapp"></i>
-                    <span>WhatsApp</span>
-                </a>
-                <a href="tel:+918946919241" class="btn btn-sm btn-gov-navy rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3 text-white text-decoration-none" style="font-size: 0.82rem;" aria-label="Call Rohit Jain">
-                    <i class="bi bi-telephone-fill text-warning"></i>
-                    <span>Call</span>
-                </a>
-                <button type="button" class="btn btn-sm btn-gov-outline rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3" onclick="switchSection('contact')" style="font-size: 0.82rem;" aria-label="Contact Rohit Jain">
-                    <i class="bi bi-chat-square-text-fill text-success"></i>
-                    <span>Contact Me</span>
-                </button>
-                <a href="/client-ai-support"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 font-mono py-2 px-3 text-white text-decoration-none shadow-sm"
-                   style="background: linear-gradient(135deg, #0b1120, #1e293b); border: 1px solid rgba(56, 189, 248, 0.55); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35); font-size: 0.82rem;"
-                   title="Opens Client Machine AI (WebMCP + WebLLM) in a new tab — runs 100% locally in your browser without touching the existing server Ollama chat."
-                   aria-label="Open Client Machine AI (WebLLM + WebMCP) in a new tab">
-                    <i class="bi bi-gpu-card text-info"></i>
-                    <span>WebMCP + WebLLM</span>
-                </a>
-                {% if session.get('user_id') %}
-                <a href="/admin/resumes"
-                   class="btn btn-sm btn-warning text-dark fw-bold rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3 shadow-sm text-decoration-none"
-                   style="font-size: 0.82rem;"
-                   aria-label="Open Admin Resumes Console">
-                    <i class="bi bi-speedometer2"></i>
-                    <span>Admin</span>
-                </a>
-                {% else %}
-                <a href="/login"
-                   class="btn btn-sm btn-gov-navy rounded-pill d-inline-flex align-items-center gap-1 font-mono py-2 px-3 text-white text-decoration-none shadow-sm"
-                   style="font-size: 0.82rem;"
-                   aria-label="Login to Admin Portal">
-                    <i class="bi bi-shield-lock-fill text-warning"></i>
-                    <span>Login</span>
-                </a>
-                {% endif %}
+        <!-- Right: Balanced 2-Row Desktop Action + Profile Bar / Mobile Icon Strip -->
+        <div class="d-flex align-items-center ms-auto flex-shrink-0">
+            <!-- Desktop Compact 2-Row Action + Developer Profile Stack -->
+            <div class="d-none d-lg-flex flex-column align-items-end gap-2">
+                <!-- Row 1: Primary Contact, CV, WebGPU & Admin -->
+                <div class="d-flex align-items-center gap-1 flex-nowrap">
+                    <a href="{{ user.header.resume_url }}" target="_blank" download="Rohit_Jain_Resume.pdf" class="btn btn-sm btn-gov-saffron rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2" style="font-size: 0.76rem; white-space: nowrap;" aria-label="Download Official CV">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                        <span>Official CV</span>
+                    </a>
+                    <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-whatsapp rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2" style="font-size: 0.76rem; white-space: nowrap;" aria-label="WhatsApp Rohit Jain">
+                        <i class="bi bi-whatsapp"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                    <a href="tel:+918946919241" class="btn btn-sm btn-gov-navy rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-white text-decoration-none" style="font-size: 0.76rem; white-space: nowrap;" aria-label="Call Rohit Jain">
+                        <i class="bi bi-telephone-fill text-warning"></i>
+                        <span>Call</span>
+                    </a>
+                    <button type="button" class="btn btn-sm btn-gov-outline rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2" onclick="switchSection('contact')" style="font-size: 0.76rem; white-space: nowrap;" aria-label="Contact Rohit Jain">
+                        <i class="bi bi-chat-square-text-fill text-success"></i>
+                        <span>Contact Me</span>
+                    </button>
+                    <a href="/client-ai-support"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-white text-decoration-none shadow-sm"
+                       style="background: linear-gradient(135deg, #0b1120, #1e293b); border: 1px solid rgba(56, 189, 248, 0.55); font-size: 0.76rem; white-space: nowrap;"
+                       title="Opens Client Machine AI (WebMCP + WebLLM) in a new tab"
+                       aria-label="Open Client Machine AI (WebLLM + WebMCP) in a new tab">
+                        <i class="bi bi-gpu-card text-info"></i>
+                        <span>WebMCP + WebLLM</span>
+                    </a>
+                    {% if session.get('user_id') %}
+                    <a href="/admin/resumes"
+                       class="btn btn-sm btn-warning text-dark fw-bold rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 shadow-sm text-decoration-none"
+                       style="font-size: 0.76rem; white-space: nowrap;"
+                       aria-label="Open Admin Resumes Console">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Admin</span>
+                    </a>
+                    {% else %}
+                    <a href="/login"
+                       class="btn btn-sm btn-gov-navy rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-white text-decoration-none shadow-sm"
+                       style="font-size: 0.76rem; white-space: nowrap;"
+                       aria-label="Login to Admin Portal">
+                        <i class="bi bi-shield-lock-fill text-warning"></i>
+                        <span>Login</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Row 2: Direct Developer Profile Links (Right-Aligned Compact Strip) -->
+                <div class="d-flex align-items-center justify-content-end gap-2" aria-label="Header Developer Profiles">
+                    <span class="font-mono small" style="color: var(--text-dim); font-size: 0.7rem;">Profiles:</span>
+                    <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer"
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #0A66C2; color: #ffffff; font-size: 0.72rem;" title="LinkedIn: linkedin.com/in/rohit-jain-061571a3">
+                        <i class="bi bi-linkedin"></i>
+                        <span>LinkedIn &bull; rohit-jain</span>
+                    </a>
+                    <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer"
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.4); font-size: 0.72rem;" title="GitHub: github.com/rislrohitjain">
+                        <i class="bi bi-github"></i>
+                        <span>GitHub &bull; rislrohitjain</span>
+                    </a>
+                    <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer"
+                       class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
+                       style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.72rem;" title="Hugging Face Spaces: rislrohitjain">
+                        <span>🤗</span>
+                        <span>Hugging Face &bull; rislrohitjain</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Mobile & Tablet Compact Actions -->
