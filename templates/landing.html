@@ -238,11 +238,21 @@
                     <span class="badge bg-primary-subtle text-primary font-mono mb-2">{{ proj.badge }}</span>
                     <h2 class="h5 fw-bold mb-2">{{ proj.title }}</h2>
                     <p class="small text-secondary mb-3">{{ proj.summary }}</p>
-                    <ul class="small mb-0">
+                    <ul class="small mb-2">
                         {% for h in proj.highlights[:4] %}
                         <li class="mb-1">{{ h }}</li>
                         {% endfor %}
                     </ul>
+                    {% if proj.live_url or proj.mirror_url %}
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% if proj.live_url %}
+                        <a href="{{ proj.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary font-mono">{{ proj.live_url }}</a>
+                        {% endif %}
+                        {% if proj.mirror_url %}
+                        <a href="{{ proj.mirror_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary font-mono">{{ proj.mirror_url }}</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}

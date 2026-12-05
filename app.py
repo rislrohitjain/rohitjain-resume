@@ -234,7 +234,7 @@ user_data = {
         "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
         "Frontend & Real-Time UI/UX": ["Angular 18+ (Chat & Audio SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
         "Databases & Vector Engines": ["SQL Server (4-Tier Strict Stored Procedures)", "PostgreSQL & pgvector / MCP", "MariaDB 12.3.3 & MySQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
-        "DevOps, QA & Governance": ["BrowserStack Testathon Champion QA", "User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker (Local-First Air-Gapped)", "Git CI/CD & Vercel", "Pentaho BI & Tableau"]
+        "DevOps, QA & Governance": ["BrowserStack Testathon Champion QA", "User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker (Local-First Air-Gapped)", "Firebase Hosting (web.app)", "Git CI/CD & Vercel", "Pentaho BI & Tableau"]
     },
     "projects": [
         {
@@ -627,6 +627,58 @@ user_data = {
                     "desc": "Supports privacy-first local Ollama inference alongside high-reasoning Gemini API cloud models."
                 }
             ]
+        },
+        {
+            "id": "finflow-nbfc-angular",
+            "tab_title": "FinFlow NBFC End-to-End Client Plan (Angular • Firebase Demo)",
+            "title": "FinFlow NBFC Back-Office AI Plan & End-to-End Task Walkthrough (Angular + Firebase)",
+            "badge": "Project #7 • Angular-Only SPA • Firebase Hosting • NBFC Learning & Live Client Demo",
+            "is_office_work": False,
+            "development_mode": "Angular Frontend Architecture • Interactive Client Walkthrough & Learning Demo",
+            "live_url": "https://finflownbfcbackai.web.app",
+            "mirror_url": "https://finflownbfcbackai.firebaseapp.com",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Frontend Stack", "value": "Angular Only", "sub": "Pure Client SPA", "color": "text-danger"},
+                {"label": "Cloud Hosting", "value": "Firebase CDN", "sub": "web.app + firebaseapp.com", "color": "text-warning"},
+                {"label": "Domain Scope", "value": "NBFC End-to-End", "sub": "Client Plan & Task Flow", "color": "text-info"},
+                {"label": "Purpose", "value": "Learning & Demo", "sub": "Interactive Live URLs", "color": "text-success"}
+            ],
+            "tagline": "Angular-only frontend application deployed on Firebase Hosting (finflownbfcbackai.web.app & finflownbfcbackai.firebaseapp.com), engineered to clearly explain end-to-end NBFC back-office execution plans and client task workflows for learning and live client demonstrations.",
+            "summary": "Built and deployed an Angular-only single-page application on Firebase Hosting specifically designed for NBFC client presentations, stakeholder plan walkthroughs, and architectural learning. Demonstrates how complex Non-Banking Financial Company (NBFC) end-to-end back-office tasks—from onboarding and document/workflow sequencing to stage-by-stage execution tracking—can be presented visually in an interactive browser sandbox prior to backend integration. Hosted live across both Firebase domains for zero-friction demoing and learning.",
+            "highlights": [
+                "Angular-Only Pure SPA Architecture: Built entirely with modular Angular components and interactive UI state, eliminating backend setup overhead during client discovery and learning sessions.",
+                "NBFC End-to-End Task & Execution Plan Visualization: Guides NBFC stakeholders clearly through every operational milestone, back-office workflow stage, and delivery deliverable.",
+                "Designed for Client Explanation & Requirement Alignment: Helps technical and non-technical NBFC teams inspect screens, validate end-to-end user journeys, and approve implementation scopes rapidly.",
+                "Dual Live Firebase Production & Demo Mirrors: Accessible globally over HTTPS at both https://finflownbfcbackai.web.app and https://finflownbfcbackai.firebaseapp.com for continuous learning and live client demos."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Angular-Only Modular SPA",
+                    "badge": "Client-Side Architecture",
+                    "icon": "bi-window-sidebar",
+                    "desc": "Structured standalone Angular flows presenting complex enterprise NBFC screens cleanly in-browser."
+                },
+                {
+                    "name": "Firebase Hosting (Dual Live URLs)",
+                    "badge": "Learning & Client Demo",
+                    "icon": "bi-cloud-arrow-up-fill",
+                    "desc": "Deployed to both finflownbfcbackai.web.app and finflownbfcbackai.firebaseapp.com for instant global HTTPS walkthroughs."
+                },
+                {
+                    "name": "NBFC End-to-End Workflow Planning",
+                    "badge": "Domain Consulting",
+                    "icon": "bi-diagram-3-fill",
+                    "desc": "Breaks down NBFC back-office tasks, approval checkpoints, and AI-assisted flows so clients understand the complete execution plan."
+                },
+                {
+                    "name": "Interactive Proposal Prototyping",
+                    "badge": "Pre-Sales & Delivery Clarity",
+                    "icon": "bi-easel2-fill",
+                    "desc": "Bridges requirement gathering and engineering execution using live clickable UI mockflows."
+                }
+            ]
         }
     ],
     "agentic_team": [
@@ -947,6 +999,26 @@ user_data = {
 
 user_data["learning_project"] = user_data["projects"][0]
 user_data["faqs"] = user_data["help_center"]
+
+# Compact, crisp metadata for multi-device project switcher cards (mobile dropdown + laptop grid)
+_PROJECT_CARD_META = {
+    "support-task-dashboard": ("MailAI Task Automation", "Ollama • LangGraph • PostgreSQL", "🦙", "AI Automation"),
+    "aimukeshajmera": ("Mukesh Ajmera LIC Portal", "Python • LIC MITRA AI • Live", "🛡️", "Live Production"),
+    "dual-stream-portal": ("Board Dual-Stream Portal", "PHP 8.5 • Laravel 13 • MariaDB 12", "🎓", "0.34ms Latency"),
+    "ecourt-highcourt-gateway": ("E-Court & High Court API", "AES Crypto • REST/SOAP Gateway", "⚖️", "Gov Security"),
+    "enterprise-grievance-portal": ("4-Tier Grievance Portal", ".NET Core • Angular • SQL Server", "🏛️", "Live Internal"),
+    "rajmaster-ai": ("RajMaster AI (Chat & Audio)", "FastAPI • Postgres MCP • Angular", "🎙️", "Voice + RAG"),
+    "finflow-nbfc-angular": ("FinFlow NBFC Client Plan", "Angular SPA • Firebase Demo", "🏦", "Live Demo URLs"),
+}
+for _proj in user_data["projects"]:
+    _st, _ss, _ic, _ct = _PROJECT_CARD_META.get(
+        _proj["id"],
+        (_proj.get("tab_title", _proj["title"])[:30], "Enterprise Solution", "🚀", "Project"),
+    )
+    _proj.setdefault("short_title", _st)
+    _proj.setdefault("stack_summary", _ss)
+    _proj.setdefault("project_icon", _ic)
+    _proj.setdefault("category_tag", _ct)
 
 # Initialize local PostgreSQL schema & id=1 Super Admin on startup when available
 try:

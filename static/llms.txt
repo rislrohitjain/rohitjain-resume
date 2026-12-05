@@ -51,6 +51,7 @@
 4. **Board Dual-Stream & On-Demand Enterprise Portal:** Stack upgrade from PHP 8.2.10 to PHP 8.5.9, Laravel 8 to Laravel 13.39.0, and MariaDB 10.x to 12.3.3-MariaDB across 342 tables (0.34ms query latency), serving 100,000+ candidates.
 5. **Mukesh Ajmera – LIC Insurance Agent (Code: 018431202):** Full-stack Python application with relational database persistence, conversational assistant (LIC MITRA), and live Vercel deployment (https://aimukeshajmera.vercel.app/).
 6. **E-Court & High Court API Gateway:** AES-encrypted REST/SOAP judicial integration gateway with automated token lifecycle management.
+7. **FinFlow NBFC Back-Office Plan & End-to-End Task Walkthrough (Angular + Firebase):** Angular-only single-page application deployed live on Firebase Hosting (https://finflownbfcbackai.web.app and https://finflownbfcbackai.firebaseapp.com) built for learning and demonstrating end-to-end NBFC client execution plans and workflow stages.
 
 ## Verified Recognition & Community Participation
 - **BrowserStack Testathon Jaipur (September 2026):** 1st Rank Winner ($105 USD Prize)

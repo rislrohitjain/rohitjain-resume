@@ -268,6 +268,17 @@
           "description": "Zero-server browser AI running quantized Qwen2.5/Llama/SmolLM2 LLMs on WebGPU with 5 registered WebMCP tools (navigator.modelContext) and browser WebLLM resume extraction."
         },
         {
+          "@type": "SoftwareApplication",
+          "@id": "https://rohitjain-resume.vercel.app/#finflow-nbfc-angular",
+          "name": "FinFlow NBFC End-to-End Client Plan Walkthrough (Angular + Firebase)",
+          "url": "https://finflownbfcbackai.web.app",
+          "sameAs": "https://finflownbfcbackai.firebaseapp.com",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web Browser (Angular SPA)",
+          "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
+          "description": "Angular-only SPA hosted on Firebase Hosting (finflownbfcbackai.web.app & finflownbfcbackai.firebaseapp.com) built for learning and explaining end-to-end NBFC back-office plans and task workflows to enterprise clients."
+        },
+        {
           "@type": "FAQPage",
           "@id": "https://rohitjain-resume.vercel.app/#faq",
           "mainEntity": [
@@ -947,6 +958,64 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
+        /* Responsive Featured Projects Switcher Grid (Desktop Cards + Mobile Swipe/Select) */
+        .project-switcher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 991.98px) {
+            .project-switcher-grid {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                gap: 10px;
+                padding-bottom: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .project-switcher-grid .nav-item {
+                flex: 0 0 230px;
+                scroll-snap-align: start;
+            }
+        }
+        .project-card-tab {
+            background: var(--card-bg) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 10px !important;
+            padding: 10px 12px !important;
+            text-align: left;
+            transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .project-card-tab:hover {
+            border-color: var(--secondary-blue) !important;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+        .project-card-tab.active {
+            background: linear-gradient(135deg, rgba(12, 35, 64, 0.96), rgba(30, 58, 138, 0.95)) !important;
+            color: #ffffff !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.22);
+        }
+        .project-card-tab.active .proj-card-sub {
+            color: #bae6fd !important;
+        }
+        .project-card-tab.active .proj-card-tag {
+            background: rgba(56, 189, 248, 0.22) !important;
+            color: #e0f2fe !important;
+            border-color: rgba(56, 189, 248, 0.45) !important;
+        }
+        .project-preview-frame {
+            height: clamp(320px, 56vh, 480px);
+        }
+
         /* Avatar Ring */
         .profile-avatar-ring {
             width: 104px;
@@ -1366,6 +1435,9 @@
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(5, 150, 105, 0.12); color: var(--text-main); border: 1px solid rgba(5, 150, 105, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('rajmaster-ai');">
                 <strong style="color: #059669;">RajMaster AI:</strong> Python + PostgreSQL + Angular Chat &amp; Audio AI
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(220, 38, 38, 0.12); color: var(--text-main); border: 1px solid rgba(220, 38, 38, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('finflow-nbfc-angular');">
+                <strong style="color: #dc2626;">NBFC Angular Plan:</strong> Firebase Demo (finflownbfcbackai.web.app)
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(217, 119, 6, 0.12); color: var(--text-main); border: 1px solid rgba(217, 119, 6, 0.35); cursor: pointer;" onclick="window.open('/client-ai-support', '_blank', 'noopener');">
                 <strong style="color: #d97706;">AI Era Stack:</strong> Google (Antigravity &amp; Gemini API) &bull; Azure AI &bull; AWS AI &bull; Ollama &bull; WebMCP + WebLLM
@@ -2247,61 +2319,78 @@
         <!-- 1. PROJECTS TAB -->
         <div class="tab-pane fade show active" id="sec-projects" role="tabpanel" aria-labelledby="btn-sec-projects">
             {% if user.projects %}
-            <div id="projects" class="modern-card p-4 p-md-5 mb-4">
+            <div id="projects" class="modern-card p-3 p-md-4 mb-4">
                 <!-- Section Header -->
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom" style="border-color: var(--card-border) !important;">
                     <div>
                         <h3 class="fw-bold mb-1" style="color: var(--text-main);">Featured Projects &amp; Enterprise Solutions</h3>
-                        <p class="small mb-0 font-mono" style="color: var(--text-dim);">Production Systems, AI Automation &amp; Mission-Critical Architectures</p>
+                        <p class="small mb-0 font-mono" style="color: var(--text-dim);">Production Systems, Live Cloud Demos &amp; AI Architectures &mdash; Easy Multi-Device Explorer</p>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <span class="badge badge-gov-green font-mono px-3 py-1 rounded-pill">
-                            <i class="bi bi-people-fill me-1"></i> Human &amp; Agentic Development
+                        <span class="badge badge-gov-green font-mono px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
+                            <i class="bi bi-people-fill me-1"></i> Human &amp; Agentic SDLC
                         </span>
-                        <span class="badge badge-gov-cyan font-mono px-3 py-1 rounded-pill">
-                            <i class="bi bi-layers-fill me-1"></i> {{ user.projects|length }} Production Projects
+                        <span class="badge badge-gov-cyan font-mono px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
+                            <i class="bi bi-layers-fill me-1"></i> {{ user.projects|length }} Projects
                         </span>
                     </div>
                 </div>
 
-                <!-- Enterprise Office Works & NDA Notice -->
-                <div class="p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--card-inner); border: 1px solid var(--card-border);">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-shield-lock-fill text-info fs-5"></i>
-                        <div>
-                            <span class="fw-bold font-mono d-block" style="color: var(--text-main); font-size: 0.82rem;">
-                                Enterprise Office Works &amp; Confidentiality Protocol
-                            </span>
-                            <span class="small font-mono" style="color: var(--text-dim); font-size: 0.74rem;">
-                                In multiple enterprise office projects, real client/department names are protected under NDA &amp; government privacy governance. All architectures delivered via <strong>Human &amp; Agentic Development</strong>.
-                            </span>
-                        </div>
+                <!-- Compact Enterprise NDA Notice -->
+                <div class="px-3 py-2 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                    <div class="d-flex align-items-center gap-2 small font-mono" style="color: var(--text-dim); font-size: 0.74rem;">
+                        <i class="bi bi-shield-lock-fill text-info"></i>
+                        <span><strong>NDA Compliance:</strong> Office client/department identifiers anonymized where governed by institutional confidentiality.</span>
                     </div>
-                    <span class="badge py-1 px-3 rounded-pill font-mono" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.7rem;">
-                        <i class="bi bi-briefcase-fill me-1"></i> Enterprise Office Works
+                    <span class="badge py-1 px-2 rounded-pill font-mono" style="background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.68rem;">
+                        Office + Public Live Demos
                     </span>
                 </div>
 
-                <!-- Project Selector Tabs -->
-                <ul class="nav nav-pills gap-2 mb-4 p-2 rounded-4" id="projectNavTabs" role="tablist" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                <!-- Mobile & Tablet Quick Switcher Bar (Dropdown + Prev/Next) -->
+                <div class="d-flex d-lg-none align-items-center gap-2 mb-3 p-2 rounded-3" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-mono px-2 py-1" onclick="stepProjectTab(-1)" aria-label="Previous project" title="Previous Project">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <select id="mobileProjectSelect" class="form-select form-select-sm font-mono fw-semibold flex-grow-1" style="background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); font-size: 0.8rem;" aria-label="Choose Featured Project" onchange="onProjectTabChange(this.value)">
+                        {% for proj in user.projects %}
+                        <option value="{{ proj.id }}" {% if loop.first %}selected{% endif %}>#{{ loop.index }} &bull; {{ proj.short_title or proj.tab_title }} ({{ proj.category_tag or 'Solution' }})</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-mono px-2 py-1" onclick="stepProjectTab(1)" aria-label="Next project" title="Next Project">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Responsive Project Card Switcher (Grid on Laptop/Desktop, Horizontal Swipe Rail on Mobile) -->
+                <ul class="nav project-switcher-grid mb-4 p-0 list-unstyled" id="projectNavTabs" role="tablist">
                     {% for proj in user.projects %}
-                    <li class="nav-item flex-grow-1" role="presentation">
-                        <button class="nav-link w-100 text-start {% if loop.first %}active{% endif %} font-mono fw-bold py-2 px-3 rounded-3 d-flex align-items-center justify-content-between gap-2" 
-                                id="tab-btn-{{ proj.id }}" 
-                                data-bs-toggle="pill" 
-                                data-bs-target="#pane-{{ proj.id }}" 
-                                type="button" 
-                                role="tab" 
-                                aria-controls="pane-{{ proj.id }}" 
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link w-100 project-card-tab {% if loop.first %}active{% endif %}"
+                                id="tab-btn-{{ proj.id }}"
+                                data-bs-toggle="pill"
+                                data-bs-target="#pane-{{ proj.id }}"
+                                type="button"
+                                role="tab"
+                                aria-controls="pane-{{ proj.id }}"
                                 aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
-                                onclick="onProjectTabChange('{{ proj.id }}')"
-                                style="font-size: 0.84rem;">
-                            <span class="text-truncate">{{ proj.tab_title or proj.title }}</span>
-                            <span class="badge rounded-pill" style="font-size: 0.68rem; background: var(--card-inner); color: var(--text-dim); border: 1px solid var(--card-border);">#{{ loop.index }}</span>
+                                onclick="onProjectTabChange('{{ proj.id }}')">
+                            <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                <span class="fw-bold font-mono d-flex align-items-center gap-1" style="font-size: 0.82rem; line-height: 1.3;">
+                                    <span>{{ proj.project_icon or '🚀' }}</span>
+                                    <span>{{ proj.short_title or proj.tab_title }}</span>
+                                </span>
+                                <span class="badge rounded-pill font-mono flex-shrink-0" style="font-size: 0.65rem; background: rgba(14, 165, 233, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);">#{{ loop.index }}</span>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between gap-1 w-100 mt-1">
+                                <span class="proj-card-sub small font-mono" style="font-size: 0.69rem; color: var(--text-dim);">{{ proj.stack_summary }}</span>
+                                <span class="badge proj-card-tag font-mono flex-shrink-0" style="font-size: 0.62rem; background: var(--card-inner); color: var(--text-dim); border: 1px solid var(--card-border);">{{ proj.category_tag }}</span>
+                            </div>
                         </button>
                     </li>
                     {% endfor %}
                 </ul>
+                <div id="projectContentTop"></div>
 
                 <!-- Project Tab Panes -->
                 <div class="tab-content" id="projectTabContent">
@@ -2351,8 +2440,13 @@
                                 </button>
                                 {% endif %}
                                 {% if proj.live_url %}
-                                <a href="{{ proj.live_url }}" target="_blank" class="btn btn-sm btn-info text-dark font-mono py-2 px-3 rounded-3 fw-bold text-decoration-none shadow-sm">
-                                    <i class="bi bi-box-arrow-up-right me-1"></i> Live Production Site
+                                <a href="{{ proj.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-info text-dark font-mono py-2 px-3 rounded-3 fw-bold text-decoration-none shadow-sm">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Live Demo Site
+                                </a>
+                                {% endif %}
+                                {% if proj.mirror_url %}
+                                <a href="{{ proj.mirror_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info font-mono py-2 px-3 rounded-3 fw-bold text-decoration-none">
+                                    <i class="bi bi-link-45deg me-1"></i> Firebase Mirror URL
                                 </a>
                                 {% endif %}
                                 {% if proj.video_url %}
@@ -2387,9 +2481,24 @@
                         </div>
                         {% endif %}
 
+                        <!-- Always-Visible Key Metrics Strip (Works across Mobile & Laptop even without diagrams) -->
+                        {% if proj.image_metrics and not proj.image_url %}
+                        <div class="row g-2 mb-3">
+                            {% for m in proj.image_metrics %}
+                            <div class="col-6 col-md-3">
+                                <div class="p-2 p-md-3 rounded-3 text-center h-100" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                                    <span class="small font-mono d-block" style="font-size: 0.68rem; color: var(--text-dim);">{{ m.label }}</span>
+                                    <strong class="font-mono {{ m.color }}" style="font-size: 0.9rem;">{{ m.value }}</strong>
+                                    <span class="d-block font-mono" style="font-size: 0.66rem; color: var(--text-dim);">{{ m.sub }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
                         <!-- Media Screen Box -->
                         {% if proj.live_url or proj.video_url or proj.presentation_url or proj.image_url %}
-                        <div class="p-3 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                        <div class="p-2 p-md-3 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid var(--card-border);">
                             
                             <!-- 1. Live Web Preview Panel -->
                             {% if proj.live_url %}
@@ -2399,18 +2508,26 @@
                                         <span class="fs-5 text-info"><i class="bi bi-window-desktop"></i></span>
                                         <div>
                                             <h6 class="fw-bold mb-0" style="color: var(--text-main);">Interactive Live Web Application Preview</h6>
-                                            <span class="small font-mono" style="color: var(--text-dim); font-size: 0.72rem;">Live production site running directly on screen • Test LIC MITRA chatbot, voice search & scheme filters</span>
+                                            <span class="small font-mono" style="color: var(--text-dim); font-size: 0.72rem;">Live site running on screen ({{ proj.live_url }}{% if proj.mirror_url %} &bull; Mirror: {{ proj.mirror_url }}{% endif %})</span>
                                         </div>
                                     </div>
-                                    <a href="{{ proj.live_url }}" target="_blank" class="btn btn-sm btn-info text-dark font-mono py-1 px-3 rounded-2 fw-bold text-decoration-none" style="font-size: 0.75rem;">
-                                        <i class="bi bi-box-arrow-up-right me-1"></i> Open in New Tab
-                                    </a>
+                                    <div class="d-flex align-items-center flex-wrap gap-2">
+                                        <a href="{{ proj.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-info text-dark font-mono py-1 px-3 rounded-2 fw-bold text-decoration-none" style="font-size: 0.75rem;">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i> Open Live URL
+                                        </a>
+                                        {% if proj.mirror_url %}
+                                        <a href="{{ proj.mirror_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info font-mono py-1 px-2 rounded-2 fw-bold text-decoration-none" style="font-size: 0.75rem;">
+                                            <i class="bi bi-link-45deg me-1"></i> Mirror (.firebaseapp)
+                                        </a>
+                                        {% endif %}
+                                    </div>
                                 </div>
 
-                                <div class="position-relative rounded-3 overflow-hidden border shadow-sm" style="background: #0f172a; height: 440px; border-color: var(--card-border) !important;">
+                                <div class="position-relative rounded-3 overflow-hidden border shadow-sm project-preview-frame" style="background: #0f172a; border-color: var(--card-border) !important;">
                                     <iframe 
                                         id="liveEmbedFrame_{{ proj.id }}"
                                         src="{{ proj.live_url }}" 
+                                        loading="lazy"
                                         width="100%" 
                                         height="100%" 
                                         frameborder="0" 
@@ -2785,6 +2902,17 @@
                             </div>
                         </div>
                         {% endif %}
+
+                        <!-- Mobile & Laptop Bottom Project Stepper (Prev / Next without scrolling up) -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 mt-2 border-top" style="border-color: var(--card-border) !important;">
+                            <button type="button" class="btn btn-sm btn-outline-secondary font-mono rounded-pill px-3 py-1" onclick="stepProjectTab(-1)">
+                                <i class="bi bi-arrow-left me-1"></i> Previous Project
+                            </button>
+                            <span class="small font-mono" style="color: var(--text-dim);">Project {{ loop.index }} of {{ user.projects|length }}</span>
+                            <button type="button" class="btn btn-sm btn-outline-info font-mono rounded-pill px-3 py-1" onclick="stepProjectTab(1)">
+                                Next Project <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
 
                     </div>
                     {% endfor %}
@@ -4250,6 +4378,28 @@
         if (btn) {
             var tab = bootstrap.Tab.getOrCreateInstance(btn);
             tab.show();
+            try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch(e) {}
+        }
+        var mobSelect = document.getElementById('mobileProjectSelect');
+        if (mobSelect && mobSelect.value !== projId) {
+            mobSelect.value = projId;
+        }
+    }
+
+    function stepProjectTab(delta) {
+        var btns = Array.prototype.slice.call(document.querySelectorAll('#projectNavTabs button[id^="tab-btn-"]'));
+        if (!btns.length) return;
+        var activeIdx = btns.findIndex(function(b) { return b.classList.contains('active'); });
+        if (activeIdx < 0) activeIdx = 0;
+        var nextIdx = (activeIdx + delta + btns.length) % btns.length;
+        var nextId = btns[nextIdx].id.replace('tab-btn-', '');
+        onProjectTabChange(nextId);
+        var topAnchor = document.getElementById('projectContentTop');
+        if (topAnchor) {
+            var navbar = document.querySelector('.gov-navbar');
+            var navHeight = navbar ? navbar.offsetHeight : 48;
+            var y = topAnchor.getBoundingClientRect().top + window.pageYOffset - navHeight - 16;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
         }
     }
 
