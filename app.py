@@ -1440,7 +1440,7 @@ def admin_resumes():
     resumes_pag["pages"] = _build_page_range(resumes_pag["page"], resumes_pag["total_pages"])
 
     is_super_admin = g.current_user.get("role") == "super_admin"
-    u_sort, u_dir = _parse_sort_args("u", {"id", "username", "email", "role", "last_login_at"}, default_sort="id", default_dir="asc")
+    u_sort, u_dir = _parse_sort_args("u", {"id", "username", "email", "role", "last_login_at"}, default_sort="id", default_dir="desc")
     l_sort, l_dir = _parse_sort_args("l", {"id", "created_at", "username", "action"}, default_sort="id", default_dir="desc")
     if is_super_admin:
         u_page, u_per_page = _parse_pagination_args("users")
@@ -1498,10 +1498,10 @@ def admin_resumes():
             cleaned["_anchor"] = _anchor
         return url_for("admin_resumes", **cleaned)
 
-    def sort_url(prefix: str, col_key: str, default_dir: str = "asc", _anchor=None):
+    def sort_url(prefix: str, col_key: str, default_dir: str = "desc", _anchor=None):
         cur_map = {"r": (r_sort, r_dir, "resumes_page"), "u": (u_sort, u_dir, "users_page"), "l": (l_sort, l_dir, "logs_page")}
         cur_sort, cur_dir, page_key = cur_map[prefix]
-        next_dir = ("desc" if cur_dir == "asc" else "asc") if cur_sort == col_key else default_dir
+        next_dir = ("asc" if cur_dir == "desc" else "desc") if cur_sort == col_key else default_dir
         return page_url(_anchor=_anchor, **{f"{prefix}_sort": col_key, f"{prefix}_dir": next_dir, page_key: 1})
 
     return render_template(
@@ -2158,13 +2158,90 @@ def api_analytics_track():
 def admin_analytics():
     page_filter = (request.args.get("page") or "all").strip()
     search_q = (request.args.get("q") or "").strip()
-    analytics_data = db.get_analytics_dashboard_data(page_filter=page_filter, search_q=search_q)
+    max_text_len = _safe_int(request.args.get("max_len"), 45, 20, 200)
+    p_sort, p_dir = _parse_sort_args(
+        "p",
+        {"page_path", "page_label", "views_count", "total_seconds", "avg_seconds", "share_pct", "items_tracked", "last_visited_at"},
+        default_sort="views_count",
+        default_dir="desc",
+    )
+    i_sort, i_dir = _parse_sort_args(
+        "i",
+        {"page_path", "item_label", "item_key", "views_count", "total_seconds", "avg_seconds", "last_visited_at"},
+        default_sort="total_seconds",
+        default_dir="desc",
+    )
+    analytics_data = db.get_analytics_dashboard_data(
+        page_filter=page_filter,
+        search_q=search_q,
+        p_sort=p_sort,
+        p_dir=p_dir,
+        i_sort=i_sort,
+        i_dir=i_dir,
+    )
+
+    items_all = analytics_data.get("items", [])
+    i_page, i_per_page = _parse_pagination_args("items", default_per_page=10)
+    total_items = len(items_all)
+    total_pages = max(1, (total_items + i_per_page - 1) // i_per_page)
+    if i_page > total_pages:
+        i_page = total_pages
+    offset = (i_page - 1) * i_per_page
+    paged_items = items_all[offset: offset + i_per_page]
+    items_pag = {
+        "items": paged_items,
+        "page": i_page,
+        "per_page": i_per_page,
+        "total": total_items,
+        "total_pages": total_pages,
+        "has_prev": i_page > 1,
+        "has_next": i_page < total_pages,
+        "start_idx": (offset + 1) if total_items > 0 and paged_items else 0,
+        "end_idx": (offset + len(paged_items)) if total_items > 0 and paged_items else 0,
+        "pages": _build_page_range(i_page, total_pages),
+    }
+
+    base_args = {
+        "page": page_filter if page_filter != "all" else None,
+        "q": search_q or None,
+        "max_len": max_text_len if max_text_len != 45 else None,
+        "p_sort": p_sort,
+        "p_dir": p_dir,
+        "i_sort": i_sort,
+        "i_dir": i_dir,
+        "items_page": items_pag["page"],
+        "items_per_page": items_pag["per_page"],
+    }
+
+    def page_url(_anchor=None, **overrides):
+        merged = {**base_args, **overrides}
+        cleaned = {k: v for k, v in merged.items() if v not in ("", None)}
+        if _anchor:
+            cleaned["_anchor"] = _anchor
+        return url_for("admin_analytics", **cleaned)
+
+    def sort_url(prefix: str, col_key: str, default_dir: str = "desc", _anchor=None):
+        if prefix == "p":
+            next_dir = ("asc" if p_dir == "desc" else "desc") if p_sort == col_key else default_dir
+            return page_url(_anchor=_anchor or "pages-analytics", p_sort=col_key, p_dir=next_dir)
+        next_dir = ("asc" if i_dir == "desc" else "desc") if i_sort == col_key else default_dir
+        return page_url(_anchor=_anchor or "items-breakdown", i_sort=col_key, i_dir=next_dir, items_page=1)
+
     return render_template(
         "admin_analytics.html",
         current_user=g.current_user,
         analytics=analytics_data,
+        items_pag=items_pag,
+        per_page_options=PER_PAGE_OPTIONS,
         page_filter=page_filter,
         search_q=search_q,
+        max_text_len=max_text_len,
+        p_sort=p_sort,
+        p_dir=p_dir,
+        i_sort=i_sort,
+        i_dir=i_dir,
+        page_url=page_url,
+        sort_url=sort_url,
     )
 
 
@@ -2179,12 +2256,21 @@ def admin_chat_communications():
         channel = "all"
     status_filter = (request.args.get("status") or "all").strip().lower()
     q = (request.args.get("q") or "").strip()
+    max_text_len = _safe_int(request.args.get("max_len"), 45, 20, 200)
+    c_sort, c_dir = _parse_sort_args(
+        "c",
+        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms"},
+        default_sort="id",
+        default_dir="desc",
+    )
 
     c_page, c_per_page = _parse_pagination_args("comms", default_per_page=10)
     comms_pag = db.list_chat_communications_paginated(
         channel=channel,
         search_q=q,
         status_filter=status_filter,
+        sort_by=c_sort,
+        sort_dir=c_dir,
         page=c_page,
         per_page=c_per_page,
     )
@@ -2195,6 +2281,9 @@ def admin_chat_communications():
         "channel": channel if channel != "all" else None,
         "status": status_filter if status_filter != "all" else None,
         "q": q or None,
+        "max_len": max_text_len if max_text_len != 45 else None,
+        "c_sort": c_sort,
+        "c_dir": c_dir,
         "comms_page": comms_pag["page"],
         "comms_per_page": comms_pag["per_page"],
     }
@@ -2206,6 +2295,10 @@ def admin_chat_communications():
             cleaned["_anchor"] = _anchor
         return url_for("admin_chat_communications", **cleaned)
 
+    def sort_url(col_key: str, default_dir: str = "desc", _anchor="comms-table-section"):
+        next_dir = ("asc" if c_dir == "desc" else "desc") if c_sort == col_key else default_dir
+        return page_url(_anchor=_anchor, c_sort=col_key, c_dir=next_dir, comms_page=1)
+
     return render_template(
         "admin_chat_communications.html",
         current_user=g.current_user,
@@ -2215,9 +2308,13 @@ def admin_chat_communications():
         channel=channel,
         status_filter=status_filter,
         search_q=q,
+        max_text_len=max_text_len,
+        c_sort=c_sort,
+        c_dir=c_dir,
         per_page_options=PER_PAGE_OPTIONS,
         channel_labels=db.CHAT_CHANNEL_LABELS,
         page_url=page_url,
+        sort_url=sort_url,
     )
 
 
@@ -2229,11 +2326,19 @@ def admin_chat_communications_export():
         channel = "all"
     status_filter = (request.args.get("status") or "all").strip().lower()
     q = (request.args.get("q") or "").strip()
+    c_sort, c_dir = _parse_sort_args(
+        "c",
+        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms"},
+        default_sort="id",
+        default_dir="desc",
+    )
 
     rows = db.list_chat_communications(
         channel=channel,
         search_q=q,
         status_filter=status_filter,
+        sort_by=c_sort,
+        sort_dir=c_dir,
     )
 
     headers = [

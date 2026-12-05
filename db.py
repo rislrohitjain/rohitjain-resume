@@ -649,10 +649,10 @@ def list_users_paginated(
     page: int = 1,
     per_page: int = 10,
     sort_by: str = "id",
-    sort_dir: str = "asc",
+    sort_dir: str = "desc",
 ) -> Dict[str, Any]:
-    """Return paginated user accounts with whitelisted sorting."""
-    order_sql = _build_order_by(sort_by, sort_dir, _USER_SORT_MAP, default_col="id", default_dir="asc", tie_breaker="id ASC")
+    """Return paginated user accounts with whitelisted sorting (newest first by default)."""
+    order_sql = _build_order_by(sort_by, sort_dir, _USER_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="id DESC")
     return _paginate_query(
         from_where_sql="FROM users",
         select_cols="id, username, email, full_name, role, is_active, created_at, last_login_at",
@@ -1296,7 +1296,30 @@ def get_visitor_counter_summary() -> Dict[str, Any]:
         return {"unique_visitors": 0, "total_page_views": 0}
 
 
-def get_analytics_dashboard_data(page_filter: str = "all", search_q: str = "") -> Dict[str, Any]:
+def _sort_dict_rows(rows: List[Dict[str, Any]], sort_by: str, sort_dir: str, numeric_keys: set, default_key: str) -> List[Dict[str, Any]]:
+    key = sort_by if rows and sort_by in rows[0] else default_key
+    reverse = (sort_dir or "desc").strip().lower() != "asc"
+
+    def sort_key(row: Dict[str, Any]):
+        val = row.get(key)
+        if key in numeric_keys:
+            try:
+                return float(val or 0)
+            except (TypeError, ValueError):
+                return 0.0
+        return str(val or "").lower()
+
+    return sorted(rows, key=sort_key, reverse=reverse)
+
+
+def get_analytics_dashboard_data(
+    page_filter: str = "all",
+    search_q: str = "",
+    p_sort: str = "views_count",
+    p_dir: str = "desc",
+    i_sort: str = "total_seconds",
+    i_dir: str = "desc",
+) -> Dict[str, Any]:
     conn = get_db_connection()
     try:
         with conn:
@@ -1386,6 +1409,11 @@ def get_analytics_dashboard_data(page_filter: str = "all", search_q: str = "") -
                 page_options = sorted({p["page_path"] for p in raw_pages} | {it["page_path"] for it in all_items})
                 avg_per_visit = round(total_page_seconds / total_page_views, 1) if total_page_views > 0 else 0.0
 
+                page_num_keys = {"views_count", "total_seconds", "avg_seconds", "share_pct", "items_tracked"}
+                item_num_keys = {"views_count", "total_seconds", "avg_seconds"}
+                pages_sorted = _sort_dict_rows(pages_out, p_sort, p_dir, page_num_keys, "views_count")
+                items_sorted = _sort_dict_rows(items_out, i_sort, i_dir, item_num_keys, "total_seconds")
+
                 return {
                     "summary": {
                         "unique_visitors": unique_visitors,
@@ -1394,11 +1422,11 @@ def get_analytics_dashboard_data(page_filter: str = "all", search_q: str = "") -
                         "total_time_formatted": _format_duration_human(total_page_seconds),
                         "avg_seconds_per_view": avg_per_visit,
                         "avg_time_formatted": _format_duration_human(int(round(avg_per_visit))),
-                        "tracked_pages_count": len(pages_out),
+                        "tracked_pages_count": len(pages_sorted),
                         "tracked_items_count": len(all_items),
                     },
-                    "pages": pages_out,
-                    "items": items_out,
+                    "pages": pages_sorted,
+                    "items": items_sorted,
                     "page_options": page_options,
                 }
     finally:
@@ -1557,10 +1585,24 @@ def _format_chat_comm_row(row: Dict[str, Any]) -> Dict[str, Any]:
     return item
 
 
+_CHAT_COMM_SORT_MAP: Dict[str, str] = {
+    "id": "id",
+    "created_at": "created_at",
+    "channel": "LOWER(COALESCE(channel, ''))",
+    "source_mode": "LOWER(COALESCE(source_mode, ''))",
+    "provider": "LOWER(COALESCE(provider, ''))",
+    "model_name": "LOWER(COALESCE(model_name, ''))",
+    "status": "LOWER(COALESCE(status, ''))",
+    "latency_ms": "latency_ms",
+}
+
+
 def list_chat_communications_paginated(
     channel: str = "all",
     search_q: str = "",
     status_filter: str = "all",
+    sort_by: str = "id",
+    sort_dir: str = "desc",
     page: int = 1,
     per_page: int = 10,
 ) -> Dict[str, Any]:
@@ -1574,13 +1616,14 @@ def list_chat_communications_paginated(
         conn.close()
 
     where_sql, params = _build_chat_comms_where(channel=channel, search_q=search_q, status_filter=status_filter)
+    order_sql = _build_order_by(sort_by, sort_dir, _CHAT_COMM_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="id DESC")
     pag = _paginate_query(
         from_where_sql=f"FROM chat_communications {where_sql}",
         select_cols=(
             "id, channel, session_id, visitor_token, provider, model_name, source_mode, "
             "user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at"
         ),
-        order_by_sql="id DESC",
+        order_by_sql=order_sql,
         params=params,
         page=page,
         per_page=per_page,
@@ -1593,9 +1636,12 @@ def list_chat_communications(
     channel: str = "all",
     search_q: str = "",
     status_filter: str = "all",
+    sort_by: str = "id",
+    sort_dir: str = "desc",
 ) -> List[Dict[str, Any]]:
-    """Return all matching chat communication logs ordered newest first for Excel export."""
+    """Return all matching chat communication logs sorted via whitelisted column map for Excel export."""
     where_sql, params = _build_chat_comms_where(channel=channel, search_q=search_q, status_filter=status_filter)
+    order_sql = _build_order_by(sort_by, sort_dir, _CHAT_COMM_SORT_MAP, default_col="id", default_dir="desc", tie_breaker="id DESC")
     conn = get_db_connection()
     try:
         with conn:
@@ -1607,7 +1653,7 @@ def list_chat_communications(
                            user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at
                     FROM chat_communications
                     {where_sql}
-                    ORDER BY id DESC;
+                    ORDER BY {order_sql};
                     """,
                     params,
                 )

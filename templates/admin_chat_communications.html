@@ -17,9 +17,14 @@
         .kpi-card:hover { transform: translateY(-2px); border-color: #0056B3; box-shadow: 0 6px 14px rgba(12, 35, 64, 0.12); color: inherit; }
         .kpi-card.active { border: 2px solid #0056B3; background: #F0F7FF; }
         .channel-tab { border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
-        .table th { background: #0C2340; color: #FFFFFF; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
-        .table td { font-size: 0.83rem; vertical-align: top; }
-        .msg-preview { max-width: 300px; white-space: pre-wrap; word-break: break-word; }
+        .admin-table-wrap { max-height: 500px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; }
+        .admin-table-wrap thead th { position: sticky; top: 0; z-index: 3; background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+        .table th { background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+        .table td { font-size: 0.82rem; vertical-align: middle; white-space: nowrap; }
+        .sort-th-link { color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .sort-th-link:hover { color: #FDBA74; }
+        .one-line-cell { display: inline-block; max-width: var(--cell-max-w, 220px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+        .scroll-pulse { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); border-color: #2563EB; transition: box-shadow 0.4s ease; }
     </style>
 </head>
 <body>
@@ -107,36 +112,58 @@
         </div>
     </div>
 
-    <!-- Channel Quick Switcher Pills + Search + Excel Export Bar -->
+    {% macro render_one_line(val, extra_cls='', width_px=220) %}
+        {% set txt = (val or '')|string %}
+        {% if txt %}
+        <span class="one-line-cell {{ extra_cls }}" style="--cell-max-w: {{ width_px }}px;" title="{{ txt }}">{{ txt[:max_text_len] ~ '...' if txt|length > max_text_len else txt }}</span>
+        {% else %}
+        <span class="text-muted">&mdash;</span>
+        {% endif %}
+    {% endmacro %}
+
+    {% macro render_sort_th(label, col_key) %}
+    <th>
+        <a href="{{ sort_url(col_key, 'desc', 'comms-table-section') }}" class="sort-th-link" title="Sort by {{ label }}">
+            <span>{{ label }}</span>
+            {% if c_sort == col_key %}
+                <i class="bi {{ 'bi-sort-up text-warning' if c_dir == 'asc' else 'bi-sort-down text-warning' }}"></i>
+            {% else %}
+                <i class="bi bi-arrow-down-up opacity-50" style="font-size: 0.7rem;"></i>
+            {% endif %}
+        </a>
+    </th>
+    {% endmacro %}
+
+    <!-- Channel Quick Switcher Pills + Search + Sort + Excel Export Bar -->
     <div class="admin-card p-3 p-md-4 mb-4">
         <div class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom">
-            <a href="{{ page_url(channel=None, comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+            <a href="{{ page_url(_anchor='comms-table-section', channel=None, comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">
                 All Channels ({{ summary.total }})
             </a>
-            <a href="{{ page_url(channel='ollama_llm', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'ollama_llm' %}btn-success{% else %}btn-outline-success{% endif %}">
+            <a href="{{ page_url(_anchor='comms-table-section', channel='ollama_llm', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'ollama_llm' %}btn-success{% else %}btn-outline-success{% endif %}">
                 <i class="bi bi-cpu me-1"></i> 1. Ollama LLM ({{ summary.ollama_llm }})
             </a>
-            <a href="{{ page_url(channel='webllm_upload_resume', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'webllm_upload_resume' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
+            <a href="{{ page_url(_anchor='comms-table-section', channel='webllm_upload_resume', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'webllm_upload_resume' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
                 <i class="bi bi-file-earmark-arrow-up me-1"></i> 2. WebLLM Upload Resume ({{ summary.webllm_upload_resume }})
             </a>
-            <a href="{{ page_url(channel='webllm_chat_support', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'webllm_chat_support' %}btn-info text-dark{% else %}btn-outline-info text-dark{% endif %}">
+            <a href="{{ page_url(_anchor='comms-table-section', channel='webllm_chat_support', comms_page=1) }}" class="btn btn-sm channel-tab font-mono {% if channel == 'webllm_chat_support' %}btn-info text-dark{% else %}btn-outline-info text-dark{% endif %}">
                 <i class="bi bi-gpu-card me-1"></i> 3. WebLLM Chat Support ({{ summary.webllm_chat_support }})
             </a>
         </div>
 
-        <form method="GET" action="{{ url_for('admin_chat_communications') }}" class="row g-2 align-items-end">
+        <form method="GET" action="{{ url_for('admin_chat_communications') }}#comms-table-section" class="row g-2 align-items-end">
             <input type="hidden" name="comms_page" value="1">
             <input type="hidden" name="comms_per_page" value="{{ comms_pag.per_page }}">
-            <div class="col-md-3">
+            <div class="col-lg-2 col-md-4 col-6">
                 <label class="form-label small font-mono fw-bold mb-1">Channel</label>
                 <select name="channel" class="form-select form-select-sm font-mono">
                     <option value="all" {% if channel == 'all' %}selected{% endif %}>All Channels</option>
-                    <option value="ollama_llm" {% if channel == 'ollama_llm' %}selected{% endif %}>1. Ollama LLM (Ask Rohit AI)</option>
-                    <option value="webllm_upload_resume" {% if channel == 'webllm_upload_resume' %}selected{% endif %}>2. WebLLM (Upload Resume)</option>
-                    <option value="webllm_chat_support" {% if channel == 'webllm_chat_support' %}selected{% endif %}>3. WebLLM (Chat Support)</option>
+                    <option value="ollama_llm" {% if channel == 'ollama_llm' %}selected{% endif %}>1. Ollama LLM</option>
+                    <option value="webllm_upload_resume" {% if channel == 'webllm_upload_resume' %}selected{% endif %}>2. WebLLM Resume</option>
+                    <option value="webllm_chat_support" {% if channel == 'webllm_chat_support' %}selected{% endif %}>3. WebLLM Support</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-lg-2 col-md-4 col-6">
                 <label class="form-label small font-mono fw-bold mb-1">Status</label>
                 <select name="status" class="form-select form-select-sm font-mono">
                     <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
@@ -149,16 +176,46 @@
                     <option value="error" {% if status_filter == 'error' %}selected{% endif %}>error</option>
                 </select>
             </div>
-            <div class="col-md-4">
-                <label class="form-label small font-mono fw-bold mb-1">Search Messages, Models or Session ID</label>
+            <div class="col-lg-3 col-md-4">
+                <label class="form-label small font-mono fw-bold mb-1">Search Prompt, Reply, Model or SID</label>
                 <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm font-mono" placeholder="Search prompt, reply, model, session...">
             </div>
-            <div class="col-md-3 d-flex flex-wrap gap-2 justify-content-md-end">
-                <button type="submit" class="btn btn-sm btn-primary font-mono">
-                    <i class="bi bi-search me-1"></i> Filter
-                </button>
-                <a href="{{ url_for('admin_chat_communications') }}" class="btn btn-sm btn-outline-secondary font-mono">Reset</a>
-                <a href="{{ url_for('admin_chat_communications_export', channel=channel, status=status_filter, q=search_q) }}" class="btn btn-sm btn-success fw-bold font-mono">
+            <div class="col-lg-2 col-md-4 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Sort By</label>
+                <select name="c_sort" class="form-select form-select-sm font-mono">
+                    <option value="id" {% if c_sort == 'id' %}selected{% endif %}>ID</option>
+                    <option value="created_at" {% if c_sort == 'created_at' %}selected{% endif %}>Time</option>
+                    <option value="latency_ms" {% if c_sort == 'latency_ms' %}selected{% endif %}>Latency (ms)</option>
+                    <option value="channel" {% if c_sort == 'channel' %}selected{% endif %}>Channel</option>
+                    <option value="model_name" {% if c_sort == 'model_name' %}selected{% endif %}>Model</option>
+                    <option value="provider" {% if c_sort == 'provider' %}selected{% endif %}>Provider</option>
+                    <option value="status" {% if c_sort == 'status' %}selected{% endif %}>Status</option>
+                </select>
+            </div>
+            <div class="col-lg-1 col-md-4 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Order</label>
+                <select name="c_dir" class="form-select form-select-sm font-mono">
+                    <option value="desc" {% if c_dir == 'desc' %}selected{% endif %}>Desc</option>
+                    <option value="asc" {% if c_dir == 'asc' %}selected{% endif %}>Asc</option>
+                </select>
+            </div>
+            <div class="col-lg-1 col-md-4 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Max Chars</label>
+                <select name="max_len" class="form-select form-select-sm font-mono" onchange="this.form.submit()">
+                    {% for cap in [30, 45, 60, 90, 120] %}
+                    <option value="{{ cap }}" {% if max_text_len == cap %}selected{% endif %}>{{ cap }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 justify-content-between align-items-center pt-1">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button type="submit" class="btn btn-sm btn-primary font-mono">
+                        <i class="bi bi-funnel-fill me-1"></i> Apply Filters &amp; Sort
+                    </button>
+                    <a href="{{ url_for('admin_chat_communications') }}#comms-table-section" class="btn btn-sm btn-outline-secondary font-mono">Reset</a>
+                    <span class="small font-mono text-muted">1-line limit: <strong>{{ max_text_len }} chars</strong></span>
+                </div>
+                <a href="{{ url_for('admin_chat_communications_export', channel=channel, status=status_filter, q=search_q, c_sort=c_sort, c_dir=c_dir) }}" class="btn btn-sm btn-success fw-bold font-mono">
                     <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel (.xlsx)
                 </a>
             </div>
@@ -177,23 +234,34 @@
             </h5>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="small font-mono text-muted">Showing {{ comms_pag.start_idx }}&ndash;{{ comms_pag.end_idx }} of {{ comms_pag.total }} log(s)</span>
-                <a href="{{ url_for('admin_chat_communications_export', channel=channel, status=status_filter, q=search_q) }}" class="btn btn-sm btn-outline-success fw-bold font-mono">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Comms Table Scroll Controls">
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('commsTableWrap', -280)">&laquo; Left</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('commsTableWrap', 280)">Right &raquo;</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableTop('commsTableWrap')">Top &uarr;</button>
+                </div>
+                <button type="button" id="autoScrollToggleBtn" class="btn btn-sm btn-outline-primary font-mono" onclick="toggleCommsAutoScroll()">
+                    <i class="bi bi-arrow-down-up me-1"></i>Auto-Scroll: ON
+                </button>
+                <a href="{{ url_for('admin_chat_communications_export', channel=channel, status=status_filter, q=search_q, c_sort=c_sort, c_dir=c_dir) }}" class="btn btn-sm btn-outline-success fw-bold font-mono">
                     <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
                 </a>
             </div>
         </div>
 
-        <div class="table-responsive">
+        <div id="commsTableWrap" class="table-responsive admin-table-wrap">
             <table class="table table-bordered table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Time</th>
-                        <th>Channel &amp; Mode</th>
-                        <th>Model &amp; Provider</th>
-                        <th>User Input / Prompt</th>
-                        <th>AI Reply / Result</th>
-                        <th>Status &amp; Latency</th>
+                        {{ render_sort_th('ID', 'id') }}
+                        {{ render_sort_th('Time', 'created_at') }}
+                        {{ render_sort_th('Channel', 'channel') }}
+                        {{ render_sort_th('Model', 'model_name') }}
+                        {{ render_sort_th('Provider', 'provider') }}
+                        <th>User Input / Prompt (1-Line)</th>
+                        <th>AI Reply / Result (1-Line)</th>
+                        {{ render_sort_th('Status', 'status') }}
+                        {{ render_sort_th('Latency', 'latency_ms') }}
+                        <th>Session / IP</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -201,10 +269,7 @@
                     {% for item in comms %}
                     <tr>
                         <td class="font-mono fw-bold">#{{ item.id }}</td>
-                        <td class="small font-mono text-nowrap text-muted">
-                            {{ item.created_at.strftime('%Y-%m-%d') if item.created_at else '' }}<br>
-                            {{ item.created_at.strftime('%H:%M:%S') if item.created_at else '' }}
-                        </td>
+                        <td class="small font-mono text-muted">{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') if item.created_at else '' }}</td>
                         <td>
                             {% if item.channel == 'ollama_llm' %}
                             <span class="badge bg-success font-mono">1. Ollama LLM</span>
@@ -213,24 +278,13 @@
                             {% else %}
                             <span class="badge bg-info text-dark font-mono">3. WebLLM Chat Support</span>
                             {% endif %}
-                            <div class="small font-mono text-muted mt-1">{{ item.source_mode }}</div>
-                            {% if item.session_id %}
-                            <div class="small font-mono text-secondary text-truncate" style="max-width: 145px;" title="Session: {{ item.session_id }}">
-                                sid: {{ item.session_id }}
-                            </div>
-                            {% endif %}
+                            <span class="badge bg-light text-dark border font-mono ms-1">{{ item.source_mode }}</span>
                         </td>
+                        <td class="font-mono small fw-bold text-primary">{{ render_one_line(item.model_name or '--', '', 170) }}</td>
+                        <td class="font-mono small"><span class="badge bg-light text-dark border">{{ item.provider or '--' }}</span></td>
+                        <td class="small">{{ render_one_line(item.user_message, '', 220) }}</td>
+                        <td class="small text-dark">{{ render_one_line(item.assistant_reply, '', 230) }}</td>
                         <td class="font-mono small">
-                            <div class="fw-bold text-primary text-break" style="max-width: 190px;">{{ item.model_name or '--' }}</div>
-                            <span class="badge bg-light text-dark border mt-1">{{ item.provider or '--' }}</span>
-                        </td>
-                        <td>
-                            <div class="msg-preview small">{{ item.user_message[:240] }}{% if item.user_message|length > 240 %}...{% endif %}</div>
-                        </td>
-                        <td>
-                            <div class="msg-preview small text-dark">{{ item.assistant_reply[:280] }}{% if item.assistant_reply|length > 280 %}...{% endif %}</div>
-                        </td>
-                        <td class="font-mono small text-nowrap">
                             {% if item.status in ('success', 'saved') %}
                             <span class="badge bg-success">{{ item.status }}</span>
                             {% elif item.status in ('blocked_pricing', 'needs_manual') %}
@@ -240,11 +294,9 @@
                             {% else %}
                             <span class="badge bg-secondary">{{ item.status }}</span>
                             {% endif %}
-                            <div class="text-muted mt-1">{{ item.latency_ms }} ms</div>
-                            {% if item.client_ip %}
-                            <div class="text-secondary" style="font-size: 0.7rem;">{{ item.client_ip }}</div>
-                            {% endif %}
                         </td>
+                        <td class="font-mono small text-muted">{{ item.latency_ms }} ms</td>
+                        <td class="font-mono small text-secondary">{{ render_one_line((item.session_id or '--') ~ (' | ' ~ item.client_ip if item.client_ip else ''), '', 160) }}</td>
                         <td class="text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-primary font-mono" data-bs-toggle="modal" data-bs-target="#viewCommModal{{ item.id }}" title="View Full Details">
                                 <i class="bi bi-eye"></i> View
@@ -295,7 +347,7 @@
                     </div>
                     {% else %}
                     <tr>
-                        <td colspan="8" class="text-center py-4 text-muted font-mono">
+                        <td colspan="11" class="text-center py-4 text-muted font-mono">
                             No chat communication records match your current filter yet.
                         </td>
                     </tr>
@@ -311,11 +363,14 @@
                     Showing {{ comms_pag.start_idx }}&ndash;{{ comms_pag.end_idx }} of {{ comms_pag.total }} log(s)
                     (Page {{ comms_pag.page }} of {{ comms_pag.total_pages }})
                 </span>
-                <form method="GET" action="{{ url_for('admin_chat_communications') }}" class="d-inline-flex align-items-center gap-1">
+                <form method="GET" action="{{ url_for('admin_chat_communications') }}#comms-table-section" class="d-inline-flex align-items-center gap-1">
                     <input type="hidden" name="comms_page" value="1">
                     {% if channel != 'all' %}<input type="hidden" name="channel" value="{{ channel }}">{% endif %}
                     {% if status_filter != 'all' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
                     {% if search_q %}<input type="hidden" name="q" value="{{ search_q }}">{% endif %}
+                    {% if max_text_len != 45 %}<input type="hidden" name="max_len" value="{{ max_text_len }}">{% endif %}
+                    <input type="hidden" name="c_sort" value="{{ c_sort }}">
+                    <input type="hidden" name="c_dir" value="{{ c_dir }}">
                     <label class="small font-mono text-muted mb-0" for="select-comms-per-page">Rows:</label>
                     <select id="select-comms-per-page" name="comms_per_page" class="form-select form-select-sm font-mono py-0" style="width: auto;" onchange="this.form.submit()">
                         {% for opt in per_page_options %}
@@ -328,19 +383,19 @@
             <nav aria-label="Chat communications pagination">
                 <ul class="pagination pagination-sm mb-0 font-mono">
                     <li class="page-item {% if not comms_pag.has_prev %}disabled{% endif %}">
-                        <a class="page-link" href="{{ page_url(comms_page=comms_pag.page - 1) if comms_pag.has_prev else '#' }}" aria-label="Previous">&laquo;</a>
+                        <a class="page-link" href="{{ page_url(_anchor='comms-table-section', comms_page=comms_pag.page - 1) if comms_pag.has_prev else '#' }}" aria-label="Previous">&laquo;</a>
                     </li>
                     {% for p in comms_pag.pages %}
                         {% if p is none %}
                         <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
                         {% else %}
                         <li class="page-item {% if p == comms_pag.page %}active{% endif %}">
-                            <a class="page-link" href="{{ page_url(comms_page=p) }}">{{ p }}</a>
+                            <a class="page-link" href="{{ page_url(_anchor='comms-table-section', comms_page=p) }}">{{ p }}</a>
                         </li>
                         {% endif %}
                     {% endfor %}
                     <li class="page-item {% if not comms_pag.has_next %}disabled{% endif %}">
-                        <a class="page-link" href="{{ page_url(comms_page=comms_pag.page + 1) if comms_pag.has_next else '#' }}" aria-label="Next">&raquo;</a>
+                        <a class="page-link" href="{{ page_url(_anchor='comms-table-section', comms_page=comms_pag.page + 1) if comms_pag.has_next else '#' }}" aria-label="Next">&raquo;</a>
                     </li>
                 </ul>
             </nav>
@@ -350,5 +405,38 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const COMMS_AUTOSCROLL_KEY = 'rohit_admin_comms_autoscroll_v1';
+    function isCommsAutoScroll() {
+        try { return localStorage.getItem(COMMS_AUTOSCROLL_KEY) !== '0'; } catch (_) { return true; }
+    }
+    function updateAutoScrollBtn() {
+        const btn = document.getElementById('autoScrollToggleBtn');
+        if (!btn) return;
+        const on = isCommsAutoScroll();
+        btn.className = 'btn btn-sm font-mono ' + (on ? 'btn-primary' : 'btn-outline-secondary');
+        btn.innerHTML = `<i class="bi bi-arrow-down-up me-1"></i>Auto-Scroll: ${on ? 'ON' : 'OFF'}`;
+    }
+    window.toggleCommsAutoScroll = function() {
+        try { localStorage.setItem(COMMS_AUTOSCROLL_KEY, isCommsAutoScroll() ? '0' : '1'); } catch (_) {}
+        updateAutoScrollBtn();
+    };
+    window.scrollTableHoriz = function(id, px) { const e = document.getElementById(id); if (e) e.scrollBy({ left: px, behavior: 'smooth' }); };
+    window.scrollTableTop = function(id) { const e = document.getElementById(id); if (e) e.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); };
+    document.addEventListener('DOMContentLoaded', function() {
+        updateAutoScrollBtn();
+        if (!isCommsAutoScroll()) return;
+        const params = new URLSearchParams(window.location.search);
+        const hasAction = window.location.hash || params.has('channel') || params.has('status') || params.has('q') || params.has('c_sort') || params.has('c_dir') || params.has('comms_page') || params.has('comms_per_page') || params.has('max_len');
+        const el = document.getElementById('comms-table-section');
+        if (hasAction && el) {
+            setTimeout(() => {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el.classList.add('scroll-pulse');
+                setTimeout(() => el.classList.remove('scroll-pulse'), 1400);
+            }, 80);
+        }
+    });
+</script>
 </body>
 </html>

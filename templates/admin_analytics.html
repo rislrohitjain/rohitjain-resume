@@ -13,8 +13,14 @@
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .admin-nav { background: #0C2340; color: #FFFFFF; border-bottom: 3px solid #F37021; }
         .admin-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.06); }
-        .table th { background: #0C2340; color: #FFFFFF; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
-        .table td { font-size: 0.84rem; vertical-align: middle; }
+        .admin-table-wrap { max-height: 460px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; }
+        .admin-table-wrap thead th { position: sticky; top: 0; z-index: 3; background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+        .table th { background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+        .table td { font-size: 0.82rem; vertical-align: middle; white-space: nowrap; }
+        .sort-th-link { color: #FFFFFF; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .sort-th-link:hover { color: #FDBA74; }
+        .one-line-cell { display: inline-block; max-width: var(--cell-max-w, 200px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+        .scroll-pulse { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); border-color: #2563EB; transition: box-shadow 0.4s ease; }
         .share-bar-track { height: 7px; border-radius: 999px; background: #E2E8F0; overflow: hidden; min-width: 80px; }
         .share-bar-fill { height: 100%; background: linear-gradient(90deg, #0284C7, #10B981); }
     </style>
@@ -83,42 +89,74 @@
         </div>
     </div>
 
+    {% macro render_one_line(val, extra_cls='', width_px=200) %}
+        {% set txt = (val or '')|string %}
+        {% if txt %}
+        <span class="one-line-cell {{ extra_cls }}" style="--cell-max-w: {{ width_px }}px;" title="{{ txt }}">{{ txt[:max_text_len] ~ '...' if txt|length > max_text_len else txt }}</span>
+        {% else %}
+        <span class="text-muted">&mdash;</span>
+        {% endif %}
+    {% endmacro %}
+
+    {% macro render_sort_th(label, prefix, col_key, cur_sort, cur_dir, th_cls='', anchor='pages-analytics') %}
+    <th class="{{ th_cls }}">
+        <a href="{{ sort_url(prefix, col_key, 'desc', anchor) }}" class="sort-th-link" title="Sort by {{ label }}">
+            <span>{{ label }}</span>
+            {% if cur_sort == col_key %}
+                <i class="bi {{ 'bi-sort-up text-warning' if cur_dir == 'asc' else 'bi-sort-down text-warning' }}"></i>
+            {% else %}
+                <i class="bi bi-arrow-down-up opacity-50" style="font-size: 0.7rem;"></i>
+            {% endif %}
+        </a>
+    </th>
+    {% endmacro %}
+
     <!-- Per-Page Analytics Table -->
-    <div class="admin-card p-3 p-md-4 mb-4">
+    <div id="pages-analytics" class="admin-card p-3 p-md-4 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div>
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-globe2 text-primary me-2"></i>Analytics of Each Website Page
                 </h2>
-                <div class="small text-muted">Page views, active dwell time, average engagement duration, and top active item per URL route.</div>
+                <div class="small text-muted">Page views, active dwell time, average engagement duration, and top active item per URL route (sorted <strong>{{ p_sort }} {{ p_dir|upper }}</strong>).</div>
             </div>
-            <a href="{{ url_for('admin_analytics', page=page_filter, q=search_q) }}" class="btn btn-sm btn-outline-secondary font-mono">
-                <i class="bi bi-arrow-clockwise me-1"></i> Refresh Stats
-            </a>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Pages Table Scroll Controls">
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('pagesTableWrap', -260)">&laquo; Left</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('pagesTableWrap', 260)">Right &raquo;</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableTop('pagesTableWrap')">Top &uarr;</button>
+                </div>
+                <button type="button" id="autoScrollToggleBtn" class="btn btn-sm btn-outline-primary font-mono" onclick="toggleAnalyticsAutoScroll()">
+                    <i class="bi bi-arrow-down-up me-1"></i>Auto-Scroll: ON
+                </button>
+                <a href="{{ page_url() }}" class="btn btn-sm btn-outline-secondary font-mono">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh Stats
+                </a>
+            </div>
         </div>
 
-        <div class="table-responsive">
+        <div id="pagesTableWrap" class="table-responsive admin-table-wrap">
             <table class="table table-bordered table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Page URL</th>
-                        <th>Page Title / Label</th>
-                        <th class="text-end">Views</th>
-                        <th class="text-end">Total Time Spent</th>
-                        <th class="text-end">Avg / View</th>
-                        <th>Time Share</th>
-                        <th>Top Item</th>
-                        <th>Last Visited</th>
-                        <th class="text-center">Items</th>
+                        {{ render_sort_th('Page URL', 'p', 'page_path', p_sort, p_dir, '', 'pages-analytics') }}
+                        {{ render_sort_th('Page Title / Label', 'p', 'page_label', p_sort, p_dir, '', 'pages-analytics') }}
+                        {{ render_sort_th('Views', 'p', 'views_count', p_sort, p_dir, 'text-end', 'pages-analytics') }}
+                        {{ render_sort_th('Total Time Spent', 'p', 'total_seconds', p_sort, p_dir, 'text-end', 'pages-analytics') }}
+                        {{ render_sort_th('Avg / View', 'p', 'avg_seconds', p_sort, p_dir, 'text-end', 'pages-analytics') }}
+                        {{ render_sort_th('Time Share', 'p', 'share_pct', p_sort, p_dir, '', 'pages-analytics') }}
+                        <th>Top Item (1-Line)</th>
+                        {{ render_sort_th('Last Visited', 'p', 'last_visited_at', p_sort, p_dir, '', 'pages-analytics') }}
+                        {{ render_sort_th('Items', 'p', 'items_tracked', p_sort, p_dir, 'text-center', 'pages-analytics') }}
                     </tr>
                 </thead>
                 <tbody>
                     {% for pg in analytics.pages %}
                     <tr>
                         <td class="font-mono fw-bold text-primary">
-                            <a href="{{ pg.page_path }}" class="text-decoration-none">{{ pg.page_path }}</a>
+                            <a href="{{ pg.page_path }}" class="text-decoration-none">{{ render_one_line(pg.page_path, '', 160) }}</a>
                         </td>
-                        <td>{{ pg.page_label }}</td>
+                        <td>{{ render_one_line(pg.page_label, '', 210) }}</td>
                         <td class="text-end font-mono fw-bold">{{ pg.views_count }}</td>
                         <td class="text-end font-mono fw-bold text-success">{{ pg.total_time_formatted }}</td>
                         <td class="text-end font-mono text-muted">{{ pg.avg_time_formatted }}</td>
@@ -130,10 +168,10 @@
                                 <span class="font-mono small text-muted">{{ pg.share_pct }}%</span>
                             </div>
                         </td>
-                        <td class="small">{{ pg.top_item }}</td>
+                        <td class="small">{{ render_one_line(pg.top_item, '', 210) }}</td>
                         <td class="small font-mono text-muted">{{ pg.last_visited_at[:19].replace('T', ' ') if pg.last_visited_at else '--' }}</td>
                         <td class="text-center">
-                            <a href="{{ url_for('admin_analytics', page=pg.page_path, q=search_q) }}#items-breakdown" class="btn btn-xs btn-outline-primary font-mono py-0 px-2" style="font-size: 0.72rem;">
+                            <a href="{{ page_url(_anchor='items-breakdown', page=pg.page_path, items_page=1) }}" class="btn btn-xs btn-outline-primary font-mono py-0 px-2" style="font-size: 0.72rem;">
                                 {{ pg.items_tracked }} items
                             </a>
                         </td>
@@ -157,44 +195,88 @@
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-stopwatch-fill text-success me-2"></i>Time Spent on Each Item &amp; Section
                 </h2>
-                <div class="small text-muted">Active browser dwell time and views for sections, projects, service cards, and AI chat widgets.</div>
+                <div class="small text-muted">Active browser dwell time and views for sections, projects, service cards, and AI chat widgets (1-line limit: <strong>{{ max_text_len }} chars</strong>).</div>
             </div>
-            <form method="GET" action="{{ url_for('admin_analytics') }}#items-breakdown" class="d-flex flex-wrap align-items-center gap-2">
-                <select name="page" class="form-select form-select-sm font-mono" style="width: auto;" onchange="this.form.submit()">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Items Table Scroll Controls">
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('itemsTableWrap', -260)">&laquo; Left</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableHoriz('itemsTableWrap', 260)">Right &raquo;</button>
+                    <button type="button" class="btn btn-outline-secondary font-mono" onclick="scrollTableTop('itemsTableWrap')">Top &uarr;</button>
+                </div>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('admin_analytics') }}#items-breakdown" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="items_page" value="1">
+            <input type="hidden" name="items_per_page" value="{{ items_pag.per_page }}">
+            <input type="hidden" name="p_sort" value="{{ p_sort }}">
+            <input type="hidden" name="p_dir" value="{{ p_dir }}">
+            <div class="col-md-2 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Page</label>
+                <select name="page" class="form-select form-select-sm font-mono" onchange="this.form.submit()">
                     <option value="all" {% if page_filter == 'all' %}selected{% endif %}>All Pages</option>
                     {% for opt in analytics.page_options %}
                     <option value="{{ opt }}" {% if page_filter == opt %}selected{% endif %}>{{ opt }}</option>
                     {% endfor %}
                 </select>
-                <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm font-mono" style="width: 210px;" placeholder="Filter item label or key...">
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Search</label>
+                <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm font-mono" placeholder="Filter item label or key...">
+            </div>
+            <div class="col-md-2 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Sort By</label>
+                <select name="i_sort" class="form-select form-select-sm font-mono">
+                    <option value="total_seconds" {% if i_sort == 'total_seconds' %}selected{% endif %}>Total Time</option>
+                    <option value="views_count" {% if i_sort == 'views_count' %}selected{% endif %}>Views</option>
+                    <option value="avg_seconds" {% if i_sort == 'avg_seconds' %}selected{% endif %}>Avg Time</option>
+                    <option value="last_visited_at" {% if i_sort == 'last_visited_at' %}selected{% endif %}>Last Active</option>
+                    <option value="item_label" {% if i_sort == 'item_label' %}selected{% endif %}>Item Label</option>
+                    <option value="page_path" {% if i_sort == 'page_path' %}selected{% endif %}>Page URL</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-6">
+                <label class="form-label small font-mono fw-bold mb-1">Order</label>
+                <select name="i_dir" class="form-select form-select-sm font-mono">
+                    <option value="desc" {% if i_dir == 'desc' %}selected{% endif %}>Desc</option>
+                    <option value="asc" {% if i_dir == 'asc' %}selected{% endif %}>Asc</option>
+                </select>
+            </div>
+            <div class="col-md-1 col-4">
+                <label class="form-label small font-mono fw-bold mb-1">Max Chars</label>
+                <select name="max_len" class="form-select form-select-sm font-mono" onchange="this.form.submit()">
+                    {% for cap in [30, 45, 60, 90, 120] %}
+                    <option value="{{ cap }}" {% if max_text_len == cap %}selected{% endif %}>{{ cap }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 col-8 d-flex gap-2">
                 <button type="submit" class="btn btn-sm btn-primary font-mono">Filter</button>
-                {% if page_filter != 'all' or search_q %}
                 <a href="{{ url_for('admin_analytics') }}#items-breakdown" class="btn btn-sm btn-outline-secondary font-mono">Reset</a>
-                {% endif %}
-            </form>
-        </div>
+            </div>
+        </form>
 
-        <div class="table-responsive">
+        <div id="itemsTableWrap" class="table-responsive admin-table-wrap">
             <table class="table table-striped table-bordered table-hover align-middle mb-0">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Page URL</th>
-                        <th>Item Label</th>
-                        <th>Item Key</th>
-                        <th class="text-end">Views / Opens</th>
-                        <th class="text-end">Total Time Spent</th>
-                        <th class="text-end">Avg Time / Interaction</th>
-                        <th>Last Active</th>
+                        {{ render_sort_th('Page URL', 'i', 'page_path', i_sort, i_dir, '', 'items-breakdown') }}
+                        {{ render_sort_th('Item Label (1-Line)', 'i', 'item_label', i_sort, i_dir, '', 'items-breakdown') }}
+                        {{ render_sort_th('Item Key (1-Line)', 'i', 'item_key', i_sort, i_dir, '', 'items-breakdown') }}
+                        {{ render_sort_th('Views / Opens', 'i', 'views_count', i_sort, i_dir, 'text-end', 'items-breakdown') }}
+                        {{ render_sort_th('Total Time Spent', 'i', 'total_seconds', i_sort, i_dir, 'text-end', 'items-breakdown') }}
+                        {{ render_sort_th('Avg / Interaction', 'i', 'avg_seconds', i_sort, i_dir, 'text-end', 'items-breakdown') }}
+                        {{ render_sort_th('Last Active', 'i', 'last_visited_at', i_sort, i_dir, '', 'items-breakdown') }}
                     </tr>
                 </thead>
                 <tbody>
-                    {% for item in analytics['items'] %}
+                    {% for item in items_pag['items'] %}
                     <tr>
-                        <td class="font-mono text-muted">{{ loop.index }}</td>
-                        <td class="font-mono text-primary">{{ item.page_path }}</td>
-                        <td class="fw-semibold">{{ item.item_label }}</td>
-                        <td><span class="badge bg-light text-dark border font-mono">{{ item.item_key }}</span></td>
+                        <td class="font-mono text-muted">{{ items_pag.start_idx + loop.index0 }}</td>
+                        <td class="font-mono text-primary">{{ render_one_line(item.page_path, '', 160) }}</td>
+                        <td class="fw-semibold">{{ render_one_line(item.item_label, '', 220) }}</td>
+                        <td><span class="badge bg-light text-dark border font-mono">{{ render_one_line(item.item_key, '', 160) }}</span></td>
                         <td class="text-end font-mono fw-bold">{{ item.views_count }}</td>
                         <td class="text-end font-mono fw-bold text-success">{{ item.total_time_formatted }}</td>
                         <td class="text-end font-mono text-muted">{{ item.avg_time_formatted }}</td>
@@ -210,7 +292,91 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination Footer -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <span class="small font-mono text-muted">
+                    Showing {{ items_pag.start_idx }}&ndash;{{ items_pag.end_idx }} of {{ items_pag.total }} item(s)
+                    (Page {{ items_pag.page }} of {{ items_pag.total_pages }})
+                </span>
+                <form method="GET" action="{{ url_for('admin_analytics') }}#items-breakdown" class="d-inline-flex align-items-center gap-1">
+                    <input type="hidden" name="items_page" value="1">
+                    {% if page_filter != 'all' %}<input type="hidden" name="page" value="{{ page_filter }}">{% endif %}
+                    {% if search_q %}<input type="hidden" name="q" value="{{ search_q }}">{% endif %}
+                    {% if max_text_len != 45 %}<input type="hidden" name="max_len" value="{{ max_text_len }}">{% endif %}
+                    <input type="hidden" name="p_sort" value="{{ p_sort }}">
+                    <input type="hidden" name="p_dir" value="{{ p_dir }}">
+                    <input type="hidden" name="i_sort" value="{{ i_sort }}">
+                    <input type="hidden" name="i_dir" value="{{ i_dir }}">
+                    <label class="small font-mono text-muted mb-0" for="select-items-per-page">Rows:</label>
+                    <select id="select-items-per-page" name="items_per_page" class="form-select form-select-sm font-mono py-0" style="width: auto;" onchange="this.form.submit()">
+                        {% for opt in per_page_options %}
+                        <option value="{{ opt }}" {% if items_pag.per_page == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            {% if items_pag.total_pages > 1 %}
+            <nav aria-label="Analytics items pagination">
+                <ul class="pagination pagination-sm mb-0 font-mono">
+                    <li class="page-item {% if not items_pag.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ page_url(_anchor='items-breakdown', items_page=items_pag.page - 1) if items_pag.has_prev else '#' }}">&laquo;</a>
+                    </li>
+                    {% for p in items_pag.pages %}
+                        {% if p is none %}
+                        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                        {% else %}
+                        <li class="page-item {% if p == items_pag.page %}active{% endif %}">
+                            <a class="page-link" href="{{ page_url(_anchor='items-breakdown', items_page=p) }}">{{ p }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not items_pag.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ page_url(_anchor='items-breakdown', items_page=items_pag.page + 1) if items_pag.has_next else '#' }}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
     </div>
 </main>
+<script>
+    const ANALYTICS_AUTOSCROLL_KEY = 'rohit_admin_analytics_autoscroll_v1';
+    function isAnalyticsAutoScroll() {
+        try { return localStorage.getItem(ANALYTICS_AUTOSCROLL_KEY) !== '0'; } catch (_) { return true; }
+    }
+    function updateAutoScrollBtn() {
+        const btn = document.getElementById('autoScrollToggleBtn');
+        if (!btn) return;
+        const on = isAnalyticsAutoScroll();
+        btn.className = 'btn btn-sm font-mono ' + (on ? 'btn-primary' : 'btn-outline-secondary');
+        btn.innerHTML = `<i class="bi bi-arrow-down-up me-1"></i>Auto-Scroll: ${on ? 'ON' : 'OFF'}`;
+    }
+    window.toggleAnalyticsAutoScroll = function() {
+        try { localStorage.setItem(ANALYTICS_AUTOSCROLL_KEY, isAnalyticsAutoScroll() ? '0' : '1'); } catch (_) {}
+        updateAutoScrollBtn();
+    };
+    window.scrollTableHoriz = function(id, px) { const e = document.getElementById(id); if (e) e.scrollBy({ left: px, behavior: 'smooth' }); };
+    window.scrollTableTop = function(id) { const e = document.getElementById(id); if (e) e.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); };
+    document.addEventListener('DOMContentLoaded', function() {
+        updateAutoScrollBtn();
+        if (!isAnalyticsAutoScroll()) return;
+        const params = new URLSearchParams(window.location.search);
+        let targetId = window.location.hash ? window.location.hash.slice(1) : '';
+        if (!targetId) {
+            if (params.has('page') || params.has('q') || params.has('i_sort') || params.has('items_page') || params.has('items_per_page') || params.has('max_len')) targetId = 'items-breakdown';
+            else if (params.has('p_sort') || params.has('p_dir')) targetId = 'pages-analytics';
+        }
+        const el = targetId ? document.getElementById(targetId) : null;
+        if (el) {
+            setTimeout(() => {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                el.classList.add('scroll-pulse');
+                setTimeout(() => el.classList.remove('scroll-pulse'), 1400);
+            }, 80);
+        }
+    });
+</script>
 </body>
 </html>
