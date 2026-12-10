@@ -227,11 +227,11 @@ user_data = {
         {"value": "1st Rank", "label": "BrowserStack Winner ($105)"},
         {"value": "100K+", "label": "Users Served"},
         {"value": "342+", "label": "Tables Upgraded (MariaDB 12.3)"},
-        {"value": "9+", "label": "AI & Enterprise Apps"}
+        {"value": "12+", "label": "AI & Enterprise Apps"}
     ],
     "skills": {
         "AI Era, Cloud & Agentic SDLC": ["Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP (Model Context Protocol)", "LangGraph & Multi-Agent Systems", "LangChain & RAG", "Claude API"],
-        "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
+        "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Golang (Go — Active Learning)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
         "Frontend & Real-Time UI/UX": ["Angular 18+ (Chat & Audio SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
         "Databases & Vector Engines": ["SQL Server (4-Tier Strict Stored Procedures)", "PostgreSQL & pgvector / MCP", "MariaDB 12.3.3 & MySQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
         "DevOps, QA & Governance": ["BrowserStack Testathon Champion QA", "User Activity Telemetry & Audit Logs", "Microsoft-IIS/10.0 (FastCGI)", "Docker (Local-First Air-Gapped)", "Firebase Hosting (web.app)", "Git CI/CD & Vercel", "Pentaho BI & Tableau"]
@@ -679,6 +679,256 @@ user_data = {
                     "desc": "Bridges requirement gathering and engineering execution using live clickable UI mockflows."
                 }
             ]
+        },
+        {
+            "id": "golang-laravel-performance-dashboard",
+            "tab_title": "Golang + PHP Laravel Performance Dashboard (Go Beta & Laravel Release)",
+            "title": "Golang & PHP Laravel Performance & Monitoring Dashboard (Go Beta + Laravel Official)",
+            "badge": "Project #8 • Golang (Learning) + PHP & Laravel • Performance Dashboard",
+            "is_office_work": False,
+            "development_mode": "Cross-Runtime Engineering (Golang Beta + PHP/Laravel) • Demo & PPT Coming Next",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Runtime Duo", "value": "Golang + PHP", "sub": "Go Beta + Laravel Core", "color": "text-info"},
+                {"label": "Go Focus", "value": "Latest Go Beta", "sub": "Concurrency & Speed", "color": "text-primary"},
+                {"label": "PHP Stack", "value": "Laravel Official", "sub": "Release Capabilities", "color": "text-danger"},
+                {"label": "Showcase", "value": "Perf Dashboard", "sub": "Demo & PPT Queued", "color": "text-warning"}
+            ],
+            "tagline": "Performance and runtime observability dashboard combining Golang (exploring the latest Go beta features) with PHP & Laravel aligned to official announcements—highlighting throughput, latency, and multi-runtime metrics.",
+            "summary": "Engineered a hybrid performance dashboard uniting Golang (active learning with latest Go beta release features) and PHP in Laravel alongside capabilities from the official Laravel and Go release announcements. Built to visualize API response times, concurrent worker execution, resource telemetry, and side-by-side runtime performance metrics on one clean dashboard.",
+            "highlights": [
+                "Golang Beta + PHP Laravel Synergy: Combines lightweight compiled Go services with structured PHP & Laravel application workflows.",
+                "Aligned with Official Announcements: Incorporates runtime enhancements and tooling patterns from the latest Golang beta and official Laravel release notes.",
+                "Real-Time Performance & Telemetry View: Displays endpoint timings, runtime health metrics, and benchmark comparisons clearly on a unified dashboard.",
+                "Demo Video & Presentation Next: Screen demo walkthrough and slide deck scheduled to be attached in the upcoming local update."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Golang (Latest Go Beta Learning)",
+                    "badge": "Compiled Concurrency",
+                    "icon": "bi-lightning-charge-fill",
+                    "desc": "Built high-throughput service endpoints and performance benchmarks using active Golang (Go beta) tooling."
+                },
+                {
+                    "name": "PHP & Laravel",
+                    "badge": "Official Release Core",
+                    "icon": "bi-layers-fill",
+                    "desc": "Powers structured web controllers, Blade/API endpoints, and release-aligned backend workflows."
+                },
+                {
+                    "name": "Performance Dashboard & Metrics",
+                    "badge": "Observability UI",
+                    "icon": "bi-speedometer2",
+                    "desc": "Visualizes latency, concurrency behavior, and cross-runtime performance comparisons cleanly."
+                },
+                {
+                    "name": "Executive Demo & PPT (Next)",
+                    "badge": "Queued Asset",
+                    "icon": "bi-easel2-fill",
+                    "desc": "Walkthrough video and slide deck prepared for attachment before live promotion."
+                }
+            ]
+        },
+        {
+            "id": "simpleecommerceai",
+            "tab_title": "SimpleCommerceAI (simpleecommercai) — LLM E-Commerce Learning Project",
+            "title": "SimpleCommerceAI (simpleecommercai) — Applied LLM E-Commerce Learning Build",
+            "badge": "Project #9 • LLM Learning & Prompt Architecture • E-Commerce AI",
+            "is_office_work": False,
+            "development_mode": "Hands-On LLM Learning Sandbox • Demo & PPT Coming Next",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Primary Goal", "value": "LLM Learning", "sub": "Applied Prompting & RAG", "color": "text-info"},
+                {"label": "Domain", "value": "E-Commerce", "sub": "Catalog & Smart Search", "color": "text-success"},
+                {"label": "Capabilities", "value": "Natural Q&A", "sub": "Product Discovery Flow", "color": "text-warning"},
+                {"label": "Showcase", "value": "Working Build", "sub": "Demo & PPT Queued", "color": "text-primary"}
+            ],
+            "tagline": "Practical LLM learning application focused on e-commerce workflows (simpleecommercai)—exploring conversational product discovery, catalog grounding, prompt design, and structured AI outputs.",
+            "summary": "Created SimpleCommerceAI (simpleecommercai) as a hands-on LLM engineering sandbox centered on real-world e-commerce interactions. Used to master prompt structuring, shopper-intent classification, conversational product recommendations, and structured JSON output parsing across retail catalog flows.",
+            "highlights": [
+                "Practical LLM Learning Sandbox: Built to test, refine, and evaluate LLM behavior across everyday e-commerce buyer journeys.",
+                "Natural-Language Catalog Discovery: Maps conversational queries to product attributes, comparisons, and relevant item suggestions.",
+                "Structured Prompt & Response Pipelines: Implements clean system instructions, deterministic formatting, and graceful fallback responses.",
+                "Demo Video & Presentation Next: Recorded walkthrough and architecture slides scheduled for the next local revision."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Applied LLM Prompting",
+                    "badge": "Core Learning",
+                    "icon": "bi-cpu-fill",
+                    "desc": "Hands-on experimentation with system prompts, structured JSON schemas, and response consistency."
+                },
+                {
+                    "name": "E-Commerce Conversational Flows",
+                    "badge": "Product Discovery",
+                    "icon": "bi-cart-check-fill",
+                    "desc": "Handles product Q&A, attribute filtering, and shopper assistance pipelines."
+                },
+                {
+                    "name": "Grounding & Fallback Handling",
+                    "badge": "Reliability",
+                    "icon": "bi-shield-check",
+                    "desc": "Reduces hallucinated SKUs/prices by anchoring responses to structured store data."
+                },
+                {
+                    "name": "Demo & PPT (Queued Next)",
+                    "badge": "Local Staging",
+                    "icon": "bi-camera-video-fill",
+                    "desc": "Demo video and executive PPT deck will be added before deploying to production."
+                }
+            ]
+        },
+        {
+            "id": "sovereigncommerceai",
+            "tab_title": "SovereignCommerceAI — Privacy-First Sovereign AI Commerce Engine",
+            "title": "SovereignCommerceAI — Data-Sovereign AI Commerce Platform",
+            "badge": "Project #10 • Sovereign AI Commerce • Merchant-Controlled Architecture",
+            "is_office_work": False,
+            "development_mode": "Data-Sovereign Full-Stack AI Commerce • Demo & PPT Coming Next",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "AI Model Policy", "value": "Sovereign AI", "sub": "Owner-Controlled Inference", "color": "text-success"},
+                {"label": "Domain Focus", "value": "AI Commerce", "sub": "Intelligent Storefront", "color": "text-info"},
+                {"label": "Governance", "value": "Zero Lock-In", "sub": "Private Catalog & Data", "color": "text-warning"},
+                {"label": "Showcase", "value": "Core Build", "sub": "Demo & PPT Queued", "color": "text-primary"}
+            ],
+            "tagline": "Data-sovereign AI commerce platform built so online stores run intelligent product discovery, buyer assistance, and catalog automation under full infrastructure and privacy control.",
+            "summary": "Architected SovereignCommerceAI to take e-commerce intelligence from experimental LLM prototypes to a merchant-sovereign platform. Prioritizes ownership of customer signals, catalog embeddings, and model routing so commerce AI capabilities run reliably without surrendering proprietary store data to opaque third-party black boxes.",
+            "highlights": [
+                "Sovereign AI & Data Ownership: Store catalogs, shopper context, and inference workflows stay within merchant-governed boundaries.",
+                "Intelligent Storefront & Operations: Delivers AI-assisted search, contextual product guidance, and smart back-office commerce workflows.",
+                "Flexible Local / Cloud Model Portability: Designed cleanly to swap or host open-weight local models or governed enterprise endpoints.",
+                "Demo Video & Presentation Next: Interactive video showcase and presentation slides queued next before live deployment."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Sovereign AI Architecture",
+                    "badge": "Privacy & Ownership",
+                    "icon": "bi-shield-lock-fill",
+                    "desc": "Maintains strict control over commerce datasets, embeddings, and model inference pathways."
+                },
+                {
+                    "name": "Intelligent Commerce Engine",
+                    "badge": "Storefront AI",
+                    "icon": "bi-bag-check-fill",
+                    "desc": "Combines modern store UX with conversational buyer guidance and semantic product discovery."
+                },
+                {
+                    "name": "Local-First / Hybrid LLM Routing",
+                    "badge": "Model Portability",
+                    "icon": "bi-diagram-3-fill",
+                    "desc": "Avoids single-vendor lock-in by supporting controllable local and enterprise LLM backends."
+                },
+                {
+                    "name": "Demo & PPT (Queued Next)",
+                    "badge": "Local Staging",
+                    "icon": "bi-file-earmark-slides-fill",
+                    "desc": "Live video demo and presentation deck planned for upload prior to production push."
+                }
+            ]
+        },
+        {
+            "id": "arpitportfolio",
+            "tab_title": "Arpit Jain Portfolio (arpitportfolio) — Personal Profile & Showcase Website",
+            "title": "Arpit Jain Portfolio (arpitportfolio) — Responsive Personal Brand & Work Showcase",
+            "badge": "Project #11 • Client Portfolio Engineering • arpitportfolio",
+            "is_office_work": False,
+            "development_mode": "Custom Responsive Web Engineering • Demo & PPT Coming Next",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Project Build", "value": "arpitportfolio", "sub": "For Arpit Jain", "color": "text-info"},
+                {"label": "Architecture", "value": "Portfolio Web", "sub": "Profile & Work Hub", "color": "text-primary"},
+                {"label": "Experience", "value": "Multi-Device", "sub": "Mobile & Desktop Ready", "color": "text-success"},
+                {"label": "Showcase", "value": "Custom Build", "sub": "Demo & PPT Queued", "color": "text-warning"}
+            ],
+            "tagline": "Dedicated personal portfolio and digital identity platform engineered for Arpit Jain (arpitportfolio)—presenting career highlights, work showcases, and direct contact pathways across mobile and desktop screens.",
+            "summary": "Designed and developed a clean, responsive personal portfolio platform for Arpit Jain (arpitportfolio). Crafted to organize professional credentials, project highlights, and direct inquiry contact points into a fast, easy-to-browse web showcase tailored for recruiters, clients, and collaborators.",
+            "highlights": [
+                "Tailored Personal Branding (arpitportfolio): Structured visual presentation highlighting Arpit Jain's profile, background, and featured work.",
+                "Multi-Device Responsive Layout: Optimized reading experience across mobile phones, tablets, laptops, and desktops.",
+                "Fast Recruiter & Client Navigation: Clear section layout with easy access to profile overview, experience, and contact channels.",
+                "Demo Video & Presentation Next: Interactive walkthrough video and slide deck queued next for local showcase preview."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Personal Portfolio UI/UX",
+                    "badge": "Arpit Jain Showcase",
+                    "icon": "bi-person-badge-fill",
+                    "desc": "Clean profile architecture emphasizing clarity, readability, and direct contact conversion."
+                },
+                {
+                    "name": "Responsive Frontend Design",
+                    "badge": "Cross-Device",
+                    "icon": "bi-phone-fill",
+                    "desc": "Mobile-first layout rules ensuring seamless browsing from smartphones up to wide monitors."
+                },
+                {
+                    "name": "Structured Showcase Sections",
+                    "badge": "Easy Discovery",
+                    "icon": "bi-grid-fill",
+                    "desc": "Organizes skills, highlights, and key milestones cleanly without visual clutter."
+                },
+                {
+                    "name": "Demo & PPT (Queued Next)",
+                    "badge": "Local Staging",
+                    "icon": "bi-file-earmark-slides-fill",
+                    "desc": "Live demo video and presentation deck scheduled for local attachment next."
+                }
+            ]
+        },
+        {
+            "id": "kidhardikactivity",
+            "tab_title": "KidHardikActivity — Early Learning & Activity Platform for Kids (Ages 3–6)",
+            "title": "KidHardikActivity — Interactive Early Childhood Learning & Activities (Ages 3–6)",
+            "badge": "Project #12 • Kids EdTech (Ages 3–6) • Interactive Play & Learning",
+            "is_office_work": False,
+            "development_mode": "Child-Friendly EdTech UX • Demo & PPT Coming Next",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Age Group", "value": "3 to 6 Years", "sub": "Early Childhood Focus", "color": "text-warning"},
+                {"label": "Project Build", "value": "kidhardikactivity", "sub": "Play & Learn App", "color": "text-info"},
+                {"label": "Design Style", "value": "Kid-Friendly UI", "sub": "Large Tap Targets", "color": "text-success"},
+                {"label": "Showcase", "value": "EdTech Build", "sub": "Demo & PPT Queued", "color": "text-primary"}
+            ],
+            "tagline": "Interactive early-childhood activity and learning web experience crafted for young children (age group 3 to 6 years)—combining playful visual guidance, simple touch-friendly controls, and joyful engagement.",
+            "summary": "Created KidHardikActivity specifically for young learners aged approximately 3 to 6 years. Focused heavily on child-centered usability: vibrant, low-clutter screens, intuitive oversized touch interactions, playful feedback, and structured mini-activities designed to help preschool and early-kindergarten kids learn through guided exploration.",
+            "highlights": [
+                "Designed for Ages 3–6: Tailored pacing, clear visual cues, and age-appropriate early-learning activities for preschool children.",
+                "Child-Safe, Low-Clutter Interface: Oversized buttons, clear visual contrast, and distraction-free screen flow suitable for small hands.",
+                "Play-Based Interactive Engagement: Encourages curiosity and foundational motor/recognition skills through simple interactive tasks.",
+                "Demo Video & Presentation Next: Walkthrough video and showcase presentation scheduled next before live deployment."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Early Childhood EdTech UX (Ages 3–6)",
+                    "badge": "Kid-Centered Design",
+                    "icon": "bi-stars",
+                    "desc": "UI hierarchy, visual clarity, and intuitive interactions calibrated specifically for 3-to-6-year-old learners."
+                },
+                {
+                    "name": "Touch-First Interactive Controls",
+                    "badge": "Mobile & Tablet Friendly",
+                    "icon": "bi-hand-index-thumb-fill",
+                    "desc": "Forgiving hit targets and clean responsive layouts ideal for tablets and phones kids actually use."
+                },
+                {
+                    "name": "Activity-Driven Engagement",
+                    "badge": "Learn Through Play",
+                    "icon": "bi-controller",
+                    "desc": "Turns early learning exercises into approachable, visual, bite-sized activity flows."
+                },
+                {
+                    "name": "Demo & PPT (Queued Next)",
+                    "badge": "Local Staging",
+                    "icon": "bi-camera-video-fill",
+                    "desc": "Demo video and presentation slides planned next for local preview before production release."
+                }
+            ]
         }
     ],
     "agentic_team": [
@@ -1000,25 +1250,31 @@ user_data = {
 user_data["learning_project"] = user_data["projects"][0]
 user_data["faqs"] = user_data["help_center"]
 
-# Compact, crisp metadata for multi-device project switcher cards (mobile dropdown + laptop grid)
+# Compact, crisp metadata for multi-device project switcher cards (mobile dropdown + laptop explorer)
 _PROJECT_CARD_META = {
-    "support-task-dashboard": ("MailAI Task Automation", "Ollama • LangGraph • PostgreSQL", "🦙", "AI Automation"),
-    "aimukeshajmera": ("Mukesh Ajmera LIC Portal", "Python • LIC MITRA AI • Live", "🛡️", "Live Production"),
-    "dual-stream-portal": ("Board Dual-Stream Portal", "PHP 8.5 • Laravel 13 • MariaDB 12", "🎓", "0.34ms Latency"),
-    "ecourt-highcourt-gateway": ("E-Court & High Court API", "AES Crypto • REST/SOAP Gateway", "⚖️", "Gov Security"),
-    "enterprise-grievance-portal": ("4-Tier Grievance Portal", ".NET Core • Angular • SQL Server", "🏛️", "Live Internal"),
-    "rajmaster-ai": ("RajMaster AI (Chat & Audio)", "FastAPI • Postgres MCP • Angular", "🎙️", "Voice + RAG"),
-    "finflow-nbfc-angular": ("FinFlow NBFC Client Plan", "Angular SPA • Firebase Demo", "🏦", "Live Demo URLs"),
+    "support-task-dashboard": ("MailAI Task Automation", "Ollama • LangGraph • PostgreSQL", "🦙", "AI Automation", "ai"),
+    "aimukeshajmera": ("Mukesh Ajmera LIC Portal", "Python • LIC MITRA AI • Live", "🛡️", "Live Production", "client"),
+    "dual-stream-portal": ("Board Dual-Stream Portal", "PHP 8.5 • Laravel 13 • MariaDB 12", "🎓", "0.34ms Latency", "enterprise"),
+    "ecourt-highcourt-gateway": ("E-Court & High Court API", "AES Crypto • REST/SOAP Gateway", "⚖️", "Gov Security", "enterprise"),
+    "enterprise-grievance-portal": ("4-Tier Grievance Portal", ".NET Core • Angular • SQL Server", "🏛️", "Live Internal", "enterprise"),
+    "rajmaster-ai": ("RajMaster AI (Chat & Audio)", "FastAPI • Postgres MCP • Angular", "🎙️", "Voice + RAG", "ai"),
+    "finflow-nbfc-angular": ("FinFlow NBFC Client Plan", "Angular SPA • Firebase Demo", "🏦", "Live Demo URLs", "client"),
+    "golang-laravel-performance-dashboard": ("Golang + Laravel Perf Dash", "Go Beta • PHP • Laravel", "⚡", "Go + Laravel", "enterprise"),
+    "simpleecommerceai": ("SimpleCommerceAI", "LLM Learning • Commerce AI", "🛍️", "LLM Learning", "ai"),
+    "sovereigncommerceai": ("SovereignCommerceAI", "Sovereign AI • E-Commerce", "🔐", "Sovereign AI", "ai"),
+    "arpitportfolio": ("Arpit Jain Portfolio", "Responsive Web • Brand Hub", "👤", "Client Portfolio", "client"),
+    "kidhardikactivity": ("KidHardikActivity (3–6 Yrs)", "Kids EdTech • Play & Learn", "🎨", "Kids Ages 3–6", "client"),
 }
 for _proj in user_data["projects"]:
-    _st, _ss, _ic, _ct = _PROJECT_CARD_META.get(
+    _st, _ss, _ic, _ct, _fg = _PROJECT_CARD_META.get(
         _proj["id"],
-        (_proj.get("tab_title", _proj["title"])[:30], "Enterprise Solution", "🚀", "Project"),
+        (_proj.get("tab_title", _proj["title"])[:30], "Enterprise Solution", "🚀", "Project", "enterprise"),
     )
     _proj.setdefault("short_title", _st)
     _proj.setdefault("stack_summary", _ss)
     _proj.setdefault("project_icon", _ic)
     _proj.setdefault("category_tag", _ct)
+    _proj.setdefault("filter_group", _fg)
 
 # Initialize local PostgreSQL schema & id=1 Super Admin on startup when available
 try:

@@ -117,6 +117,11 @@
             "4-Tier .NET Core, Angular and SQL Server Architecture",
             "Multimodal Chat and Voice/Audio AI",
             "PHP 8.5.9 and Laravel 13.39.0 Development",
+            "Golang (Go Beta Learning) and Cross-Runtime Performance Dashboards",
+            "SimpleCommerceAI LLM E-Commerce Workflows",
+            "SovereignCommerceAI Data-Sovereign Commerce Architecture",
+            "Client Portfolio Engineering (arpitportfolio)",
+            "Early Childhood EdTech Interfaces (Ages 3-6 KidHardikActivity)",
             "REST API Development",
             "RAG Applications",
             "LangGraph, LangChain and ChromaDB",
@@ -958,51 +963,68 @@
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
-        /* Responsive Featured Projects Switcher Grid (Desktop Cards + Mobile Swipe/Select) */
-        .project-switcher-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-            gap: 10px;
+        /* Responsive Featured Projects Split Explorer (Desktop Sticky Rail + Mobile Swipe/Select) */
+        .project-explorer-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: calc(100vh - 115px);
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+        }
+        @media (min-width: 992px) {
+            .project-rail-sticky {
+                position: sticky;
+                top: 66px;
+            }
         }
         @media (max-width: 991.98px) {
-            .project-switcher-grid {
+            .project-explorer-rail {
                 display: flex;
+                flex-direction: row;
                 flex-wrap: nowrap;
+                max-height: none;
                 overflow-x: auto;
+                overflow-y: hidden;
                 scroll-snap-type: x mandatory;
                 gap: 10px;
+                padding-right: 0;
                 padding-bottom: 6px;
                 -webkit-overflow-scrolling: touch;
             }
-            .project-switcher-grid .nav-item {
-                flex: 0 0 230px;
+            .project-explorer-rail .nav-item {
+                flex: 0 0 225px;
                 scroll-snap-align: start;
             }
         }
         .project-card-tab {
-            background: var(--card-bg) !important;
+            background: var(--card-inner) !important;
             color: var(--text-main) !important;
             border: 1px solid var(--border-color) !important;
+            border-left: 3px solid transparent !important;
             border-radius: 10px !important;
             padding: 10px 12px !important;
             text-align: left;
-            transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
             height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 6px;
+            gap: 5px;
         }
         .project-card-tab:hover {
             border-color: var(--secondary-blue) !important;
+            border-left-color: var(--secondary-blue) !important;
             transform: translateY(-1px);
             box-shadow: var(--shadow);
         }
         .project-card-tab.active {
-            background: linear-gradient(135deg, rgba(12, 35, 64, 0.96), rgba(30, 58, 138, 0.95)) !important;
+            background: linear-gradient(135deg, rgba(12, 35, 64, 0.98), rgba(29, 78, 216, 0.92)) !important;
             color: #ffffff !important;
             border-color: #38bdf8 !important;
-            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.22);
+            border-left: 4px solid #38bdf8 !important;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.24);
         }
         .project-card-tab.active .proj-card-sub {
             color: #bae6fd !important;
@@ -1012,8 +1034,15 @@
             color: #e0f2fe !important;
             border-color: rgba(56, 189, 248, 0.45) !important;
         }
+        .project-detail-stage {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--secondary-blue);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
         .project-preview-frame {
-            height: clamp(320px, 56vh, 480px);
+            height: clamp(320px, 54vh, 460px);
         }
 
         /* Avatar Ring */
@@ -2320,9 +2349,12 @@
         <div class="tab-pane fade show active" id="sec-projects" role="tabpanel" aria-labelledby="btn-sec-projects">
             {% if user.projects %}
             <div id="projects" class="modern-card p-3 p-md-4 mb-4">
-                <!-- Section Header -->
+                <!-- Attractive Section Header -->
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom" style="border-color: var(--card-border) !important;">
                     <div>
+                        <span class="badge rounded-pill font-mono px-3 py-1 mb-2" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.16)); color: var(--secondary-blue); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.7rem;">
+                            <i class="bi bi-compass-fill me-1"></i> Interactive Multi-Device Project Explorer
+                        </span>
                         <h3 class="fw-bold mb-1" style="color: var(--text-main);">Featured Projects &amp; Enterprise Solutions</h3>
                         <p class="small mb-0 font-mono" style="color: var(--text-dim);">Production Systems, Live Cloud Demos &amp; AI Architectures &mdash; Easy Multi-Device Explorer</p>
                     </div>
@@ -2330,31 +2362,47 @@
                         <span class="badge badge-gov-green font-mono px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
                             <i class="bi bi-people-fill me-1"></i> Human &amp; Agentic SDLC
                         </span>
-                        <span class="badge badge-gov-cyan font-mono px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
-                            <i class="bi bi-layers-fill me-1"></i> {{ user.projects|length }} Projects
+                        <span class="badge badge-gov-cyan font-mono px-2 py-1 rounded-pill" style="font-size: 0.72rem;" id="projectVisibleCountBadge">
+                            <i class="bi bi-layers-fill me-1"></i> {{ user.projects|length }} of {{ user.projects|length }} Shown
                         </span>
                     </div>
                 </div>
 
-                <!-- Compact Enterprise NDA Notice -->
-                <div class="px-3 py-2 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--card-inner); border: 1px solid var(--card-border);">
-                    <div class="d-flex align-items-center gap-2 small font-mono" style="color: var(--text-dim); font-size: 0.74rem;">
-                        <i class="bi bi-shield-lock-fill text-info"></i>
-                        <span><strong>NDA Compliance:</strong> Office client/department identifiers anonymized where governed by institutional confidentiality.</span>
+                <!-- Quick Category Filter Chips & Instant Search Toolbar -->
+                <div class="p-2 p-md-3 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: var(--card-inner); border: 1px solid var(--border-color);">
+                    <div class="d-flex align-items-center flex-wrap gap-2" role="group" aria-label="Filter Featured Projects by Category">
+                        <button type="button" class="filter-pill-btn active font-mono" data-proj-filter="all" onclick="filterProjectCards('all', this)">
+                            All ({{ user.projects|length }})
+                        </button>
+                        <button type="button" class="filter-pill-btn font-mono" data-proj-filter="ai" onclick="filterProjectCards('ai', this)">
+                            🤖 AI &amp; LLMs ({{ user.projects | selectattr('filter_group', 'equalto', 'ai') | list | length }})
+                        </button>
+                        <button type="button" class="filter-pill-btn font-mono" data-proj-filter="enterprise" onclick="filterProjectCards('enterprise', this)">
+                            🏢 Enterprise &amp; Go/.NET/PHP ({{ user.projects | selectattr('filter_group', 'equalto', 'enterprise') | list | length }})
+                        </button>
+                        <button type="button" class="filter-pill-btn font-mono" data-proj-filter="client" onclick="filterProjectCards('client', this)">
+                            🌐 Live Demos &amp; Apps ({{ user.projects | selectattr('filter_group', 'equalto', 'client') | list | length }})
+                        </button>
                     </div>
-                    <span class="badge py-1 px-2 rounded-pill font-mono" style="background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.68rem;">
-                        Office + Public Live Demos
-                    </span>
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="min-width: 220px;">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text" style="background: var(--card-bg); color: var(--text-dim); border-color: var(--border-color);"><i class="bi bi-search"></i></span>
+                            <input type="search" id="projectQuickSearch" class="form-control font-mono" placeholder="Search Go, AI, Angular, NBFC..." style="font-size: 0.78rem;" oninput="filterProjectCards(null, null)" aria-label="Search Featured Projects">
+                        </div>
+                        <span class="d-none d-xl-inline-flex badge py-1 px-2 rounded-pill font-mono flex-shrink-0" style="background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.68rem;" title="Office client/department identifiers anonymized where governed by NDA">
+                            <i class="bi bi-shield-lock-fill me-1"></i> NDA Safe
+                        </span>
+                    </div>
                 </div>
 
                 <!-- Mobile & Tablet Quick Switcher Bar (Dropdown + Prev/Next) -->
-                <div class="d-flex d-lg-none align-items-center gap-2 mb-3 p-2 rounded-3" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                <div class="d-flex d-lg-none align-items-center gap-2 mb-3 p-2 rounded-3" style="background: var(--card-inner); border: 1px solid var(--border-color);">
                     <button type="button" class="btn btn-sm btn-outline-secondary font-mono px-2 py-1" onclick="stepProjectTab(-1)" aria-label="Previous project" title="Previous Project">
                         <i class="bi bi-chevron-left"></i>
                     </button>
                     <select id="mobileProjectSelect" class="form-select form-select-sm font-mono fw-semibold flex-grow-1" style="background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); font-size: 0.8rem;" aria-label="Choose Featured Project" onchange="onProjectTabChange(this.value)">
                         {% for proj in user.projects %}
-                        <option value="{{ proj.id }}" {% if loop.first %}selected{% endif %}>#{{ loop.index }} &bull; {{ proj.short_title or proj.tab_title }} ({{ proj.category_tag or 'Solution' }})</option>
+                        <option value="{{ proj.id }}" data-filter-group="{{ proj.filter_group or 'enterprise' }}" {% if loop.first %}selected{% endif %}>#{{ loop.index }} &bull; {{ proj.short_title or proj.tab_title }} ({{ proj.category_tag or 'Solution' }})</option>
                         {% endfor %}
                     </select>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-mono px-2 py-1" onclick="stepProjectTab(1)" aria-label="Next project" title="Next Project">
@@ -2362,38 +2410,56 @@
                     </button>
                 </div>
 
-                <!-- Responsive Project Card Switcher (Grid on Laptop/Desktop, Horizontal Swipe Rail on Mobile) -->
-                <ul class="nav project-switcher-grid mb-4 p-0 list-unstyled" id="projectNavTabs" role="tablist">
-                    {% for proj in user.projects %}
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link w-100 project-card-tab {% if loop.first %}active{% endif %}"
-                                id="tab-btn-{{ proj.id }}"
-                                data-bs-toggle="pill"
-                                data-bs-target="#pane-{{ proj.id }}"
-                                type="button"
-                                role="tab"
-                                aria-controls="pane-{{ proj.id }}"
-                                aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
-                                onclick="onProjectTabChange('{{ proj.id }}')">
-                            <div class="d-flex align-items-start justify-content-between gap-2 w-100">
-                                <span class="fw-bold font-mono d-flex align-items-center gap-1" style="font-size: 0.82rem; line-height: 1.3;">
-                                    <span>{{ proj.project_icon or '🚀' }}</span>
-                                    <span>{{ proj.short_title or proj.tab_title }}</span>
-                                </span>
-                                <span class="badge rounded-pill font-mono flex-shrink-0" style="font-size: 0.65rem; background: rgba(14, 165, 233, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);">#{{ loop.index }}</span>
-                            </div>
-                            <div class="d-flex align-items-center justify-content-between gap-1 w-100 mt-1">
-                                <span class="proj-card-sub small font-mono" style="font-size: 0.69rem; color: var(--text-dim);">{{ proj.stack_summary }}</span>
-                                <span class="badge proj-card-tag font-mono flex-shrink-0" style="font-size: 0.62rem; background: var(--card-inner); color: var(--text-dim); border: 1px solid var(--card-border);">{{ proj.category_tag }}</span>
-                            </div>
-                        </button>
-                    </li>
-                    {% endfor %}
-                </ul>
-                <div id="projectContentTop"></div>
+                <!-- Master-Detail Split Explorer: Sticky Left Rail (Desktop) / Horizontal Swipe Strip (Mobile) + Right Detail Stage -->
+                <div class="row g-3 g-lg-4 align-items-start">
+                    <!-- Explorer Project Selector List -->
+                    <div class="col-lg-4 project-rail-sticky">
+                        <ul class="nav project-explorer-rail mb-2 mb-lg-0 p-0 list-unstyled" id="projectNavTabs" role="tablist">
+                            {% for proj in user.projects %}
+                            <li class="nav-item" role="presentation"
+                                data-filter-group="{{ proj.filter_group or 'enterprise' }}"
+                                data-search-text="{{ (proj.id ~ ' ' ~ proj.short_title ~ ' ' ~ proj.title ~ ' ' ~ proj.stack_summary ~ ' ' ~ proj.category_tag ~ ' ' ~ proj.tagline)|lower }}">
+                                <button class="nav-link w-100 project-card-tab {% if loop.first %}active{% endif %}"
+                                        id="tab-btn-{{ proj.id }}"
+                                        data-bs-toggle="pill"
+                                        data-bs-target="#pane-{{ proj.id }}"
+                                        type="button"
+                                        role="tab"
+                                        aria-controls="pane-{{ proj.id }}"
+                                        aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+                                        onclick="onProjectTabChange('{{ proj.id }}')">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                        <span class="fw-bold font-mono d-flex align-items-center gap-2" style="font-size: 0.82rem; line-height: 1.3;">
+                                            <span class="fs-6 flex-shrink-0">{{ proj.project_icon or '🚀' }}</span>
+                                            <span>{{ proj.short_title or proj.tab_title }}</span>
+                                        </span>
+                                        <span class="badge rounded-pill font-mono flex-shrink-0" style="font-size: 0.64rem; background: rgba(14, 165, 233, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);">#{{ loop.index }}</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-1 w-100">
+                                        <span class="proj-card-sub small font-mono" style="font-size: 0.68rem; color: var(--text-dim);">{{ proj.stack_summary }}</span>
+                                        {% if proj.live_url %}
+                                        <span class="badge proj-card-tag font-mono flex-shrink-0" style="font-size: 0.61rem; background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.35);">● Live URL</span>
+                                        {% elif proj.video_url or proj.presentation_url %}
+                                        <span class="badge proj-card-tag font-mono flex-shrink-0" style="font-size: 0.61rem; background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.32);">🎬 Demo+Deck</span>
+                                        {% else %}
+                                        <span class="badge proj-card-tag font-mono flex-shrink-0" style="font-size: 0.61rem; background: var(--card-bg); color: var(--text-dim); border: 1px solid var(--border-color);">{{ proj.category_tag }}</span>
+                                        {% endif %}
+                                    </div>
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <div id="projectFilterEmptyNotice" class="d-none p-3 rounded-3 text-center small font-mono mt-2" style="background: var(--card-inner); border: 1px dashed var(--border-color); color: var(--text-dim);">
+                            No projects match that filter.
+                        </div>
+                    </div>
 
-                <!-- Project Tab Panes -->
-                <div class="tab-content" id="projectTabContent">
+                    <!-- Right Detail Stage -->
+                    <div class="col-lg-8">
+                        <div id="projectContentTop"></div>
+                        <div class="project-detail-stage p-3 p-md-4">
+                            <!-- Project Tab Panes -->
+                            <div class="tab-content" id="projectTabContent">
                     {% for proj in user.projects %}
                     <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="pane-{{ proj.id }}" role="tabpanel" aria-labelledby="tab-btn-{{ proj.id }}">
                         
@@ -2916,6 +2982,9 @@
 
                     </div>
                     {% endfor %}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             {% endif %}
@@ -3086,6 +3155,8 @@
                                 <span class="badge custom-badge px-3 py-2 rounded-pill font-mono d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 0.75rem;">
                                     {% if 'Python' in skill %}
                                         <i class="devicon-python-plain colored fs-6 me-1"></i>
+                                    {% elif 'Golang' in skill %}
+                                        <i class="devicon-go-original-wordmark colored fs-5 me-1"></i>
                                     {% elif 'Docker' in skill %}
                                         <i class="devicon-docker-plain colored fs-6 me-1"></i>
                                     {% elif 'Git' in skill %}
@@ -4370,12 +4441,62 @@
         }
     }
 
+    var _activeProjectFilter = 'all';
+
+    function filterProjectCards(category, pillBtn) {
+        if (category !== null && category !== undefined) {
+            _activeProjectFilter = category;
+            document.querySelectorAll('[data-proj-filter]').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-proj-filter') === category);
+            });
+        }
+        var searchInput = document.getElementById('projectQuickSearch');
+        var q = searchInput ? (searchInput.value || '').trim().toLowerCase() : '';
+        var items = Array.prototype.slice.call(document.querySelectorAll('#projectNavTabs > li.nav-item'));
+        var mobSelect = document.getElementById('mobileProjectSelect');
+        var visibleIds = [];
+        items.forEach(function(li) {
+            var grp = li.getAttribute('data-filter-group') || 'enterprise';
+            var hay = li.getAttribute('data-search-text') || '';
+            var matchCat = (_activeProjectFilter === 'all' || grp === _activeProjectFilter);
+            var matchQ = (!q || hay.indexOf(q) !== -1);
+            var show = matchCat && matchQ;
+            li.classList.toggle('d-none', !show);
+            var btn = li.querySelector('button[id^="tab-btn-"]');
+            if (show && btn) {
+                visibleIds.push(btn.id.replace('tab-btn-', ''));
+            }
+        });
+        if (mobSelect) {
+            Array.prototype.forEach.call(mobSelect.options, function(opt) {
+                opt.hidden = (visibleIds.indexOf(opt.value) === -1);
+            });
+        }
+        var countBadge = document.getElementById('projectVisibleCountBadge');
+        if (countBadge) {
+            countBadge.innerHTML = '<i class="bi bi-layers-fill me-1"></i> ' + visibleIds.length + ' of ' + items.length + ' Shown';
+        }
+        var emptyNotice = document.getElementById('projectFilterEmptyNotice');
+        if (emptyNotice) {
+            emptyNotice.classList.toggle('d-none', visibleIds.length > 0);
+        }
+        var activeBtn = document.querySelector('#projectNavTabs button.active');
+        var activeId = activeBtn ? activeBtn.id.replace('tab-btn-', '') : '';
+        if (visibleIds.length && visibleIds.indexOf(activeId) === -1) {
+            onProjectTabChange(visibleIds[0]);
+        }
+    }
+
     function onProjectTabChange(projId) {
         document.querySelectorAll('video').forEach(function(v) {
             try { v.pause(); } catch(e) {}
         });
         var btn = document.getElementById('tab-btn-' + projId);
         if (btn) {
+            var parentLi = btn.closest('li.nav-item');
+            if (parentLi && parentLi.classList.contains('d-none')) {
+                filterProjectCards('all');
+            }
             var tab = bootstrap.Tab.getOrCreateInstance(btn);
             tab.show();
             try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch(e) {}
@@ -4387,7 +4508,7 @@
     }
 
     function stepProjectTab(delta) {
-        var btns = Array.prototype.slice.call(document.querySelectorAll('#projectNavTabs button[id^="tab-btn-"]'));
+        var btns = Array.prototype.slice.call(document.querySelectorAll('#projectNavTabs > li:not(.d-none) button[id^="tab-btn-"]'));
         if (!btns.length) return;
         var activeIdx = btns.findIndex(function(b) { return b.classList.contains('active'); });
         if (activeIdx < 0) activeIdx = 0;

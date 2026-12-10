@@ -52,6 +52,11 @@
 5. **Mukesh Ajmera – LIC Insurance Agent (Code: 018431202):** Full-stack Python application with relational database persistence, conversational assistant (LIC MITRA), and live Vercel deployment (https://aimukeshajmera.vercel.app/).
 6. **E-Court & High Court API Gateway:** AES-encrypted REST/SOAP judicial integration gateway with automated token lifecycle management.
 7. **FinFlow NBFC Back-Office Plan & End-to-End Task Walkthrough (Angular + Firebase):** Angular-only single-page application deployed live on Firebase Hosting (https://finflownbfcbackai.web.app and https://finflownbfcbackai.firebaseapp.com) built for learning and demonstrating end-to-end NBFC client execution plans and workflow stages.
+8. **Golang + PHP Laravel Performance Dashboard (Go Beta & Laravel Official):** Cross-runtime dashboard exploring active Golang (latest Go beta learning) alongside PHP & Laravel official release capabilities and performance telemetry.
+9. **SimpleCommerceAI (`simpleecommercai`) – Applied LLM E-Commerce Learning Build:** Hands-on LLM learning platform exploring product discovery, catalog Q&A, prompt engineering, and structured shopping workflows.
+10. **SovereignCommerceAI – Data-Sovereign AI Commerce Engine:** Privacy-first AI commerce architecture keeping catalog intelligence, shopper workflows, and model execution under owner control without external lock-in.
+11. **Arpit Jain Portfolio (`arpitportfolio`) – Personal Brand & Work Showcase:** Responsive client portfolio website crafted for Arpit Jain highlighting profile credentials, work showcases, and direct inquiry channels.
+12. **KidHardikActivity (`kidhardikactivity`) – Interactive Learning App for Kids (Ages 3–6):** Child-friendly early childhood EdTech activity interface featuring playful engagement and touch-first controls for preschool learners aged 3 to 6 years.
 
 ## Verified Recognition & Community Participation
 - **BrowserStack Testathon Jaipur (September 2026):** 1st Rank Winner ($105 USD Prize)

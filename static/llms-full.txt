@@ -53,6 +53,11 @@
 5. **Mukesh Ajmera – LIC Insurance Agent (Code: 018431202):** Full-stack Python application with relational database persistence, conversational assistant (LIC MITRA), and live Vercel deployment (https://aimukeshajmera.vercel.app/).
 6. **E-Court & High Court API Gateway:** AES-encrypted REST/SOAP judicial integration gateway with automated token lifecycle management.
 7. **FinFlow NBFC End-to-End Client Plan Walkthrough (Angular-Only SPA on Firebase):** Frontend-only Angular architecture hosted across dual live Firebase domains (https://finflownbfcbackai.web.app and https://finflownbfcbackai.firebaseapp.com) built specifically to explain NBFC end-to-end back-office tasks, approval milestones, and project plans clearly to enterprise clients and learners.
+8. **Golang + PHP Laravel Performance Dashboard (Go Beta & Laravel Official):** Cross-runtime observability dashboard exploring Golang (active latest Go beta learning) with PHP & Laravel aligned to official release announcements for endpoint timing and runtime telemetry.
+9. **SimpleCommerceAI (`simpleecommercai`) – Applied LLM E-Commerce Learning Build:** Hands-on e-commerce LLM sandbox practicing structured prompting, natural-language catalog search, and shopper assistance.
+10. **SovereignCommerceAI – Privacy-First Sovereign AI Commerce Engine:** Merchant-sovereign AI commerce architecture keeping catalog embeddings, customer interactions, and model routing under full owner control.
+11. **Arpit Jain Portfolio (`arpitportfolio`) – Responsive Client Showcase:** Personal portfolio web application tailored for Arpit Jain presenting projects, career milestones, and contact workflows cleanly across mobile and desktop devices.
+12. **KidHardikActivity (`kidhardikactivity`) – Early Childhood Activity & Learning Platform (Ages 3–6):** Play-based interactive EdTech experience designed specifically for 3-to-6-year-old learners with oversized touch controls and engaging visuals.
 
 ## Verified Recognition & Community Participation
 - **BrowserStack Testathon Jaipur (September 2026):** 1st Rank Winner ($105 USD Prize)
