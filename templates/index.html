@@ -2942,6 +2942,48 @@
                         </div>
                         {% endif %}
 
+                        <!-- Super Admin Logged-In Menus & Modules Directory (When Defined) -->
+                        {% if proj.super_admin_menus %}
+                        <div class="p-3 p-md-4 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid rgba(56, 189, 248, 0.35);">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                <div>
+                                    <span class="badge badge-gov-green font-mono px-2 py-1 rounded-pill mb-1" style="font-size: 0.68rem;">
+                                        <i class="bi bi-shield-lock-fill me-1"></i> SUPER ADMIN LOGGED-IN MENU ARCHITECTURE
+                                    </span>
+                                    <h6 class="fw-bold mb-0" style="color: var(--text-main);">Complete Super Admin Navigation, Communications Hub &amp; Governance Menus</h6>
+                                </div>
+                                <span class="badge font-mono px-2 py-1 rounded-pill" style="background: rgba(14, 165, 233, 0.14); color: var(--secondary-blue); border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.68rem;">
+                                    {{ proj.super_admin_menus|length }} Menu Modules &bull; 100% RBAC Gated
+                                </span>
+                            </div>
+                            <div class="row g-3">
+                                {% for grp in proj.super_admin_menus %}
+                                <div class="col-md-6 col-xl-4">
+                                    <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                                        <div>
+                                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
+                                                <strong class="font-mono {{ grp.color }}" style="font-size: 0.82rem;">{{ grp.group }}</strong>
+                                                <span class="badge font-mono" style="font-size: 0.62rem; background: var(--card-inner); color: var(--text-dim); border: 1px solid var(--border-color);">{{ grp.badge }}</span>
+                                            </div>
+                                            <ul class="list-unstyled mb-2 d-flex flex-column gap-1">
+                                                {% for item in grp['items'] %}
+                                                <li class="d-flex align-items-center justify-content-between gap-2" style="font-size: 0.75rem;">
+                                                    <span style="color: var(--text-body);">{{ item.label }}</span>
+                                                    <code class="font-mono flex-shrink-0" style="font-size: 0.68rem; color: var(--secondary-blue);">{{ item.route }}</code>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        <div class="pt-2 border-top small font-mono" style="border-color: var(--card-border) !important; font-size: 0.66rem; color: var(--text-dim);">
+                                            {{ grp.note }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
                         <!-- Architecture & Deliverables -->
                         <div class="p-4 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid var(--card-border);">
                             <h5 class="fw-bold mb-3 d-flex align-items-center" style="color: var(--text-main);">

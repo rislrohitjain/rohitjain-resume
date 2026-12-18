@@ -481,8 +481,80 @@ user_data = {
             "development_mode": "Human & Agentic Development (Antigravity Workflows)",
             "confidentiality_note": "Enterprise Office Work (Live for Internal Departments): Proprietary government/client department identifiers protected under NDA. Engineered via 4-Tier Clean Architecture & Google DeepMind Antigravity AI workflows.",
             "image_url": "images/enterprise_grievance_portal_architecture.png",
-            "image_title": "4-Tier Enterprise Grievance Portal — Presentation, API Gateway, Business/Lexer & SQL Server Stored Procedure Tiers",
-            "image_subtitle": "Live Internal Departments • 4-Tier (.NET Core API + Business/Lexer Tier + Angular SPA + SQL Server Stored Procedures)",
+            "image_title": "4-Tier Enterprise Grievance & PTMS Portal — Super Admin Sidebar, Communications & SQL Server Stored Procedure Tiers",
+            "image_subtitle": "Live Internal Departments • 4-Tier (.NET Core API + Business/Lexer/Comms Tier + Angular + Tailwind SPA + SQL Server Stored Procedures)",
+            "super_admin_menus": [
+                {
+                    "group": "Sidebar Search, Role Context & GIGW",
+                    "badge": "SIDEBAR UX",
+                    "color": "text-warning",
+                    "note": "Instant sidebar filtering, role switching & accessibility",
+                    "items": [
+                        {"label": "Live Sidebar Menu Search", "route": "Search menu..."},
+                        {"label": "Switch Security Role Context", "route": "Admin / OIC"},
+                        {"label": "GIGW Text Size Scaling", "route": "A- / A / A+"},
+                        {"label": "Responsive Collapsible Rail", "route": "Desktop + Mobile"}
+                    ]
+                },
+                {
+                    "group": "Dashboard & Grievances",
+                    "badge": "CORE + TICKETS",
+                    "color": "text-primary",
+                    "note": "Overview of grievances, tasks & key numbers",
+                    "items": [
+                        {"label": "Executive Dashboard Overview", "route": "/dashboard"},
+                        {"label": "Submit, Track & Resolve Grievances", "route": "/grievances"},
+                        {"label": "+ Raise New Grievance", "route": "/grievances/create"}
+                    ]
+                },
+                {
+                    "group": "Tasks (Task Board)",
+                    "badge": "EXECUTION",
+                    "color": "text-success",
+                    "note": "Table, status columns, or daily team sheet",
+                    "items": [
+                        {"label": "Daily Work Items & Task Board", "route": "/tasks"},
+                        {"label": "Status Columns & Team Sheet", "route": "Multi-View"},
+                        {"label": "'#' Task Tagging (#TSK)", "route": "Cross-Linked"}
+                    ]
+                },
+                {
+                    "group": "Communications",
+                    "badge": "ALLOTTED USERS",
+                    "color": "text-info",
+                    "note": "Allotted users, project access & nested threads",
+                    "items": [
+                        {"label": "Communicate with Allotted Users", "route": "Direct Threads"},
+                        {"label": "Manage Project Access Matrix", "route": "Role & User Access"},
+                        {"label": "Track Nested Reply Threads", "route": "Threaded History"}
+                    ]
+                },
+                {
+                    "group": "Workspace & Org Chart",
+                    "badge": "COLLAB + GRAPH",
+                    "color": "text-danger",
+                    "note": "Team chat, whiteboard, notes & visual map",
+                    "items": [
+                        {"label": "Team Chat ('#' Cross-Link Lexer)", "route": "/inhouse-chat"},
+                        {"label": "Drawing Board / Whiteboard", "route": "/canvas-pad"},
+                        {"label": "Personal Scratch Notes", "route": "/todos"},
+                        {"label": "Departments & Projects Org Chart", "route": "/topology/projects"},
+                        {"label": "Roles & Access Visual Graph", "route": "/topology/roles"}
+                    ]
+                },
+                {
+                    "group": "Setup & Data, Reports & Settings",
+                    "badge": "SUPER ADMIN",
+                    "color": "text-warning",
+                    "note": "Depts, Excel/CSV/PDF exports, branding & SMS/OTP",
+                    "items": [
+                        {"label": "Setup & Data (Depts, Projects, Roles)", "route": "/masters/departments"},
+                        {"label": "Filter & Export Excel / CSV / PDF", "route": "/reports"},
+                        {"label": "Portal Branding & Dynamic Logos", "route": "/settings"},
+                        {"label": "SMS / OTP Mode & User Activity Logs", "route": "/settings?tab=ACTIVITIES"}
+                    ]
+                }
+            ],
             "image_metrics": [
                 {"label": "Tier 1 • Presentation", "value": "Angular & Bootstrap", "sub": "Reactive SPA & '#' Lexer", "color": "text-danger"},
                 {"label": "Tier 2 • API Gateway", "value": ".NET Core Web API", "sub": "Zero-Trust Auth & OTP", "color": "text-info"},
@@ -491,8 +563,8 @@ user_data = {
             ],
             "video_url": None,
             "presentation_url": None,
-            "tagline": "Actively live for internal departments on a strict 4-Tier Enterprise Architecture: Tier 1 Angular Reactive SPA ('#' Lexer, Canvas-Pad Whiteboard & Topology Trees) -> Tier 2 .NET Core C# MediatR CQRS & Mobile OTP Gateway -> Tier 3 Real-Time SignalR Chat, Daily Task Boards & N-Level SLA Workflows -> Tier 4 100% SQL Server Stored Procedures & Immutable Activity Audits.",
-            "summary": "Architected and delivered an enterprise-grade Grievance Management and Collaborative In-House Task Platform actively running live for internal departments. Engineered on a strict 4-Tier Zero-Trust paradigm combining an Angular reactive SPA, .NET Core Web API (MediatR CQRS + FluentValidation), real-time SignalR team collaboration, and 100% SQL Server stored procedures with zero direct table access. Unifies multi-tier grievance intake & SLA escalation queues, collaborative in-house chat (/inhouse-chat) with dynamic '#' cross-linking (#GRV-XXXX, #TSK-XXXX, project masters), digital whiteboard brainstorming (/canvas-pad), interactive project/role topology trees (/topology/projects, /topology/roles), scratch notes (/todos), multi-factor Mobile OTP authentication, and immutable audit trails (/settings?tab=ACTIVITIES).",
+            "tagline": "Actively live for internal departments (Project Task Monitoring System / PTMS) on a strict 4-Tier Enterprise Architecture: Tier 1 Angular + Tailwind SPA (Sidebar Search, Admin/OIC Role Context Switcher, A-/A/A+ GIGW Sizing, '#' Lexer) -> Tier 2 .NET Core C# MediatR CQRS & Mobile OTP Gateway -> Tier 3 Communications (Allotted Users, Project Access & Nested Threads), Task Board, SignalR Chat & Org Chart -> Tier 4 100% SQL Server Stored Procedures.",
+            "summary": "Architected and delivered an enterprise-grade Grievance Management and Project Task Monitoring System (PTMS) actively running live for internal departments on a strict 4-Tier Zero-Trust architecture combining Angular + Tailwind CSS, .NET Core Web API (MediatR CQRS), real-time SignalR collaboration, and 100% SQL Server stored procedures. Super Admin logged-in navigation delivers live Sidebar Menu Search, an instant Security Role Context Switcher (Admin / Officer In-Charge OIC), GIGW A-/A/A+ text scaling, Executive Dashboard, Grievances, multi-view Task Board (table, status columns & daily team sheet), a dedicated Communications module (communicate with allotted users, manage project access & track nested threads), Workspace (Team Chat with '#' cross-linking, Drawing Whiteboard & Personal Notes), Org Chart, Setup & Data masters, multi-format Reports (Excel, CSV & PDF), and Settings (dynamic portal branding logos, SMS/OTP mode & immutable user activity logs).",
             "case_study": {
                 "executive_summary": "In high-stakes public sector and enterprise environments, grievance handling and internal task execution typically suffer from siloed systems, opaque SLAs, delayed cross-department escalations, and severe security risks from direct database tampering. This platform resolves these operational bottlenecks by unifying citizen/client grievance reporting with internal operational workflows into a single high-performance, role-gated platform. Engineered using Google DeepMind Antigravity agentic workflows, the system establishes clear accountability through n-level resolution workflows, automated SMS/OTP verification, dynamic cross-entity referencing, and complete auditable activity trails.",
                 "problem_solved": [
@@ -528,15 +600,14 @@ user_data = {
                 ]
             },
             "highlights": [
-                "Live for Internal Departments (4-Tier Architecture): Tier 1 Angular Reactive SPA -> Tier 2 .NET Core C# MediatR CQRS API Gateway -> Tier 3 Business, SignalR & '#' Lexer Engine -> Tier 4 100% SQL Server Stored Procedures.",
-                "Zero-Trust SQL Server Stored Procedure Tier: 100% strict parameterized stored procedures with ACID locks—application credentials have zero direct table DDL/DML permissions.",
-                "Dynamic '#' Auto-Suggest & Lexer Engine: Custom Angular directive detecting '#' triggers to cross-link grievances (#GRV), daily tasks (#TSK), and project masters live in chats & notes.",
-                "N-Level Departmental Grievance & SLA Workflows: Priority categorization, automated departmental escalations, file attachments, and real-time resolution tracking.",
-                "Collaborative Internal Workspace: Real-time SignalR team chat (/inhouse-chat), interactive digital whiteboard (/canvas-pad), daily task boards, and personal notes (/todos).",
-                "Mobile OTP Authentication & Token Rotation: Multi-factor SMS OTP verification, JWT bearer refresh rotation, and granular RBAC (Clients, Staff, Department Heads, Admins, Super Admins).",
-                "Interactive Organization & Role Topology Graphs: Visual tree views mapping departments, projects (/topology/projects), and role hierarchies (/topology/roles).",
-                "Immutable Audit Trails (/settings?tab=ACTIVITIES): Captures every login, grievance update, and task transition with IP address, timestamp, actor ID, and delta payload.",
-                "Engineered via Google DeepMind Antigravity Agentic SDLC: Accelerated schema verification, stored procedure execution plan review, and automated regression suites."
+                "Live for Internal Departments (4-Tier PTMS Architecture): Tier 1 Angular + Tailwind SPA -> Tier 2 .NET Core C# MediatR CQRS API -> Tier 3 Communications, Task Board & SignalR -> Tier 4 100% SQL Server Stored Procedures.",
+                "Communications Module for Allotted Users & Nested Threads: Communicate directly with allotted project users, manage granular project access, and track multi-level nested conversation threads.",
+                "Super Admin Role Context Switcher, Sidebar Search & GIGW Controls: Live menu search ('Search menu...'), active security role switching (Admin / Officer In-Charge OIC), and A-/A/A+ text scaling.",
+                "Multi-View Task Board (/tasks) & Grievances (/grievances): Switch effortlessly between tabular view, status Kanban columns, and daily team sheets alongside N-level grievance tracking.",
+                "Workspace & Dynamic '#' Lexer: Real-time team chat (/inhouse-chat) with '#' auto-suggest linking, interactive drawing board (/canvas-pad), and personal scratch notes (/todos).",
+                "Org Chart & Setup & Data Governance: Visual map of departments, projects, roles & access paired with full master management (departments, categories, users & permissions).",
+                "Reports (Excel, CSV & PDF) & Settings Branding: Filter operational metrics for instant Excel/CSV/PDF export plus portal branding logos (<picture> srcset), SMS/OTP mode, and user activity logs.",
+                "Zero-Trust SQL Server Stored Procedure Tier: 100% strict parameterized stored procedures with ACID locks—zero direct table SQL access and Google DeepMind Antigravity Agentic QA."
             ],
             "skills_explained": [
                 {
