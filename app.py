@@ -227,10 +227,10 @@ user_data = {
         {"value": "1st Rank", "label": "BrowserStack Winner ($105)"},
         {"value": "100K+", "label": "Users Served"},
         {"value": "342+", "label": "Tables Upgraded (MariaDB 12.3)"},
-        {"value": "12+", "label": "AI & Enterprise Apps"}
+        {"value": "14+", "label": "AI & Enterprise Apps"}
     ],
     "skills": {
-        "AI Era, Cloud & Agentic SDLC": ["Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP (Model Context Protocol)", "LangGraph & Multi-Agent Systems", "LangChain & RAG", "Claude API"],
+        "AI Era, Cloud & Agentic SDLC": ["AskRohit AI LLM & Agentic RAG", "Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP / FastMCP (MCP Tools)", "LangGraph & HITL Workflows", "LangChain & Claude API"],
         "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Golang (Go — Active Learning)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
         "Frontend & Real-Time UI/UX": ["Angular 18+ (Chat & Audio SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
         "Databases & Vector Engines": ["SQL Server (4-Tier Strict Stored Procedures)", "PostgreSQL & pgvector / MCP", "MariaDB 12.3.3 & MySQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
@@ -491,8 +491,8 @@ user_data = {
             ],
             "video_url": None,
             "presentation_url": None,
-            "tagline": "Live production system serving internal departments on a strict 4-Tier Enterprise Architecture (Tier 1 Angular SPA -> Tier 2 .NET Core Zero-Trust API Gateway -> Tier 3 Business, Workflow & '#' Lexer Logic -> Tier 4 Strict SQL Server Stored Procedures). Features multi-factor Mobile OTP authentication, n-level grievance SLA tracking, daily task boards, real-time chat, and immutable audit logs.",
-            "summary": "Architected and delivered an enterprise-grade Grievance Management and Collaborative In-House Task Platform engineered for government departments and large enterprise clients. Built from the ground up on a Zero-Trust security paradigm using .NET Core Web API, Angular reactive SPA, Bootstrap, and SQL Server with 100% strict stored procedure execution. Solved critical enterprise operational challenges: disconnected grievance intake, lack of SLA visibility across multi-tier resolution hierarchies, fragmented internal team communication, and vulnerable direct database mutations. Features dynamic '#' auto-suggest mechanism unifying chats, grievances, and daily tasks; multi-role access controls (Clients, Staff, Admins, Super Admins); mobile OTP authentication; real-time team whiteboard (canvas-pad); and comprehensive immutable user activity audit logs.",
+            "tagline": "Actively live for internal departments on a strict 4-Tier Enterprise Architecture: Tier 1 Angular Reactive SPA ('#' Lexer, Canvas-Pad Whiteboard & Topology Trees) -> Tier 2 .NET Core C# MediatR CQRS & Mobile OTP Gateway -> Tier 3 Real-Time SignalR Chat, Daily Task Boards & N-Level SLA Workflows -> Tier 4 100% SQL Server Stored Procedures & Immutable Activity Audits.",
+            "summary": "Architected and delivered an enterprise-grade Grievance Management and Collaborative In-House Task Platform actively running live for internal departments. Engineered on a strict 4-Tier Zero-Trust paradigm combining an Angular reactive SPA, .NET Core Web API (MediatR CQRS + FluentValidation), real-time SignalR team collaboration, and 100% SQL Server stored procedures with zero direct table access. Unifies multi-tier grievance intake & SLA escalation queues, collaborative in-house chat (/inhouse-chat) with dynamic '#' cross-linking (#GRV-XXXX, #TSK-XXXX, project masters), digital whiteboard brainstorming (/canvas-pad), interactive project/role topology trees (/topology/projects, /topology/roles), scratch notes (/todos), multi-factor Mobile OTP authentication, and immutable audit trails (/settings?tab=ACTIVITIES).",
             "case_study": {
                 "executive_summary": "In high-stakes public sector and enterprise environments, grievance handling and internal task execution typically suffer from siloed systems, opaque SLAs, delayed cross-department escalations, and severe security risks from direct database tampering. This platform resolves these operational bottlenecks by unifying citizen/client grievance reporting with internal operational workflows into a single high-performance, role-gated platform. Engineered using Google DeepMind Antigravity agentic workflows, the system establishes clear accountability through n-level resolution workflows, automated SMS/OTP verification, dynamic cross-entity referencing, and complete auditable activity trails.",
                 "problem_solved": [
@@ -528,15 +528,15 @@ user_data = {
                 ]
             },
             "highlights": [
-                "Full-Stack .NET Core & Angular Architecture: Enterprise-grade RESTful API backend paired with reactive Angular SPA, Bootstrap styling, and strict separation of concerns.",
-                "Zero-Trust SQL Server Design: 100% strict parameterized stored procedures—application credentials have zero direct table DDL/DML permissions, eliminating SQL injection.",
-                "Dynamic '#' Auto-Suggest Engine: Custom lexer and autocomplete overlay cross-linking grievances (#GRV), daily tasks (#TSK), and project masters inside real-time chats and notes.",
-                "Client-Facing N-Level Grievance Tracking: Multi-tier escalation workflows with priority categorization, document attachments, and real-time resolution telemetry.",
-                "In-House Collaborative Workspace: Integrated daily task boards, low-latency team chat (/inhouse-chat), digital whiteboard (/canvas-pad), and scratch notes (/todos).",
-                "Mobile OTP Authentication & SMS Gateways: Secure multi-factor authentication with mobile phone OTP verification and configurable gateway provider settings.",
-                "Organization Topology & Hierarchy Graphs: Interactive graphical tree mapping departments, projects, client entities, and personnel role distributions.",
-                "Immutable Activity Logs & Audit Trails: Comprehensive activity telemetry capturing user actions, IP addresses, timestamps, and state transitions (/settings?tab=ACTIVITIES).",
-                "Built with Antigravity Agentic AI Workflows: Developed using multi-agent engineering workflows—accelerating feature delivery, stored procedure verification, and test coverage."
+                "Live for Internal Departments (4-Tier Architecture): Tier 1 Angular Reactive SPA -> Tier 2 .NET Core C# MediatR CQRS API Gateway -> Tier 3 Business, SignalR & '#' Lexer Engine -> Tier 4 100% SQL Server Stored Procedures.",
+                "Zero-Trust SQL Server Stored Procedure Tier: 100% strict parameterized stored procedures with ACID locks—application credentials have zero direct table DDL/DML permissions.",
+                "Dynamic '#' Auto-Suggest & Lexer Engine: Custom Angular directive detecting '#' triggers to cross-link grievances (#GRV), daily tasks (#TSK), and project masters live in chats & notes.",
+                "N-Level Departmental Grievance & SLA Workflows: Priority categorization, automated departmental escalations, file attachments, and real-time resolution tracking.",
+                "Collaborative Internal Workspace: Real-time SignalR team chat (/inhouse-chat), interactive digital whiteboard (/canvas-pad), daily task boards, and personal notes (/todos).",
+                "Mobile OTP Authentication & Token Rotation: Multi-factor SMS OTP verification, JWT bearer refresh rotation, and granular RBAC (Clients, Staff, Department Heads, Admins, Super Admins).",
+                "Interactive Organization & Role Topology Graphs: Visual tree views mapping departments, projects (/topology/projects), and role hierarchies (/topology/roles).",
+                "Immutable Audit Trails (/settings?tab=ACTIVITIES): Captures every login, grievance update, and task transition with IP address, timestamp, actor ID, and delta payload.",
+                "Engineered via Google DeepMind Antigravity Agentic SDLC: Accelerated schema verification, stored procedure execution plan review, and automated regression suites."
             ],
             "skills_explained": [
                 {
@@ -929,6 +929,109 @@ user_data = {
                     "desc": "Demo video and presentation slides planned next for local preview before production release."
                 }
             ]
+        },
+        {
+            "id": "student-otr-portal",
+            "tab_title": "Jain's Student OTR & Admission Portal (10th & 12th Agentic AI Portal)",
+            "title": "Jain's Student OTR & Admission Portal — Easy 10th & 12th Form Portal (Agentic AI Workflow)",
+            "badge": "Project #13 • Angular SPA + Serverless API • Live Vercel Production • Agentic AI Admission Workflow",
+            "is_office_work": False,
+            "development_mode": "AI Forward Software Engineering (Agentic OTR Setup, WebGPU Photo AI & Streaming SSE Validator)",
+            "live_url": "https://studentotrapplication.vercel.app/",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Agentic AI Helper", "value": "OTR Setup Agent", "sub": "Guided 5-Step + 3-Step Flow", "color": "text-info"},
+                {"label": "Browser + Server AI", "value": "WebGPU + SSE AI", "sub": "Photo Check & Live Stream", "color": "text-success"},
+                {"label": "Smart ID Extraction", "value": "Jan Aadhaar OCR", "sub": "SMS OTP & Auto-Fill Vault", "color": "text-warning"},
+                {"label": "Bilingual Portal", "value": "10th & 12th Forms", "sub": "English & Hindi + QR PDF", "color": "text-primary"}
+            ],
+            "tagline": "Easy 10th & 12th Student One-Time Registration (OTR) & Admission Portal deployed live on Vercel (studentotrapplication.vercel.app)—featuring an Agentic OTR Setup workflow, browser WebGPU + server AI photo inspection, Jan Aadhaar OCR auto-read & SMS OTP sync, reusable OTR document vault, QR-encoded PDF summary, and real-time SSE pre-submission AI validation.",
+            "summary": "Engineered Jain's Student OTR & Admission Portal as an AI-Forward full-stack platform simplifying 10th, 12th, and Diploma admission workflows with full English and Hindi bilingual support. Students complete a persistent One-Time Registration (OTR) profile backed by an Agentic AI workflow: upload Jan Aadhaar/ID photos or PDFs for automated OCR field extraction, verify identity via SMS OTP sync, run instant WebGPU browser prechecks plus server AI portrait validation before saving passport photos, reuse marksheets across admission streams from a central OTR Document Vault, inspect streaming Server-Sent Event (SSE) AI rule/schedule/fee validations prior to locking submission, and download a QR-coded printable OTR PDF summary.",
+            "highlights": [
+                "Agentic OTR Setup & 3-Step Admission Flow: Interactive OTR Setup Agent guides students from 5-step OTR registration into 10th/12th/Diploma stream selection and final smart pre-submission validation.",
+                "Browser WebGPU Precheck & AI Photo Inspection (/api/v1/otr/inspect-photo): Evaluates uploaded passport photos on-device via WebGPU when available alongside server AI checks confirming portrait validity.",
+                "Jan Aadhaar & ID Auto-Read OCR + SMS OTP Sync: Extracts Personal, Address, and Bank details from uploaded ID PDF/images (/api/v1/otr/parse-document) and syncs verified Jan Aadhaar records via OTP.",
+                "Live Streaming SSE Pre-Submission Validator (/api/v1/otr/validate-with-ai/stream): Streams real-time AI validation checks across eligibility rules, schedules, subject combinations, and fee calculations (PASS / NEEDS ATTENTION).",
+                "Reusable OTR Document Vault & QR PDF Summary: Auto-syncs 10th/12th/Diploma eligibility marksheets across future forms while generating a QR-verified OTR summary PDF."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Agentic AI & Streaming SSE Validation",
+                    "badge": "Smart Rule Engine",
+                    "icon": "bi-robot",
+                    "desc": "Real-time /api/v1/otr/validate-with-ai/stream endpoint audits admission eligibility rules, dates, and fee math before submission."
+                },
+                {
+                    "name": "WebGPU Photo Precheck & AI Vision",
+                    "badge": "On-Device + API Check",
+                    "icon": "bi-camera-fill",
+                    "desc": "Combines client WebGPU photo inspection with backend AI checks to catch invalid student portraits immediately."
+                },
+                {
+                    "name": "Jan Aadhaar OCR & OTP Sync",
+                    "badge": "Zero-Typing Auto-Fill",
+                    "icon": "bi-card-checklist",
+                    "desc": "Parses ID PDFs/photos securely and syncs permanent profile & bank details with presigned upload support."
+                },
+                {
+                    "name": "Angular Bilingual SPA + SSO",
+                    "badge": "Hindi & English UI",
+                    "icon": "bi-translate",
+                    "desc": "Responsive Angular frontend hosted on Vercel paired with serverless REST APIs, SSO login, and role auto-fill demo mode."
+                }
+            ]
+        },
+        {
+            "id": "yatramind-ai",
+            "tab_title": "YatraMind AI — Prem Jain Holidays (AI-Native Agentic Travel & HITL Concierge)",
+            "title": "Prem Jain Holidays — YatraMind AI | AI-Native Agentic Travel & HITL Concierge (:4006)",
+            "badge": "Project #14 • AI-Native Multi-Tier Engine • FastAPI + LangGraph + FastMCP + WebLLM • Local Lab (:4006)",
+            "is_office_work": False,
+            "development_mode": "AI-Native Engineering (WebLLM Edge + SLM 1.5B + LangGraph + FastMCP + Ollama 7B + HITL)",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Edge + SLM + LLM", "value": "Hybrid 3-Tier AI", "sub": "WebLLM 1.5B → SLM → LLM 7B", "color": "text-info"},
+                {"label": "Agent Orchestration", "value": "LangGraph + MCP", "sub": "FastAPI :4007 + FastMCP :4008", "color": "text-success"},
+                {"label": "HITL & Safety", "value": "Atomic HITL Swap", "sub": "Chaos Sim + PG Stored Procs", "color": "text-warning"},
+                {"label": "AI FinOps & Ops", "value": "Prom + Jaeger", "sub": "Cost Compare + Redis + Mailpit", "color": "text-danger"}
+            ],
+            "tagline": "AI-Native local engineering platform running on http://172.18.177.164:4006/ — uniting an Angular + Tailwind SPA and WebGPU WebLLM Edge Worker with Python FastAPI (:4007), LangGraph stateful graphs (planner_graph.py), FastMCP tools (:4008), Ollama SLM (1.5B) & LLM (7B) routing, Agent Rahi step traces, Human-in-the-Loop (HITL) Concierge Swap recovery, AI FinOps Cost Monitoring, Chaos Engineering simulator, PostgreSQL stored procedures (:5432), Redis Pub/Sub (:6379), Prometheus (:9090), Jaeger (:16686), and Mailpit SMTP (:4009).",
+            "summary": "Architected and built Prem Jain Holidays — YatraMind AI as a full-stack AI-Native travel concierge and enterprise control center running locally across Angular (:4006), FastAPI (:4007), FastMCP (:4008), Ollama (:11434), PostgreSQL (:5432), Redis Pub/Sub (:6379), Mailpit (:4009), Prometheus (:9090), and Jaeger (:16686). Designed around a multi-tier AI execution pipeline: optional WebGPU Browser WebLLM Worker ('WebLLM-Edge-Heuristic-1.5B') with seamless fallback to Ollama SLM (qwen2.5:1.5b / llama3.2:1b) -> LangGraph planner_graph.py + FastMCP deterministic database stored-procedure tools -> LLM (7B) -> Human-in-the-Loop (HITL) Concierge Approval. Includes live 'Agent Rahi' reasoning transparency, AI/LLM/SLM FinOps cost analytics comparing local SLM/WebLLM vs cloud models, atomic SQL order immutability guards, USD wallet ledger, RBAC/OTP auth, and an interactive Chaos & Disruption Event Simulator.",
+            "highlights": [
+                "AI-Native 3-Tier Inference Cascade (WebLLM + SLM 1.5B + LLM 7B): Runs in-browser WebLLM WebGPU acceleration when available, automatically cascading through local Ollama SLMs, FastMCP tools (:4008), and 7B reasoning LLMs.",
+                "LangGraph + FastMCP + PostgreSQL Stored Procedure Tools: Executes planner_graph.py tool calls strictly through PostgreSQL stored procedures (sp_search_vendor_items, sp_calculate_quote, sp_haversine_km, sp_log_ai_usage) with atomic order immutability (fn_guard_order_items_immutable).",
+                "HITL Concierge Swap & Chaos Simulator (trigger_chaos_event()): Simulates live travel disruptions (such as Flight Delay Alternate Airline Swaps), broadcasting real-time Redis Pub/Sub WebSocket alerts, Mailpit SMTP emails, webhooks, and atomic HITL approvals (sp_approve_hitl_swap_atomic()).",
+                "AI / LLM / SLM FinOps & Cloud Cost Comparison Dashboard (AdminLTE • YatraMind AI): Tracks per-request latency, token cost vs cloud equivalents, searchable/sortable AI logs, and Agent Rahi step-by-step trace visibility.",
+                "Full Production Observability Stack: Integrated Prometheus metrics (/metrics :9090), Jaeger distributed traces (:16686), Mailpit test inbox (:4009), immutable audit logs (sp_get_audit_logs), OTP/JWT HS256 auth, and USD Wallet controls."
+            ],
+            "skills_explained": [
+                {
+                    "name": "LangGraph + FastMCP (:4008) + Agent Rahi",
+                    "badge": "Stateful Agentic AI",
+                    "icon": "bi-diagram-3-fill",
+                    "desc": "Orchestrates SLM -> FastMCP tool invocations -> LLM reasoning -> HITL approvals with toggleable live Agent Rahi step traces."
+                },
+                {
+                    "name": "Browser WebLLM + Ollama SLM/LLM Routing",
+                    "badge": "Edge + Local AI",
+                    "icon": "bi-gpu-card",
+                    "desc": "Combines WebGPU WebLLM-Edge-Heuristic-1.5B worker execution with local Ollama 1.5B SLM and 7B LLM inference."
+                },
+                {
+                    "name": "HITL Concierge & Chaos Engineering",
+                    "badge": "Atomic Recovery",
+                    "icon": "bi-shield-exclamation",
+                    "desc": "Simulates disruption chaos events and executes atomic PostgreSQL stored-procedure HITL swaps with Redis Pub/Sub alerts."
+                },
+                {
+                    "name": "AI FinOps + Prometheus + Jaeger + PG SPs",
+                    "badge": "Full-Stack Observability",
+                    "icon": "bi-graph-up-arrow",
+                    "desc": "Monitors SLM/LLM/WebLLM cost & usage metrics in AdminLTE alongside Prometheus samples, Jaeger traces, Mailpit SMTP, and strict PostgreSQL SPs."
+                }
+            ]
         }
     ],
     "agentic_team": [
@@ -1264,6 +1367,8 @@ _PROJECT_CARD_META = {
     "sovereigncommerceai": ("SovereignCommerceAI", "Sovereign AI • E-Commerce", "🔐", "Sovereign AI", "ai"),
     "arpitportfolio": ("Arpit Jain Portfolio", "Responsive Web • Brand Hub", "👤", "Client Portfolio", "client"),
     "kidhardikactivity": ("KidHardikActivity (3–6 Yrs)", "Kids EdTech • Play & Learn", "🎨", "Kids Ages 3–6", "client"),
+    "student-otr-portal": ("Jain's Student OTR & Admission", "Angular • WebGPU Photo AI • SSE", "🎓", "Agentic + Live", "ai"),
+    "yatramind-ai": ("YatraMind AI Concierge (:4006)", "FastAPI • LangGraph • FastMCP • HITL", "✈️", "AI-Native Stack", "ai"),
 }
 for _proj in user_data["projects"]:
     _st, _ss, _ic, _ct, _fg = _PROJECT_CARD_META.get(
@@ -1440,12 +1545,13 @@ def presentation():
 def chat_status():
     return jsonify({
         "status": "online",
+        "ai_llm_model_name": "AskRohit",
         "environment": "local" if _is_local_ollama_mode() else "production",
         "ollama_configured": _is_local_ollama_mode(),
         "ollama_model": os.getenv("OLLAMA_MODEL", "llama3.2:3b"),
         "huggingface_configured": bool(os.getenv("HF_TOKEN", "").strip()),
         "huggingface_model": os.getenv("HF_MODEL", "meta-llama/Llama-3.2-3B-Instruct"),
-        "features": ["agentic-rag", "multimodel", "multimodal-attachments", "unified-text-audio", "no-price-discussion"]
+        "features": ["askrohit-llm", "agentic-rag", "multimodel", "multimodal-attachments", "unified-text-audio", "no-price-discussion"]
     })
 
 def _request_client_ip() -> str:

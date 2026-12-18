@@ -58,6 +58,11 @@
 10. **SovereignCommerceAI – Privacy-First Sovereign AI Commerce Engine:** Merchant-sovereign AI commerce architecture keeping catalog embeddings, customer interactions, and model routing under full owner control.
 11. **Arpit Jain Portfolio (`arpitportfolio`) – Responsive Client Showcase:** Personal portfolio web application tailored for Arpit Jain presenting projects, career milestones, and contact workflows cleanly across mobile and desktop devices.
 12. **KidHardikActivity (`kidhardikactivity`) – Early Childhood Activity & Learning Platform (Ages 3–6):** Play-based interactive EdTech experience designed specifically for 3-to-6-year-old learners with oversized touch controls and engaging visuals.
+13. **Jain's Student OTR & Admission Portal (`https://studentotrapplication.vercel.app/`):** Angular + serverless API (English/Hindi bilingual) platform streamlining 10th, 12th & Diploma forms through an Agentic OTR Setup workflow, browser WebGPU photo precheck + `/api/v1/otr/inspect-photo`, Jan Aadhaar OCR (`/api/v1/otr/parse-document`) & OTP sync, reusable marksheet vault, QR OTR PDF summary, and real-time SSE pre-submission validation (`/api/v1/otr/validate-with-ai/stream`).
+14. **Prem Jain Holidays — YatraMind AI | Agentic Travel & HITL Concierge:** AI-Native multi-tier local stack uniting Angular + WebLLM Edge Worker (`WebLLM-Edge-Heuristic-1.5B`) -> Python FastAPI -> LangGraph (`planner_graph.py`) -> FastMCP stored-procedure tools (`sp_search_vendor_items`, `sp_calculate_quote`, `sp_haversine_km`, `sp_approve_hitl_swap_atomic()`) -> Ollama SLM (1.5B) & LLM (7B) with toggleable Agent Rahi step traces, AI/LLM/SLM FinOps cost analytics, Chaos Disruption Simulator, Redis Pub/Sub, Prometheus, Jaeger, and Mailpit SMTP.
+
+## AI LLM Engine & Brand
+- **`AskRohit`**: Named AI LLM & Agentic RAG model running the portfolio's conversational interface across text, audio, and file attachments with strict portfolio grounding and zero-cost WhatsApp lead escalation.
 
 ## Verified Recognition & Community Participation
 - **BrowserStack Testathon Jaipur (September 2026):** 1st Rank Winner ($105 USD Prize)

@@ -122,6 +122,9 @@
             "SovereignCommerceAI Data-Sovereign Commerce Architecture",
             "Client Portfolio Engineering (arpitportfolio)",
             "Early Childhood EdTech Interfaces (Ages 3-6 KidHardikActivity)",
+            "AskRohit Custom AI LLM & Agentic RAG Orchestration",
+            "Jain's Student OTR & Admission Portal (Angular, WebGPU Photo AI, SSE Validation)",
+            "YatraMind AI Agentic Travel & HITL Concierge (FastAPI, LangGraph, FastMCP, Ollama SLM/LLM, FinOps)",
             "REST API Development",
             "RAG Applications",
             "LangGraph, LangChain and ChromaDB",
@@ -282,6 +285,25 @@
           "operatingSystem": "Web Browser (Angular SPA)",
           "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
           "description": "Angular-only SPA hosted on Firebase Hosting (finflownbfcbackai.web.app & finflownbfcbackai.firebaseapp.com) built for learning and explaining end-to-end NBFC back-office plans and task workflows to enterprise clients."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://rohitjain-resume.vercel.app/#student-otr-portal",
+          "name": "Jain's Student OTR & Admission Portal (10th & 12th Agentic AI)",
+          "url": "https://studentotrapplication.vercel.app/",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web Browser (Angular SPA)",
+          "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
+          "description": "Easy 10th & 12th Student OTR & Admission Portal featuring an Agentic OTR Setup workflow, browser WebGPU + server AI photo inspection, Jan Aadhaar OCR auto-read & OTP sync, reusable document vault, QR OTR PDF summary, and real-time streaming SSE AI validation."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://rohitjain-resume.vercel.app/#yatramind-ai",
+          "name": "Prem Jain Holidays — YatraMind AI | Agentic Travel & HITL Concierge",
+          "applicationCategory": "TravelApplication",
+          "operatingSystem": "Web Browser + FastAPI + LangGraph + FastMCP + Ollama",
+          "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
+          "description": "AI-Native multi-tier platform uniting WebLLM Edge Workers, Ollama SLM (1.5B), LangGraph stateful graphs, FastMCP deterministic stored-procedure tools, Ollama LLM (7B), Agent Rahi traces, HITL concierge recovery, Chaos simulator, AI FinOps monitoring, Prometheus, and Jaeger."
         },
         {
           "@type": "FAQPage",
@@ -1045,6 +1067,37 @@
             height: clamp(320px, 54vh, 460px);
         }
 
+        /* Shimmer Skeleton Loading System (Light & Dark Theme Ready) */
+        @keyframes skeletonShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton-box {
+            background: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(148, 163, 184, 0.34) 50%, rgba(148, 163, 184, 0.16) 75%);
+            background-size: 200% 100%;
+            animation: skeletonShimmer 1.3s ease-in-out infinite;
+            border-radius: 8px;
+        }
+        [data-theme="dark"] .skeleton-box {
+            background: linear-gradient(90deg, rgba(51, 65, 85, 0.55) 25%, rgba(71, 85, 105, 0.9) 50%, rgba(51, 65, 85, 0.55) 75%);
+            background-size: 200% 100%;
+        }
+        .skeleton-media-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--card-bg);
+            transition: opacity 0.28s ease;
+        }
+        .skeleton-media-overlay.is-loaded {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* Avatar Ring */
         .profile-avatar-ring {
             width: 104px;
@@ -1467,6 +1520,12 @@
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(220, 38, 38, 0.12); color: var(--text-main); border: 1px solid rgba(220, 38, 38, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('finflow-nbfc-angular');">
                 <strong style="color: #dc2626;">NBFC Angular Plan:</strong> Firebase Demo (finflownbfcbackai.web.app)
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(14, 165, 233, 0.12); color: var(--text-main); border: 1px solid rgba(14, 165, 233, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('student-otr-portal');">
+                <strong style="color: #0284c7;">Student OTR (10th/12th):</strong> Agentic Portal (studentotrapplication.vercel.app)
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(234, 88, 12, 0.12); color: var(--text-main); border: 1px solid rgba(234, 88, 12, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('yatramind-ai');">
+                <strong style="color: #ea580c;">YatraMind AI (:4006):</strong> LangGraph + FastMCP + HITL Concierge
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(217, 119, 6, 0.12); color: var(--text-main); border: 1px solid rgba(217, 119, 6, 0.35); cursor: pointer;" onclick="window.open('/client-ai-support', '_blank', 'noopener');">
                 <strong style="color: #d97706;">AI Era Stack:</strong> Google (Antigravity &amp; Gemini API) &bull; Azure AI &bull; AWS AI &bull; Ollama &bull; WebMCP + WebLLM
@@ -2058,12 +2117,12 @@
                 </div>
             </div>
 
-            <!-- Concept Flow 2: WebMCP + WebLLM vs Server Agentic RAG -->
+            <!-- Concept Flow 2: WebMCP + WebLLM vs Server AskRohit RAG -->
             <div class="col-lg-6">
                 <div class="p-3 rounded-3 h-100" style="background: var(--card-inner); border: 1px dashed rgba(56, 189, 248, 0.55);">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                         <span class="fw-bold font-mono small" style="color: var(--text-main);">
-                            <i class="bi bi-gpu-card text-info me-1"></i> Live Flow 2: WebMCP + WebLLM vs Server Ollama RAG
+                            <i class="bi bi-gpu-card text-info me-1"></i> Live Flow 2: WebMCP + WebLLM vs <strong>AskRohit</strong> AI LLM
                         </span>
                         <a href="/client-ai-support" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-sm btn-outline-info font-mono rounded-pill px-2 py-0" style="font-size: 0.72rem;">
                             Open Live WebGPU Lab &rarr;
@@ -2074,9 +2133,55 @@
                         <span style="color: var(--accent);">&rarr;</span>
                         <span class="badge rounded-2 px-2 py-1" style="background: rgba(14,116,144,0.18); color: var(--text-main); border: 1px solid rgba(14,116,144,0.4);">2. 5 WebMCP Tools (navigator.modelContext)</span>
                         <span style="color: var(--accent);">&rarr;</span>
-                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(16,185,129,0.16); color: var(--text-main); border: 1px solid rgba(16,185,129,0.4);">3. WebGPU Worker (Qwen/Llama) + Citations</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(16,185,129,0.16); color: var(--text-main); border: 1px solid rgba(16,185,129,0.4);">3. WebGPU Worker (Qwen/Llama)</span>
                         <span style="color: var(--accent);">|</span>
-                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(245,158,11,0.14); color: var(--text-main); border: 1px solid rgba(245,158,11,0.35);">Or Server Ollama / HF RAG</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(245,158,11,0.16); color: var(--text-main); border: 1px solid rgba(245,158,11,0.4);">Or AskRohit AI LLM (Ollama / HF RAG)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Flow 3: Agentic Workflows (AskRohit LLM & Student OTR Portal) -->
+            <div class="col-lg-6">
+                <div class="p-3 rounded-3 h-100" style="background: var(--card-inner); border: 1px dashed rgba(99, 102, 241, 0.55);">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                        <span class="fw-bold font-mono small" style="color: var(--text-main);">
+                            <i class="bi bi-robot text-primary me-1"></i> Agentic Workflow A: <strong>AskRohit</strong> AI LLM + Student OTR Portal
+                        </span>
+                        <a href="https://studentotrapplication.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-sm btn-outline-primary font-mono rounded-pill px-2 py-0" style="font-size: 0.72rem;">
+                            Open Student OTR &rarr;
+                        </a>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap gap-1 font-mono" style="font-size: 0.72rem;">
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(99,102,241,0.16); color: var(--text-main); border: 1px solid rgba(99,102,241,0.4);">1. OTR Setup Agent &amp; AskRohit LLM</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(14,165,233,0.15); color: var(--text-main); border: 1px solid rgba(14,165,233,0.35);">2. Jan Aadhaar OCR + WebGPU Photo Check</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(16,185,129,0.15); color: var(--text-main); border: 1px solid rgba(16,185,129,0.35);">3. SSE Rule/Fee AI Validation</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(245,158,11,0.15); color: var(--text-main); border: 1px solid rgba(245,158,11,0.35);">4. Reusable Vault + QR PDF</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Flow 4: AI-Native Multi-Tier Engine (YatraMind AI :4006) -->
+            <div class="col-lg-6">
+                <div class="p-3 rounded-3 h-100" style="background: var(--card-inner); border: 1px dashed rgba(234, 88, 12, 0.55);">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                        <span class="fw-bold font-mono small" style="color: var(--text-main);">
+                            <i class="bi bi-diagram-3-fill text-warning me-1"></i> Agentic Workflow B: YatraMind AI-Native (:4006)
+                        </span>
+                        <button type="button" class="btn btn-xs btn-sm btn-outline-warning font-mono rounded-pill px-2 py-0" style="font-size: 0.72rem;" onclick="switchSection('projects'); onProjectTabChange('yatramind-ai');">
+                            Inspect AI-Native Stack &rarr;
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap gap-1 font-mono" style="font-size: 0.72rem;">
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(234,88,12,0.15); color: var(--text-main); border: 1px solid rgba(234,88,12,0.4);">1. WebLLM Edge 1.5B</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(14,165,233,0.15); color: var(--text-main); border: 1px solid rgba(14,165,233,0.35);">2. LangGraph + FastMCP Tools</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(16,185,129,0.15); color: var(--text-main); border: 1px solid rgba(16,185,129,0.35);">3. Ollama LLM + Agent Rahi</span>
+                        <span style="color: var(--accent);">&rarr;</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background: rgba(220,38,38,0.15); color: var(--text-main); border: 1px solid rgba(220,38,38,0.35);">4. HITL Swap + FinOps</span>
                     </div>
                 </div>
             </div>
@@ -2458,6 +2563,27 @@
                     <div class="col-lg-8">
                         <div id="projectContentTop"></div>
                         <div class="project-detail-stage p-3 p-md-4">
+                            <!-- Skeleton Loading State shown during fast Project Switch -->
+                            <div id="projectStageSkeleton" class="d-none" aria-hidden="true">
+                                <div class="d-flex gap-2 mb-3">
+                                    <div class="skeleton-box" style="width: 150px; height: 22px; border-radius: 99px;"></div>
+                                    <div class="skeleton-box" style="width: 110px; height: 22px; border-radius: 99px;"></div>
+                                </div>
+                                <div class="skeleton-box mb-2" style="width: 72%; height: 28px;"></div>
+                                <div class="skeleton-box mb-4" style="width: 94%; height: 16px;"></div>
+                                <div class="row g-2 mb-4">
+                                    <div class="col-6 col-md-3"><div class="skeleton-box" style="height: 68px;"></div></div>
+                                    <div class="col-6 col-md-3"><div class="skeleton-box" style="height: 68px;"></div></div>
+                                    <div class="col-6 col-md-3"><div class="skeleton-box" style="height: 68px;"></div></div>
+                                    <div class="col-6 col-md-3"><div class="skeleton-box" style="height: 68px;"></div></div>
+                                </div>
+                                <div class="skeleton-box mb-4" style="height: 220px; border-radius: 12px;"></div>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><div class="skeleton-box" style="height: 82px;"></div></div>
+                                    <div class="col-md-6"><div class="skeleton-box" style="height: 82px;"></div></div>
+                                </div>
+                            </div>
+
                             <!-- Project Tab Panes -->
                             <div class="tab-content" id="projectTabContent">
                     {% for proj in user.projects %}
@@ -2590,6 +2716,20 @@
                                 </div>
 
                                 <div class="position-relative rounded-3 overflow-hidden border shadow-sm project-preview-frame" style="background: #0f172a; border-color: var(--card-border) !important;">
+                                    <div class="skeleton-media-overlay" id="skel-iframe-{{ proj.id }}">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="skeleton-box" style="width: 48%; height: 20px;"></div>
+                                            <span class="badge font-mono" style="background: rgba(14,165,233,0.16); color: var(--secondary-blue); font-size: 0.7rem;">
+                                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Loading live preview...
+                                            </span>
+                                        </div>
+                                        <div class="skeleton-box flex-grow-1"></div>
+                                        <div class="row g-2">
+                                            <div class="col-4"><div class="skeleton-box" style="height: 64px;"></div></div>
+                                            <div class="col-4"><div class="skeleton-box" style="height: 64px;"></div></div>
+                                            <div class="col-4"><div class="skeleton-box" style="height: 64px;"></div></div>
+                                        </div>
+                                    </div>
                                     <iframe 
                                         id="liveEmbedFrame_{{ proj.id }}"
                                         src="{{ proj.live_url }}" 
@@ -2599,7 +2739,8 @@
                                         frameborder="0" 
                                         style="border:0;" 
                                         allow="microphone"
-                                        allowfullscreen="true">
+                                        allowfullscreen="true"
+                                        onload="markMediaSkeletonLoaded('skel-iframe-{{ proj.id }}')">
                                     </iframe>
                                 </div>
                             </div>
@@ -4487,6 +4628,29 @@
         }
     }
 
+    var _projSkeletonTimer = null;
+
+    function markMediaSkeletonLoaded(skelId) {
+        var el = document.getElementById(skelId);
+        if (el) el.classList.add('is-loaded');
+    }
+
+    function initMediaSkeletonFallbacks() {
+        document.querySelectorAll('.skeleton-media-overlay[id]').forEach(function(el) {
+            setTimeout(function() {
+                el.classList.add('is-loaded');
+            }, 3500);
+        });
+        document.querySelectorAll('img').forEach(function(img) {
+            if (!img.complete) {
+                img.classList.add('skeleton-box');
+                var done = function() { img.classList.remove('skeleton-box'); };
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+            }
+        });
+    }
+
     function onProjectTabChange(projId) {
         document.querySelectorAll('video').forEach(function(v) {
             try { v.pause(); } catch(e) {}
@@ -4497,8 +4661,23 @@
             if (parentLi && parentLi.classList.contains('d-none')) {
                 filterProjectCards('all');
             }
+            var skel = document.getElementById('projectStageSkeleton');
+            var contentWrap = document.getElementById('projectTabContent');
+            if (skel && contentWrap) {
+                if (_projSkeletonTimer) clearTimeout(_projSkeletonTimer);
+                skel.classList.remove('d-none');
+                contentWrap.style.opacity = '0.25';
+                _projSkeletonTimer = setTimeout(function() {
+                    skel.classList.add('d-none');
+                    contentWrap.style.opacity = '1';
+                }, 160);
+            }
             var tab = bootstrap.Tab.getOrCreateInstance(btn);
             tab.show();
+            var iframeSkel = document.getElementById('skel-iframe-' + projId);
+            if (iframeSkel && !iframeSkel.classList.contains('is-loaded')) {
+                setTimeout(function() { iframeSkel.classList.add('is-loaded'); }, 3000);
+            }
             try { btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch(e) {}
         }
         var mobSelect = document.getElementById('mobileProjectSelect');
@@ -4527,6 +4706,7 @@
     // Auto-switch and slide to section on load based on URL hash
     window.addEventListener('DOMContentLoaded', function() {
         initTheme();
+        initMediaSkeletonFallbacks();
 
         var hash = window.location.hash.replace('#', '');
         if (hash) {
