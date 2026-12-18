@@ -227,7 +227,7 @@ user_data = {
         {"value": "1st Rank", "label": "BrowserStack Winner ($105)"},
         {"value": "100K+", "label": "Users Served"},
         {"value": "342+", "label": "Tables Upgraded (MariaDB 12.3)"},
-        {"value": "14+", "label": "AI & Enterprise Apps"}
+        {"value": "15+", "label": "AI & Enterprise Apps"}
     ],
     "skills": {
         "AI Era, Cloud & Agentic SDLC": ["AskRohit AI LLM & Agentic RAG", "Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP / FastMCP (MCP Tools)", "LangGraph & HITL Workflows", "LangChain & Claude API"],
@@ -1103,6 +1103,58 @@ user_data = {
                     "desc": "Monitors SLM/LLM/WebLLM cost & usage metrics in AdminLTE alongside Prometheus samples, Jaeger traces, Mailpit SMTP, and strict PostgreSQL SPs."
                 }
             ]
+        },
+        {
+            "id": "chhabrafamily",
+            "tab_title": "Chhabra Jain Family 3D Portal (Three.js Galaxy • BhatJi Voice AI • Vercel)",
+            "title": "Chhabra Jain Family Genealogy & 3D Interactive Portal (chhabrafamily.vercel.app)",
+            "badge": "Project #15 • Three.js 3D WebGL • 5-Language Voice AI (BhatJi) • Live Vercel Production",
+            "is_office_work": False,
+            "development_mode": "3D WebGL + Voice/Conversational AI + Full-Stack Heritage Platform",
+            "live_url": "https://chhabrafamily.vercel.app/",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "3D Visualization", "value": "Three.js 3D Tree", "sub": "360° Galaxy + Heatmap Stars", "color": "text-info"},
+                {"label": "Voice & AI Guide", "value": "BhatJi AI (5 Lang)", "sub": "Hindi, Marwari & English", "color": "text-success"},
+                {"label": "Lineage & Maps", "value": "Relation Finder", "sub": "Harsoli & 10+ India Cities", "color": "text-warning"},
+                {"label": "Security & Ops", "value": "Mobile OTP + Admin", "sub": "Superadmin Approval Flow", "color": "text-primary"}
+            ],
+            "tagline": "Interactive 3D family genealogy & community portal (छाबड़ा जैन परिवार वंशावली • 3D पोर्टल) deployed live on Vercel (chhabrafamily.vercel.app)—featuring a Three.js 360° 3D Family Galaxy tree, 5-language BhatJi conversational + Indian-voice AI concierge (Hindi, Rajasthani, Marwari, Hinglish, English), Member-to-Member relationship path finder, Google Maps ancestral village & city analytics, downloadable birthday celebration cards with Hindi Shayari, and Mobile OTP Superadmin approvals.",
+            "summary": "Architected and deployed the Chhabra Jain Family 3D Portal (chhabrafamily.vercel.app), uniting Three.js (v0.160.0) WebGL 3D lineage visualization with multilingual conversational voice AI ('भाटजी AI / BhatJi Live'). Enables family members across 10+ Indian cities to explore interactive 3D star nodes filtered by family branches (Gopi Lal Ji, Ghessa Lal Ji, ancestral root CHB-01 Sugan Mal Ji), trace exact kinship paths between any two members ('रिश्ता खोजें / Trace Relation'), chat or speak with BhatJi AI in 5 regional & global language modes, browse bilingual EN/Hindi family directories and Google Maps geography centered around ancestral village Harsoli & Oral Mata Temple, generate downloadable birthday cards with Hindi Shayari and voice greetings, and manage member profiles via Mobile OTP login, prompt/voice relationship editing, and Superadmin approval workflows.",
+            "highlights": [
+                "Three.js (v0.160.0) 3D Family Galaxy & Interactive Tree: Drag 360°, zoom, tap glowing star nodes (with popularity heatmap), filter branches, and trace root-to-descendant lineage paths.",
+                "5-Language Conversational & Voice AI ('भाटजी AI / BhatJi Live'): Supports Hindi, Rajasthani, Marwari, Hinglish, and English with live speech synthesis (आवाज़ ON) and microphone voice commands.",
+                "Instant Kinship Pathfinder ('रिश्ता खोजें / Trace Relation'): Computes and highlights exact family relationships between any selected Member A and Member B.",
+                "Generation Analytics, Google Maps & Bilingual Directory: Visualizes branch statistics and maps ancestral village Harsoli, Oral Mata Temple, Jaipur, Kishangarh, Bhilwara, Baran, and Silvassa.",
+                "Birthday Cards, Hindi Shayari & Superadmin OTP Governance: Generates downloadable birthday celebration cards with Indian Voice wishes, Mobile OTP authentication, 3D profile photos, and Superadmin member approvals."
+            ],
+            "skills_explained": [
+                {
+                    "name": "Three.js (0.160.0) 3D WebGL Tree",
+                    "badge": "Interactive 3D UI",
+                    "icon": "bi-globe2",
+                    "desc": "Renders an interactive 360° 3D family galaxy with branch filters, fullscreen zoom, and node popularity heatmaps."
+                },
+                {
+                    "name": "BhatJi Voice & Multilingual AI",
+                    "badge": "5-Language Voice AI",
+                    "icon": "bi-mic-fill",
+                    "desc": "Delivers real-time speech-enabled Q&A and voice-guided relationship management across Hindi, Rajasthani, Marwari, Hinglish, and English."
+                },
+                {
+                    "name": "Kinship Trace & Bilingual Directory",
+                    "badge": "Graph + Search",
+                    "icon": "bi-diagram-3-fill",
+                    "desc": "Traces exact Member A <-> Member B family relationships alongside sortable bilingual EN/Hindi genealogy tables."
+                },
+                {
+                    "name": "Mobile OTP, Maps & Celebration Cards",
+                    "badge": "Full-Stack Features",
+                    "icon": "bi-shield-check",
+                    "desc": "Combines Mobile OTP login with Superadmin approval queues, Google Maps heritage pins, and downloadable birthday greeting cards."
+                }
+            ]
         }
     ],
     "agentic_team": [
@@ -1440,6 +1492,7 @@ _PROJECT_CARD_META = {
     "kidhardikactivity": ("KidHardikActivity (3–6 Yrs)", "Kids EdTech • Play & Learn", "🎨", "Kids Ages 3–6", "client"),
     "student-otr-portal": ("Jain's Student OTR & Admission", "Angular • WebGPU Photo AI • SSE", "🎓", "Agentic + Live", "ai"),
     "yatramind-ai": ("YatraMind AI Concierge (:4006)", "FastAPI • LangGraph • FastMCP • HITL", "✈️", "AI-Native Stack", "ai"),
+    "chhabrafamily": ("Chhabra Family 3D Portal", "Three.js 3D • BhatJi Voice AI", "🌌", "Live 3D + Voice", "client"),
 }
 for _proj in user_data["projects"]:
     _st, _ss, _ic, _ct, _fg = _PROJECT_CARD_META.get(
