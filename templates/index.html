@@ -125,6 +125,9 @@
             "AskRohit Custom AI LLM & Agentic RAG Orchestration",
             "Jain's Student OTR & Admission Portal (Angular, WebGPU Photo AI, SSE Validation)",
             "YatraMind AI Agentic Travel & HITL Concierge (FastAPI, LangGraph, FastMCP, Ollama SLM/LLM, FinOps)",
+            "MediaPipe 3D Hand Gesture Rigging and Physics Simulation",
+            "Gemini CLI Spec-Driven Development and Harness Engineering",
+            "AI Kathputli (Jaipur Heritage Edition - MediaPipe + Ollama)",
             "REST API Development",
             "RAG Applications",
             "LangGraph, LangChain and ChromaDB",
@@ -194,6 +197,9 @@
             "Python Development",
             "PHP and Laravel Development",
             ".NET Core API Development",
+            "MediaPipe 3D Hand Gesture Rigging and Physics Simulation",
+            "Gemini CLI Spec-Driven Development and Harness Engineering",
+            "AI Kathputli (Jaipur Heritage Edition - MediaPipe + Ollama)",
             "REST API Development",
             "RAG Applications",
             "LangChain and ChromaDB",
@@ -314,6 +320,16 @@
           "operatingSystem": "Web Browser (Three.js 3D WebGL + Voice AI)",
           "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
           "description": "Interactive 3D family genealogy portal (chhabrafamily.vercel.app) with Three.js 360-degree star galaxy visualization, 5-language BhatJi conversational voice AI (Hindi, Rajasthani, Marwari, Hinglish, English), kinship relation finder, Google Maps lineage geography, birthday cards, and Mobile OTP Superadmin governance."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://rohitjain-resume.vercel.app/#ai-kathputli",
+          "name": "AI Kathputli — Jaipur Heritage Edition (MediaPipe Vision + Ollama)",
+          "url": "https://aikatputli.vercel.app/",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Web Browser (MediaPipe WebGL + Local Ollama)",
+          "author": {"@id": "https://rohitjain-resume.vercel.app/#person"},
+          "description": "Inspired by DevFest Jaipur 2026: interactive AI-powered Rajasthani Kathputli digital theatre combining @mediapipe/tasks-vision 21-point webcam hand rigging, Canvas spring physics, Hardik AI local Ollama script generation, hi-IN Indian voice storytelling, Jaipur cultural quizzes, and PostgreSQL telemetry."
         },
         {
           "@type": "FAQPage",
@@ -1539,6 +1555,9 @@
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(139, 92, 246, 0.12); color: var(--text-main); border: 1px solid rgba(139, 92, 246, 0.35); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('chhabrafamily');">
                 <strong style="color: #7c3aed;">Chhabra Family 3D:</strong> Three.js Galaxy + BhatJi AI (chhabrafamily.vercel.app)
+            </span>
+            <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(234, 179, 8, 0.14); color: var(--text-main); border: 1px solid rgba(234, 179, 8, 0.4); cursor: pointer;" onclick="switchSection('projects'); onProjectTabChange('ai-kathputli');">
+                <strong style="color: #ca8a04;">AI Kathputli (DevFest 2026 Idea):</strong> MediaPipe Vision + Ollama (aikatputli.vercel.app)
             </span>
             <span class="badge rounded-pill font-mono fw-normal text-wrap text-start px-2 py-1" style="background: rgba(217, 119, 6, 0.12); color: var(--text-main); border: 1px solid rgba(217, 119, 6, 0.35); cursor: pointer;" onclick="window.open('/client-ai-support', '_blank', 'noopener');">
                 <strong style="color: #d97706;">AI Era Stack:</strong> Google (Antigravity &amp; Gemini API) &bull; Azure AI &bull; AWS AI &bull; Ollama &bull; WebMCP + WebLLM
@@ -2997,6 +3016,73 @@
                         </div>
                         {% endif %}
 
+                        <!-- Why Built • Where Used • How to Use & Tech Guide (When Defined) -->
+                        {% if proj.usage_guide %}
+                        <div class="p-3 p-md-4 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid rgba(245, 158, 11, 0.38);">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                <div>
+                                    <span class="badge badge-gov-amber font-mono px-2 py-1 rounded-pill mb-1" style="font-size: 0.68rem;">
+                                        <i class="bi bi-compass-fill me-1"></i> COMPLETE PROJECT GUIDE &bull; WHY &bull; USE &bull; HOW TO USE
+                                    </span>
+                                    <h6 class="fw-bold mb-0" style="color: var(--text-main);">Purpose, Use Cases, Step-by-Step Usage &amp; Technology Stack</h6>
+                                </div>
+                                {% if proj.live_url %}
+                                <a href="{{ proj.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning text-dark font-mono fw-bold rounded-pill px-3 py-1">
+                                    <i class="bi bi-play-circle-fill me-1"></i> Launch {{ proj.short_title or 'Live App' }}
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 h-100" style="background: var(--card-bg); border: 1px solid var(--border-color); border-left: 3px solid #f59e0b !important;">
+                                        <div class="fw-bold font-mono text-warning small mb-2"><i class="bi bi-lightbulb-fill me-1"></i> WHY THIS PROJECT WAS BUILT</div>
+                                        <ul class="small ps-3 mb-0" style="color: var(--text-body); line-height: 1.5;">
+                                            {% for w in proj.usage_guide.why_built %}
+                                            <li class="mb-1">{{ w }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 h-100" style="background: var(--card-bg); border: 1px solid var(--border-color); border-left: 3px solid #10b981 !important;">
+                                        <div class="fw-bold font-mono text-success small mb-2"><i class="bi bi-briefcase-fill me-1"></i> REAL-WORLD USES &amp; APPLICATIONS</div>
+                                        <ul class="small ps-3 mb-0" style="color: var(--text-body); line-height: 1.5;">
+                                            {% for u in proj.usage_guide.use_cases %}
+                                            <li class="mb-1">{{ u }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step-by-Step How to Use -->
+                            <div class="p-3 rounded-3 mb-3" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                                <div class="fw-bold font-mono text-info small mb-2"><i class="bi bi-list-check me-1"></i> HOW TO USE STEP-BY-STEP</div>
+                                <div class="row g-2">
+                                    {% for st in proj.usage_guide.how_to_use %}
+                                    <div class="col-md-6">
+                                        <div class="p-2 rounded-2 h-100" style="background: var(--card-inner); border: 1px solid var(--card-border);">
+                                            <div class="fw-bold font-mono small mb-1" style="color: var(--text-main); font-size: 0.76rem;">{{ st.step }}</div>
+                                            <div class="small" style="color: var(--text-dim); font-size: 0.75rem; line-height: 1.45;">{{ st.desc }}</div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Tech Stack Pills -->
+                            <div>
+                                <div class="fw-bold font-mono small mb-2" style="color: var(--text-dim); font-size: 0.72rem;"><i class="bi bi-cpu-fill text-info me-1"></i> CORE TECH STACK &amp; ENDPOINTS:</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for t in proj.usage_guide.tech_stack %}
+                                    <span class="badge custom-badge font-mono px-2 py-1 rounded-pill" style="font-size: 0.7rem;">{{ t }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
                         <!-- Architecture & Deliverables -->
                         <div class="p-4 rounded-4 mb-4" style="background: var(--card-inner); border: 1px solid var(--card-border);">
                             <h5 class="fw-bold mb-3 d-flex align-items-center" style="color: var(--text-main);">
@@ -3231,6 +3317,8 @@
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="#FA4616" class="flex-shrink-0">
                                             <path d="M20.25 3H3.75C3.335 3 3 3.335 3 3.75v16.5c0 .415.335.75.75.75h16.5c.415 0 .75-.335.75-.75V3.75c0-.415-.335-.75-.75-.75zM12 17.25c-2.9 0-5.25-2.35-5.25-5.25S9.1 6.75 12 6.75s5.25 2.35 5.25 5.25-2.35 5.25-5.25 5.25zm0-8c-1.52 0-2.75 1.23-2.75 2.75s1.23 2.75 2.75 2.75 2.75-1.23 2.75-2.75S13.52 9.25 12 9.25z"/>
                                         </svg>
+                                        {% elif 'DevFest' in event.title or 'GDG' in event.title %}
+                                        <span class="fs-5 flex-shrink-0" title="GDG DevFest Jaipur 2026">⚡</span>
                                         {% elif 'Microsoft' in event.title %}
                                         <svg width="20" height="20" viewBox="0 0 23 23" class="flex-shrink-0">
                                             <path fill="#f25022" d="M1 1h10v10H1z"/>
@@ -3302,6 +3390,23 @@
                                         {% else %}
                                         <img src="{{ url_for('static', filename=img) }}" class="rounded-2 border" style="width: 76px; height: 52px; object-fit: cover; cursor: pointer; border-color: var(--card-border) !important;" onclick="openImageModal('{{ url_for('static', filename=img) }}')" alt="Event Photo">
                                         {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+
+                                {% if event.agenda %}
+                                <div class="mb-3 p-2 px-3 rounded-3" style="background: var(--card-bg); border: 1px solid var(--card-border);">
+                                    <span class="text-info font-mono d-block mb-2 fw-bold" style="font-size: 0.72rem;">
+                                        <i class="bi bi-journal-code me-1"></i>Official Conference Agenda Attended ({{ event.agenda|length }} Tracks):
+                                    </span>
+                                    <div class="d-flex flex-column gap-1" style="max-height: 220px; overflow-y: auto; scrollbar-width: thin;">
+                                        {% for slot in event.agenda %}
+                                        <div class="d-flex flex-column flex-sm-row justify-content-between gap-1 py-1 border-bottom" style="border-color: var(--card-border) !important; font-size: 0.73rem;">
+                                            <span class="font-mono fw-semibold text-warning flex-shrink-0" style="min-width: 122px;">{{ slot.time }}</span>
+                                            <span style="color: var(--text-main); flex-grow: 1;">{{ slot.talk }}</span>
+                                            <span class="font-mono flex-shrink-0" style="color: var(--text-dim);">{{ slot.speaker }}</span>
+                                        </div>
                                         {% endfor %}
                                     </div>
                                 </div>

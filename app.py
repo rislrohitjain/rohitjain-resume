@@ -227,10 +227,10 @@ user_data = {
         {"value": "1st Rank", "label": "BrowserStack Winner ($105)"},
         {"value": "100K+", "label": "Users Served"},
         {"value": "342+", "label": "Tables Upgraded (MariaDB 12.3)"},
-        {"value": "15+", "label": "AI & Enterprise Apps"}
+        {"value": "16+", "label": "AI & Enterprise Apps"}
     ],
     "skills": {
-        "AI Era, Cloud & Agentic SDLC": ["AskRohit AI LLM & Agentic RAG", "Google Antigravity Agentic Workflows", "Google Gemini API", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP / FastMCP (MCP Tools)", "LangGraph & HITL Workflows", "LangChain & Claude API"],
+        "AI Era, Cloud & Agentic SDLC": ["AskRohit AI LLM & Agentic RAG", "Google Antigravity Agentic Workflows", "Google Gemini API & Gemini CLI", "Harness Engineering & Spec-Driven AI", "Microsoft Azure AI & Fabric", "Amazon AWS AI & Bedrock", "Ollama Local-First LLMs", "WebLLM (WebGPU Browser AI)", "WebMCP / FastMCP (MCP Tools)", "MediaPipe Vision & Multimodal AI", "LangGraph & HITL Workflows", "LangChain & Claude API"],
         "Backend, Audio AI & Security": [".NET Core & C# (4-Tier Architecture)", "Python (FastAPI, Flask & Audio AI)", "Golang (Go — Active Learning)", "Zero-Trust Stored Procedures", "PHP 8.5.9 & Laravel 13.39.0", "Mobile OTP & SMS Gateways", "REST / MCP / WebSocket APIs"],
         "Frontend & Real-Time UI/UX": ["Angular 18+ (Chat & Audio SPA)", "Bootstrap 5", "TypeScript", "WebGPU & Web Workers", "Client-Side Browser RAG", "Dynamic Autocomplete Lexers ('#' tagging)", "SignalR / WebSockets", "Responsive Dark/Light UI"],
         "Databases & Vector Engines": ["SQL Server (4-Tier Strict Stored Procedures)", "PostgreSQL & pgvector / MCP", "MariaDB 12.3.3 & MySQL", "ChromaDB Vector DB", "Optimized Stored Procedures (342+ Tables)"],
@@ -1148,11 +1148,102 @@ user_data = {
                     "icon": "bi-diagram-3-fill",
                     "desc": "Traces exact Member A <-> Member B family relationships alongside sortable bilingual EN/Hindi genealogy tables."
                 },
+        {
+            "name": "Mobile OTP, Maps & Celebration Cards",
+            "badge": "Full-Stack Features",
+            "icon": "bi-shield-check",
+            "desc": "Combines Mobile OTP login with Superadmin approval queues, Google Maps heritage pins, and downloadable birthday greeting cards."
+        }
+        ]
+        },
+        {
+            "id": "ai-kathputli",
+            "tab_title": "AI Kathputli — Jaipur Heritage Edition (MediaPipe Vision • Ollama • DevFest Inspired)",
+            "title": "AI Kathputli — Jaipur Heritage Edition (MediaPipe Hand Rigging + Ollama Theatre AI)",
+            "badge": "Project #16 • Inspired by DevFest Jaipur 2026 • MediaPipe Vision + Ollama + Angular • Live Vercel",
+            "is_office_work": False,
+            "development_mode": "DevFest Jaipur 2026 Inspired Build (Multimodal Vision + Local Ollama + Spec-Driven Gemini CLI Concepts)",
+            "live_url": "https://aikatputli.vercel.app/",
+            "video_url": None,
+            "presentation_url": None,
+            "image_metrics": [
+                {"label": "Vision & Gestures", "value": "MediaPipe 21-Pt", "sub": "3D Hand Landmarks + Physics", "color": "text-info"},
+                {"label": "Theatre LLM Engine", "value": "Hardik AI + Ollama", "sub": "Folk Scripts & Live Pull", "color": "text-success"},
+                {"label": "Voice & Culture", "value": "hi-IN Voice + Quiz", "sub": "Raja, Rani, Horseman & More", "color": "text-warning"},
+                {"label": "Telemetry & Auth", "value": "PostgreSQL + JWT", "sub": "Director Admin & Logs", "color": "text-primary"}
+            ],
+            "tagline": "Post-DevFest Jaipur 2026 creation deployed live at aikatputli.vercel.app—transforming Rajasthan's iconic Kathputli art into an interactive AI-powered digital theatre using @mediapipe/tasks-vision 21-point webcam hand rigging, Canvas physics (spring damping & cloth swirl), local Ollama LLM script generation ('Hardik AI'), hi-IN Indian Voice synthesis, Digital Kathputli Museum, Jaipur cultural quizzes, and PostgreSQL inference logs.",
+            "usage_guide": {
+                "why_built": [
+                    "Born directly after attending GDG DevFest Jaipur 2026 (where Rajasthani Kathputli mascots welcomed developers on stage) to turn Prompts, RAG, MCP, Spec-Driven Gemini CLI & Real-Time Multimodal Agent concepts into a working product.",
+                    "Preserves Rajasthan's heritage Kathputli string-puppet craft digitally so anyone with a standard laptop/phone camera can perform and learn folk storytelling without physical wooden puppets or VR rigs."
+                ],
+                "use_cases": [
+                    "Cultural EdTech & Museum Showcase: Interactive Digital Kathputli Museum + Jaipur heritage quizzes (e.g., Jantar Mantar) teaching visitors about Raja, Rani, Marwari Horseman & Snake Charmer puppet anatomy.",
+                    "AI & Multimodal Computer Vision Demo: Live browser benchmark showing 21-point webcam hand landmarks driving spring-damped physics strings alongside local Ollama LLM inference.",
+                    "Folk Script & Voice Theatre Prototyping: Instant AI Script-to-Theatre dialogue generator writing 50–100 word Rajasthani folk scenes narrated aloud with hi-IN Indian Voice synthesis."
+                ],
+                "how_to_use": [
+                    {"step": "1. Open Live Stage & Pick Theme", "desc": "Visit https://aikatputli.vercel.app/ and pick a Royal Heritage theme (Jaipur Crimson, Saffron Marigold, or Udaipur Emerald) and toggle Spring Damping / Cloth Swirl physics."},
+                    {"step": "2. Rig Puppet via Webcam or Anatomy Cards", "desc": "Grant webcam access for real-time 21-point MediaPipe Hand Landmarker string control (with automatic skeleton fallback), or tap Raja / Rani / Horseman / Snake Charmer to inspect joints."},
+                    {"step": "3. Generate Folk Script & Hear Indian Voice", "desc": "Run Hardik AI Script-to-Theatre Ollama presets (Marwar royal court / Raja & Rani dialogue), speak via SpeechRecognition, and play narration with hi-IN Indian Voice."},
+                    {"step": "4. Director Admin & Live Model Management", "desc": "Open Director Console (JWT Auth) to switch/pull local Ollama models (x-ollama-url), tune temperature, create Jaipur cultural quizzes, and watch PostgreSQL latency/gesture logs."}
+                ],
+                "tech_stack": [
+                    "Angular + Tailwind Glassmorphism UI",
+                    "@mediapipe/tasks-vision (0.10.21) 21-Pt Hand Landmarker",
+                    "HTML5 Canvas Physics (Spring Damping & Cloth Swirl)",
+                    "Hardik AI + Local Ollama Engine (/api/ollama/models & /pull)",
+                    "Web SpeechRecognition + hi-IN Indian Voice TTS",
+                    "PostgreSQL Inference & Gesture Telemetry Logs",
+                    "JWT Director Console + Dynamic Cultural Quizzes",
+                    "Vercel Edge Production Deployment"
+                ]
+            },
+            "summary": "Immediately inspired by the DevFest Jaipur 2026 sessions on Prompts, RAG, MCP & Agents, Spec-Driven Gemini CLI, Real-Time Multimodal Agents, and Harness Engineering (plus the Rajasthani Kathputli mascots showcased on the DevFest stage), engineered AI Kathputli — Jaipur Heritage Edition (aikatputli.vercel.app). The Angular + Tailwind Jaipur Glassmorphism SPA combines real-time MediaPipe Hand Landmarker webcam tracking (@mediapipe/tasks-vision@0.10.21) with physics-driven virtual puppet rigging (Raja, Rani, Marwari Horseman, Snake Charmer), a live Ollama 'Hardik AI' script-to-theatre engine generating Rajasthani folk and Marwar royal court dialogues, SpeechRecognition + hi-IN Indian voice storytelling, interactive Jaipur cultural quizzes, Digital Kathputli Museum joint diagrams, and a Director Admin dashboard tracking live PostgreSQL gesture and Ollama inference telemetry.",
+            "highlights": [
+                "Born from DevFest Jaipur 2026 Learnings: Applied real-time multimodal agent patterns, spec-driven workflows, and DevFest Jaipur's Kathputli cultural mascot inspiration directly into a working production showcase.",
+                "Real-Time Webcam Hand Gesture Puppet Rigging (@mediapipe/tasks-vision@0.10.21): Tracks 3D left/right hand landmarks to control virtual puppet strings (Crown, Borla, Wrists, Shoulders, Waist, Skirt Hem) with spring damping, cloth swirl physics, and skeleton fallback.",
+                "Hardik AI Local Ollama Engine & Script-to-Theatre Stage: Switches local Ollama models, tunes temperature, pulls new models live, and generates 50–100 word Rajasthani folk theatre scripts for synchronized multi-puppet shows.",
+                "Multilingual Speech & Royal Heritage Themes: Pairs Web SpeechRecognition and hi-IN Indian Voice TTS with selectable Jaipur Crimson, Saffron Marigold, and Udaipur Emerald themes.",
+                "Digital Kathputli Museum, Jaipur Quizzes & Director Telemetry: Interactive puppet anatomy inspector, Jaipur cultural quizzes, JWT Director Console, and real-time PostgreSQL inference + latency stream."
+            ],
+            "skills_explained": [
                 {
-                    "name": "Mobile OTP, Maps & Celebration Cards",
-                    "badge": "Full-Stack Features",
-                    "icon": "bi-shield-check",
-                    "desc": "Combines Mobile OTP login with Superadmin approval queues, Google Maps heritage pins, and downloadable birthday greeting cards."
+                    "name": "MediaPipe Vision & Canvas Physics",
+                    "badge": "Multimodal CV Rig",
+                    "icon": "bi-camera-video-fill",
+                    "desc": "Tracks 21 3D hand landmarks in real time in the browser to drive spring-damped virtual puppet strings."
+                },
+                {
+                    "name": "Hardik AI & Ollama Orchestration",
+                    "badge": "AI Script-to-Theatre",
+                    "icon": "bi-robot",
+                    "desc": "Manages local Ollama models, live model pulling, prompt presets, and Rajasthani cultural dialogue synthesis."
+                },
+                {
+                    "name": "hi-IN Voice & Speech Recognition",
+                    "badge": "Voice-First Cultural UI",
+                    "icon": "bi-mic-fill",
+                    "desc": "Enables bilingual spoken prompts and Indian-accent hi-IN puppet narration on the live stage."
+                },
+                {
+                    "name": "PostgreSQL Inference Logs & Quizzes",
+                    "badge": "Admin Telemetry",
+                    "icon": "bi-database-fill-check",
+                    "desc": "Persists cultural quizzes, gesture telemetry, Ollama latency metrics, and Director admin configuration."
+                },
+                {
+                    "name": "Angular + Jaipur Heritage Glassmorphism UI",
+                    "badge": "3 Cultural Themes",
+                    "icon": "bi-palette-fill",
+                    "desc": "Delivering Jaipur Crimson, Saffron Marigold & Udaipur Emerald stages with responsive multi-puppet controls and joint diagrams."
+                },
+                {
+                    "name": "JWT Director Console & Live Ollama Pull",
+                    "badge": "Model Governance",
+                    "icon": "bi-shield-lock-fill",
+                    "desc": "Allows switching local models via x-ollama-url, pulling new weights, tuning temperature, and authoring Jaipur cultural quizzes."
                 }
             ]
         }
@@ -1179,6 +1270,45 @@ user_data = {
         {"name": "Project Orchestrator Agent", "role": "Multi-Agent Coordination"}
     ],
     "events": [
+        {
+            "title": "GDG DevFest Jaipur 2026 (15th Anniversary Edition)",
+            "type": "Paid Onsite Tech Conference • GDG Jaipur",
+            "badge": "🎟️ Paid Conference Attendee",
+            "achievement": "Attended Paid Full-Day GDG DevFest Jaipur 2026 at Rajasthan International Center (RIC) — Built AI Kathputli (aikatputli.vercel.app) inspired by the Multimodal AI & Agentic Engineering sessions",
+            "date": "Saturday, December 19, 2026 | 8:00 AM – 5:00 PM IST",
+            "location": "Rajasthan International Center (RIC), Jhalana, Jaipur 302017",
+            "organizer": "GDG Jaipur, GDG Cloud Jaipur & TFUG Jaipur (Hosts: Gaurav Kheterpal, Vikas Bajpai, Anukriti Bansal, Abhishek Jain)",
+            "event_url": "https://gdg.community.dev/events/details/google-gdg-jaipur-presents-devfest-jaipur-2026/",
+            "post_content": "Attended the 15th Anniversary DevFest Jaipur 2026 as a Paid Attendee at Rajasthan International Center (RIC)! Deep-dived into the complete full-day AI engineering track: Prompts, RAG, MCP & Agents, Spec-Driven Development with Gemini CLI, Real-Time Multimodal AI Agents with Gemini, Coding Agent Context Currency, Zero-Leakage Enterprise Agents, and Harness Engineering — then came back and created AI Kathputli (Jaipur Heritage Edition) combining webcam MediaPipe hand tracking, Ollama dialogue generation, and Jaipur heritage storytelling!",
+            "images": [
+                "images/devfest_jaipur_2026_1.jpg",
+                "images/devfest_jaipur_2026_stage.jpg",
+                "images/devfest_jaipur_2026_auditorium.jpg",
+                "images/devfest_jaipur_2026_agenda.jpg",
+                "images/devfest_jaipur_2026_swag.jpg",
+                "images/devfest_jaipur_2026_standee.jpg",
+                "images/devfest_jaipur_2026_namaste.jpg"
+            ],
+            "agenda": [
+                {"time": "08:00 AM – 09:30 AM", "talk": "Registration and Breakfast", "speaker": "Check-in & Official DevFest Kit"},
+                {"time": "09:30 AM – 10:00 AM", "talk": "Pre-Keynote and Quiz", "speaker": "Gaurav, Vikas, Anukriti, Abhishek"},
+                {"time": "10:00 AM – 10:40 AM", "talk": "From Buzzwords to Blueprint: A Developer's Map to Prompts, RAG, MCP & Agents", "speaker": "Paras Thakur (Google)"},
+                {"time": "10:40 AM – 11:20 AM", "talk": "Spec-Driven Development with Gemini CLI", "speaker": "Dhrumil Shah (GDE Flutter)"},
+                {"time": "11:20 AM – 12:00 PM", "talk": "Beyond Chatbots: Building Real-Time Multimodal AI Agents with Gemini", "speaker": "Akshay Nandwana (GDE Android)"},
+                {"time": "12:00 PM – 12:40 PM", "talk": "Build with Gemini 4: Hydrogen + Carbon", "speaker": "Diksha Rastogi (HP Inc)"},
+                {"time": "02:00 PM – 02:40 PM", "talk": "Your AI Coding Agent Knows How to Code. Does It Know What's Current?", "speaker": "Ravi Rawal (Principal Engineer, OLX)"},
+                {"time": "02:40 PM – 03:20 PM", "talk": "Your Agent Just Read the Salary Sheet: Shipping Enterprise Agents That Don't Leak", "speaker": "Sayed Imran (DevOps Engineer, Convin)"},
+                {"time": "03:20 PM – 04:00 PM", "talk": "Beyond Prompt Engineering: Introduction to Harness Engineering", "speaker": "Divyanshu Bhati & Aditi Khandelwal"},
+                {"time": "04:00 PM – 05:00 PM", "talk": "Closing Note, Swags Distribution, Tea & Networking", "speaker": "Sanjay, Vikas, Anukriti, Abhishek"}
+            ],
+            "learnings": [
+                "Prompts -> RAG -> MCP -> Agents Blueprint (Paras Thakur): Clear architectural decision map for when to use prompt design, retrieval augmentation, Model Context Protocol tools, and stateful agent loops.",
+                "Spec-Driven Development with Gemini CLI (Dhrumil Shah): Using structured specifications and Gemini CLI harnesses to drive deterministic AI code generation rather than ad-hoc prompting.",
+                "Real-Time Multimodal Agents & Gemini 4 Hydrogen + Carbon (Akshay Nandwana & Diksha Rastogi): Designing ultra-low-latency voice, vision, and streaming AI agents beyond text chatbots.",
+                "Zero-Leakage Enterprise Agents & Current Coding Context (Sayed Imran & Ravi Rawal): Enforcing strict tenant/RBAC boundaries so enterprise agents never leak salary/sensitive rows, paired with up-to-date library context.",
+                "Harness Engineering (Divyanshu Bhati & Aditi Khandelwal): Building evaluation loops, guardrails, and execution harnesses around AI models—and immediately applying DevFest insights to build AI Kathputli (https://aikatputli.vercel.app/)."
+            ]
+        },
         {
             "title": "Claude Community Jaipur Meetup",
             "type": "Onsite / In-Person Event",
@@ -1493,6 +1623,7 @@ _PROJECT_CARD_META = {
     "student-otr-portal": ("Jain's Student OTR & Admission", "Angular • WebGPU Photo AI • SSE", "🎓", "Agentic + Live", "ai"),
     "yatramind-ai": ("YatraMind AI Concierge (:4006)", "FastAPI • LangGraph • FastMCP • HITL", "✈️", "AI-Native Stack", "ai"),
     "chhabrafamily": ("Chhabra Family 3D Portal", "Three.js 3D • BhatJi Voice AI", "🌌", "Live 3D + Voice", "client"),
+    "ai-kathputli": ("AI Kathputli (Jaipur Heritage)", "MediaPipe Vision • Ollama • DevFest", "🎭", "DevFest Idea", "ai"),
 }
 for _proj in user_data["projects"]:
     _st, _ss, _ic, _ct, _fg = _PROJECT_CARD_META.get(
