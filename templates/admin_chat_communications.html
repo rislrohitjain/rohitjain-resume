@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        html, body { max-width: 100%; overflow-x: clip; }
         body { font-family: 'Roboto', sans-serif; background: #F4F6F9; color: #0F172A; }
+        .row > * { min-width: 0; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .admin-nav { background: #0C2340; color: #FFFFFF; border-bottom: 3px solid #F37021; }
         .admin-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.06); }
@@ -17,7 +19,7 @@
         .kpi-card:hover { transform: translateY(-2px); border-color: #0056B3; box-shadow: 0 6px 14px rgba(12, 35, 64, 0.12); color: inherit; }
         .kpi-card.active { border: 2px solid #0056B3; background: #F0F7FF; }
         .channel-tab { border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
-        .admin-table-wrap { max-height: 500px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; }
+        .admin-table-wrap { max-height: 500px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; -webkit-overflow-scrolling: touch; }
         .admin-table-wrap thead th { position: sticky; top: 0; z-index: 3; background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
         .table th { background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
         .table td { font-size: 0.82rem; vertical-align: middle; white-space: nowrap; }
@@ -25,6 +27,11 @@
         .sort-th-link:hover { color: #FDBA74; }
         .one-line-cell { display: inline-block; max-width: var(--cell-max-w, 220px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
         .scroll-pulse { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); border-color: #2563EB; transition: box-shadow 0.4s ease; }
+        @media (min-width: 1440px) { main.container-fluid { max-width: 1640px; margin: 0 auto; } }
+        @media (max-width: 575.98px) {
+            .admin-nav .fs-5 { font-size: 1rem !important; }
+            .admin-table-wrap { max-height: 360px; }
+        }
     </style>
 </head>
 <body>
@@ -77,17 +84,23 @@
                     <i class="bi bi-chat-square-text-fill text-primary fs-5"></i>
                 </div>
                 <div class="fs-2 fw-bold text-primary mt-1">{{ summary.total }}</div>
-                <div class="small font-mono text-muted">Avg Latency: {{ summary.avg_latency_ms }} ms</div>
+                <div class="small font-mono text-muted">
+                    Tokens: <strong class="text-dark">{{ "{:,}".format(summary.total_tokens|default(0)) }}</strong>
+                    <span class="d-block" style="font-size: 0.72rem;">In {{ "{:,}".format(summary.total_prompt_tokens|default(0)) }} &bull; Out {{ "{:,}".format(summary.total_completion_tokens|default(0)) }} &bull; {{ summary.avg_latency_ms }} ms</span>
+                </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
             <a href="{{ page_url(channel='ollama_llm', comms_page=1) }}" class="admin-card kpi-card p-3 h-100 {% if channel == 'ollama_llm' %}active{% endif %}">
                 <div class="d-flex justify-content-between align-items-center">
-                    <div class="small font-mono text-muted">1. Ollama LLM</div>
+                    <div class="small font-mono text-muted">1. Ollama / AskRohit</div>
                     <i class="bi bi-cpu-fill text-success fs-5"></i>
                 </div>
                 <div class="fs-2 fw-bold text-success mt-1">{{ summary.ollama_llm }}</div>
-                <div class="small font-mono text-muted">Ask Rohit AI (/api/chat)</div>
+                <div class="small font-mono text-muted">
+                    Tokens: <strong class="text-dark">{{ "{:,}".format(summary.ollama_tokens|default(0)) }}</strong>
+                    <span class="d-block" style="font-size: 0.72rem;">AskRohit AI (/api/chat)</span>
+                </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
@@ -97,7 +110,10 @@
                     <i class="bi bi-file-earmark-arrow-up-fill text-warning fs-5"></i>
                 </div>
                 <div class="fs-2 fw-bold text-dark mt-1">{{ summary.webllm_upload_resume }}</div>
-                <div class="small font-mono text-muted">Resume JSON Extractor Widget</div>
+                <div class="small font-mono text-muted">
+                    Tokens: <strong class="text-dark">{{ "{:,}".format(summary.webllm_resume_tokens|default(0)) }}</strong>
+                    <span class="d-block" style="font-size: 0.72rem;">Resume JSON Extractor Widget</span>
+                </div>
             </a>
         </div>
         <div class="col-6 col-lg-3">
@@ -107,9 +123,81 @@
                     <i class="bi bi-gpu-card text-info fs-5"></i>
                 </div>
                 <div class="fs-2 fw-bold text-info mt-1">{{ summary.webllm_chat_support }}</div>
-                <div class="small font-mono text-muted">/client-ai-support WebGPU</div>
+                <div class="small font-mono text-muted">
+                    Tokens: <strong class="text-dark">{{ "{:,}".format(summary.webllm_support_tokens|default(0)) }}</strong>
+                    <span class="d-block" style="font-size: 0.72rem;">/client-ai-support WebGPU</span>
+                </div>
             </a>
         </div>
+    </div>
+
+    <!-- Per-Model Token Usage Breakdown -->
+    <div class="admin-card p-3 p-md-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h6 class="fw-bold mb-0 font-mono text-dark">
+                    <i class="bi bi-bar-chart-steps text-primary me-2"></i>Token Usage Breakdown by Model
+                </h6>
+                <div class="small text-muted font-mono" style="font-size: 0.74rem;">
+                    Tracks Prompt (Input), Completion (Output), and Total tokens across every LLM / WebLLM / RAG model &amp; channel.
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap font-mono small">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                    Models Tracked: {{ (summary.per_model|default([]))|length }}
+                </span>
+                <span class="badge bg-dark text-warning px-2 py-1">
+                    Combined Total: {{ "{:,}".format(summary.total_tokens|default(0)) }} tokens
+                </span>
+            </div>
+        </div>
+        {% if summary.per_model %}
+        <div class="table-responsive admin-table-wrap" style="max-height: 290px;">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Model Name</th>
+                        <th>Provider</th>
+                        <th>Channel</th>
+                        <th class="text-end">Requests</th>
+                        <th class="text-end">Prompt Tokens</th>
+                        <th class="text-end">Completion Tokens</th>
+                        <th class="text-end">Total Tokens</th>
+                        <th class="text-end">Avg / Req</th>
+                        <th class="text-end">Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in summary.per_model %}
+                    <tr>
+                        <td class="font-mono small fw-bold">
+                            <a href="{{ page_url(_anchor='comms-table-section', q=m.model_name, comms_page=1) }}" class="text-decoration-none text-primary" title="Filter communications for {{ m.model_name }}">
+                                {{ m.model_name }}
+                            </a>
+                        </td>
+                        <td class="font-mono small"><span class="badge bg-light text-dark border">{{ m.provider }}</span></td>
+                        <td class="font-mono small text-muted">{{ m.channel_label }}</td>
+                        <td class="font-mono small text-end fw-semibold">{{ "{:,}".format(m.requests) }}</td>
+                        <td class="font-mono small text-end text-secondary">{{ "{:,}".format(m.prompt_tokens) }}</td>
+                        <td class="font-mono small text-end text-success fw-semibold">{{ "{:,}".format(m.completion_tokens) }}</td>
+                        <td class="font-mono small text-end fw-bold text-dark">{{ "{:,}".format(m.total_tokens) }}</td>
+                        <td class="font-mono small text-end text-muted">{{ "{:,}".format(m.avg_tokens) }}</td>
+                        <td class="font-mono small text-end" style="min-width: 110px;">
+                            <div class="d-flex align-items-center justify-content-end gap-2">
+                                <div class="progress flex-grow-1" style="height: 6px; max-width: 58px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ m.share_pct }}%;"></div>
+                                </div>
+                                <span>{{ m.share_pct }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="small font-mono text-muted py-2">No model token usage logged yet. Run a chat turn or resume upload to populate metrics.</div>
+        {% endif %}
     </div>
 
     {% macro render_one_line(val, extra_cls='', width_px=220) %}
@@ -257,6 +345,7 @@
                         {{ render_sort_th('Channel', 'channel') }}
                         {{ render_sort_th('Model', 'model_name') }}
                         {{ render_sort_th('Provider', 'provider') }}
+                        {{ render_sort_th('Tokens (In/Out)', 'total_tokens') }}
                         <th>User Input / Prompt (1-Line)</th>
                         <th>AI Reply / Result (1-Line)</th>
                         {{ render_sort_th('Status', 'status') }}
@@ -282,6 +371,10 @@
                         </td>
                         <td class="font-mono small fw-bold text-primary">{{ render_one_line(item.model_name or '--', '', 170) }}</td>
                         <td class="font-mono small"><span class="badge bg-light text-dark border">{{ item.provider or '--' }}</span></td>
+                        <td class="font-mono small text-nowrap">
+                            <span class="fw-bold text-dark">{{ "{:,}".format(item.total_tokens|default(0)) }}</span>
+                            <span class="text-muted d-block" style="font-size: 0.68rem;">In {{ "{:,}".format(item.prompt_tokens|default(0)) }} / Out {{ "{:,}".format(item.completion_tokens|default(0)) }}</span>
+                        </td>
                         <td class="small">{{ render_one_line(item.user_message, '', 220) }}</td>
                         <td class="small text-dark">{{ render_one_line(item.assistant_reply, '', 230) }}</td>
                         <td class="font-mono small">
@@ -325,6 +418,9 @@
                                         <div class="col-md-4"><strong>Session ID:</strong> {{ item.session_id or '--' }}</div>
                                         <div class="col-md-4"><strong>Visitor Token:</strong> {{ item.visitor_token or '--' }}</div>
                                         <div class="col-md-4"><strong>Client IP:</strong> {{ item.client_ip or '--' }}</div>
+                                        <div class="col-md-4"><strong>Prompt Tokens:</strong> {{ "{:,}".format(item.prompt_tokens|default(0)) }}</div>
+                                        <div class="col-md-4"><strong>Completion Tokens:</strong> {{ "{:,}".format(item.completion_tokens|default(0)) }}</div>
+                                        <div class="col-md-4"><strong>Total Tokens:</strong> <span class="badge bg-primary">{{ "{:,}".format(item.total_tokens|default(0)) }}</span> <span class="badge bg-light text-dark border">{{ item.token_source or 'estimated' }}</span></div>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label small font-mono fw-bold text-primary">User Message / Input</label>
@@ -347,7 +443,7 @@
                     </div>
                     {% else %}
                     <tr>
-                        <td colspan="11" class="text-center py-4 text-muted font-mono">
+                        <td colspan="12" class="text-center py-4 text-muted font-mono">
                             No chat communication records match your current filter yet.
                         </td>
                     </tr>

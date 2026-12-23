@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume_data.header.name }} | AI Era, Agentic Code, Full-Stack Job &amp; Service Resume</title>
+    <meta name="description" content="Complete AI &amp; Agentic Code Job, Services &amp; Enterprise Work Resume for {{ resume_data.header.name }} — 9+ years experience across Agentic Coding (Google Antigravity, Gemini CLI, Claude, Copilot, GPT, LangGraph, FastMCP, WebMCP, WebLLM, Ollama), .NET Core, Python, Angular, PHP 8.5/Laravel 13, Golang &amp; SQL Server/PostgreSQL.">
+    <link rel="canonical" href="https://rohitjain-resume.vercel.app/ai-resume">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f172a;
+            --muted: #475569;
+            --navy: #0c2340;
+            --blue: #1d4ed8;
+            --saffron: #ea580c;
+            --green: #15803d;
+            --border: #cbd5e1;
+            --bg-page: #f1f5f9;
+        }
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-page);
+            color: var(--ink);
+            line-height: 1.5;
+        }
+        .row > * { min-width: 0; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .resume-sheet {
+            max-width: 1080px;
+            margin: 24px auto 48px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+        @media (min-width: 1440px) {
+            .resume-sheet { max-width: 1220px; }
+        }
+        @media (max-width: 575.98px) {
+            .resume-sheet { margin: 8px auto 24px; border-radius: 10px; }
+            .resume-banner { padding: 18px 16px !important; }
+        }
+        .resume-banner {
+            background: linear-gradient(135deg, #071844 0%, #0c2340 60%, #1e3a8a 100%);
+            color: #ffffff;
+            border-bottom: 4px solid #ff9933;
+            padding: 28px 34px;
+        }
+        .section-heading {
+            font-size: 0.94rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--navy);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agentic-callout {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.09), rgba(124, 58, 237, 0.08));
+            border: 1.5px solid rgba(37, 99, 235, 0.35);
+            border-left: 5px solid #2563eb;
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .proj-entry {
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--blue);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            height: 100%;
+        }
+        .skill-chip {
+            display: inline-block;
+            background: #eef2ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            margin: 2px 3px 2px 0;
+        }
+        @media print {
+            body { background: #ffffff !important; font-size: 11px; }
+            .d-print-none { display: none !important; }
+            .resume-sheet {
+                margin: 0 !important;
+                max-width: 100% !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            .resume-banner {
+                padding: 18px 22px !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .agentic-callout, .proj-entry {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Interactive Top Toolbar (Hidden on Print / PDF) -->
+<div class="d-print-none sticky-top bg-dark text-white border-bottom border-secondary py-2 px-3 shadow-sm">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <a href="/" class="btn btn-sm btn-outline-light font-mono">
+                <i class="bi bi-arrow-left me-1"></i> Back to Portfolio
+            </a>
+            <span class="font-mono small text-warning fw-bold d-none d-md-inline">
+                AI Era &amp; Agentic Code Complete Resume Generator
+            </span>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Resume Focus Selector">
+                <a href="{{ url_for('ai_resume_page', focus='all', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'all' else 'btn-outline-light' }}">Complete Site</a>
+                <a href="{{ url_for('ai_resume_page', focus='ai_job', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_job' else 'btn-outline-light' }}">AI &amp; Agentic Job</a>
+                <a href="{{ url_for('ai_resume_page', focus='ai_service', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_service' else 'btn-outline-light' }}">Services Proposal</a>
+                <a href="{{ url_for('ai_resume_page', focus='consulting', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'consulting' else 'btn-outline-light' }}">Enterprise Work</a>
+            </div>
+            <button type="button" class="btn btn-sm btn-info text-dark fw-bold font-mono" onclick="copyCompleteResumeText()">
+                <i class="bi bi-clipboard-check me-1"></i> Copy ATS Text
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-info font-mono" onclick="downloadMarkdownResume()">
+                <i class="bi bi-filetype-md me-1"></i> Download .MD
+            </button>
+            <button type="button" class="btn btn-sm btn-success fw-bold font-mono" onclick="window.print()">
+                <i class="bi bi-printer-fill me-1"></i> Print / Save PDF
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="resume-sheet">
+    <!-- Top Executive Header -->
+    <div class="resume-banner">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <div class="badge rounded-pill font-mono mb-2 px-3 py-1" style="background: rgba(255, 153, 51, 0.25); color: #fde68a; border: 1px solid rgba(255, 153, 51, 0.55); font-size: 0.72rem;">
+                    {% if focus_mode == 'ai_job' %}
+                        AI ENGINEER &amp; AGENTIC CODE ARCHITECT RESUME (FULL-TIME / LEAD ROLE)
+                    {% elif focus_mode == 'ai_service' %}
+                        AI AUTOMATION, AGENTIC SYSTEMS &amp; ENTERPRISE SERVICES PROPOSAL
+                    {% elif focus_mode == 'consulting' %}
+                        ENTERPRISE ARCHITECTURE, CONSULTING &amp; MISSION-CRITICAL DELIVERY BRIEF
+                    {% else %}
+                        COMPLETE SITE DOSSIER &bull; AI JOBS, SERVICES, AGENTIC CODE &amp; PRODUCTION WORK
+                    {% endif %}
+                </div>
+                <h1 class="h2 fw-bold mb-1 text-white">{{ resume_data.header.name }}</h1>
+                <div class="fw-semibold" style="color: #93c5fd; font-size: 1rem;">
+                    {% if target_role %}
+                        Target Role / Scope: {{ target_role }} &bull;
+                    {% endif %}
+                    Senior Software Engineer &bull; Agentic Code Architect &bull; AI &amp; Full-Stack Lead (9+ Years)
+                </div>
+                <div class="small font-mono mt-2" style="color: #fde68a;">
+                    Mission: We build AI to solve your real-world problems. | हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।
+                </div>
+            </div>
+            <div class="text-md-end small font-mono" style="color: #e2e8f0;">
+                <div><i class="bi bi-geo-alt-fill text-warning me-1"></i> {{ resume_data.header.location }}</div>
+                <div><i class="bi bi-telephone-fill text-warning me-1"></i> {{ resume_data.header.phone }} | <i class="bi bi-envelope-fill text-info ms-1 me-1"></i> {{ resume_data.header.email }}</div>
+                <div><i class="bi bi-globe me-1 text-info"></i> https://rohitjain-resume.vercel.app/</div>
+                <div>
+                    <a href="https://linkedin.com/in/rohit-jain-061571a3" class="text-info text-decoration-none">LinkedIn</a> &bull;
+                    <a href="https://github.com/rislrohitjain/" class="text-warning text-decoration-none">GitHub (rislrohitjain)</a> &bull;
+                    <a href="https://huggingface.co/spaces/rislrohitjain/" class="text-light text-decoration-none">Hugging Face</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-4 p-md-5">
+        <!-- Key Metrics Strip -->
+        <div class="row g-2 mb-4">
+            {% for st in resume_data.stats %}
+            <div class="col-6 col-md">
+                <div class="border rounded-3 p-2 text-center bg-light">
+                    <div class="fw-bold fs-5 text-primary font-mono">{{ st.value }}</div>
+                    <div class="small text-muted" style="font-size: 0.72rem;">{{ st.label }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Executive Summary -->
+        <section class="mb-4">
+            <h2 class="section-heading">
+                <span><i class="bi bi-person-badge-fill text-primary me-2"></i>Executive Profile &amp; AI Era Positioning</span>
+                <span class="font-mono small text-muted fw-normal">Ready to Build Solutions with the AI Era</span>
+            </h2>
+            <p class="mb-0" style="font-size: 0.92rem; color: #1e293b;">{{ resume_data.summary }}</p>
+        </section>
+
+        <!-- Highlighted Section: Agentic Code Engineering by Rohit Jain -->
+        <section class="mb-4">
+            <div class="agentic-callout">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="h6 fw-bold mb-0 text-primary">
+                        <i class="bi bi-robot me-1"></i> AGENTIC CODE ENGINEERING BY ROHIT JAIN (CORE COMPETENCY)
+                    </h2>
+                    <span class="badge bg-primary font-mono">Spec-Driven &bull; Self-Verifying &bull; Production Guardrailed</span>
+                </div>
+                <div class="row g-2" style="font-size: 0.84rem;">
+                    {% for ac in resume_data.agentic_code_pillars %}
+                    <div class="col-md-6">
+                        <div class="bg-white border rounded-2 p-2 h-100">
+                            <strong class="text-dark">{{ ac.title }}:</strong>
+                            <span class="text-secondary">{{ ac.detail }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Services & Commercial Capabilities -->
+        <section class="mb-4">
+            <h2 class="section-heading">
+                <span><i class="bi bi-briefcase-fill text-warning me-2"></i>AI Services, Automation &amp; Commercial Engagement Scope</span>
+                <span class="font-mono small text-muted fw-normal">{{ resume_data.services|length }} Core Pillars &bull; {{ resume_data.professional_services|length }} Capabilities</span>
+            </h2>
+            <div class="row g-2 mb-2">
+                {% for svc in resume_data.services %}
+                <div class="col-md-6">
+                    <div class="border rounded-3 p-2 bg-light h-100">
+                        <div class="fw-bold text-dark" style="font-size: 0.86rem;">{{ svc.title }}</div>
+                        <div class="small text-secondary mb-1">{{ svc.desc }}</div>
+                        <div class="font-mono text-primary" style="font-size: 0.72rem;">{{ svc.impact }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="pt-1">
+                <span class="font-mono small fw-bold text-muted me-1">Specializations:</span>
+                {% for cap in resume_data.professional_services %}
+                <span class="skill-chip">{{ cap }}</span>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Complete Projects Portfolio (All 16 Verified Systems) -->
+        <section class="mb-4">
+            <h2 class="section-heading">
+                <span><i class="bi bi-folder-check text-primary me-2"></i>Complete AI &amp; Enterprise Systems Built ({{ resume_data.projects|length }} Verified Projects)</span>
+                <span class="font-mono small text-muted fw-normal">Live Production, Browser AI &amp; Enterprise Governance</span>
+            </h2>
+            <div class="row g-2">
+                {% for p in resume_data.projects %}
+                <div class="col-md-6">
+                    <div class="proj-entry">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div class="fw-bold text-dark" style="font-size: 0.85rem;">{{ loop.index }}. {{ p.short_title or p.title }}</div>
+                            <span class="badge bg-secondary-subtle text-dark border font-mono" style="font-size: 0.65rem;">{{ p.category_tag or p.filter_group }}</span>
+                        </div>
+                        <div class="small text-secondary mb-1" style="font-size: 0.78rem;">{{ p.tagline or p.summary }}</div>
+                        {% if p.stack_summary %}
+                        <div class="font-mono text-primary" style="font-size: 0.71rem;"><strong>Stack:</strong> {{ p.stack_summary }}</div>
+                        {% endif %}
+                        {% if p.highlights %}
+                        <ul class="mb-0 ps-3 mt-1 text-dark" style="font-size: 0.74rem;">
+                            {% for h in p.highlights[:2] %}
+                            <li>{{ h }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Career Milestones (2015-Present) -->
+        <section class="mb-4">
+            <h2 class="section-heading">
+                <span><i class="bi bi-building-check text-success me-2"></i>Career Experience &amp; Enterprise Track Record (2015 &ndash; Present)</span>
+                <span class="font-mono small text-muted fw-normal">{{ resume_data.experience|length }} Roles</span>
+            </h2>
+            <div class="d-flex flex-column gap-2">
+                {% for exp in resume_data.experience %}
+                <div class="border rounded-3 p-2 px-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="fw-bold text-dark" style="font-size: 0.88rem;">{{ exp.role }} &mdash; <span class="text-primary">{{ exp.company }}</span></div>
+                        <span class="badge bg-light text-dark border font-mono">{{ exp.period }}</span>
+                    </div>
+                    {% if exp.details %}
+                    <ul class="mb-0 ps-3 mt-1 text-secondary" style="font-size: 0.79rem;">
+                        {% for d in exp.details %}
+                        <li>{{ d }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Technical Skills & Autonomous AI Team -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-7">
+                <h2 class="section-heading">
+                    <span><i class="bi bi-cpu-fill text-info me-2"></i>Complete Technical Stack &amp; Platforms</span>
+                </h2>
+                {% for cat, items in resume_data.skills.items() %}
+                <div class="mb-2">
+                    <div class="font-mono fw-bold text-dark" style="font-size: 0.76rem;">{{ cat }}</div>
+                    <div>
+                        {% for item in items %}
+                        <span class="skill-chip">{{ item }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="col-lg-5">
+                <h2 class="section-heading">
+                    <span><i class="bi bi-award-fill text-warning me-2"></i>Honors, Hackathons &amp; Events ({{ resume_data.events|length }})</span>
+                </h2>
+                <ul class="ps-3 mb-3" style="font-size: 0.79rem;">
+                    {% for ev in resume_data.events %}
+                    <li class="mb-1"><strong>{{ ev.title }}</strong> <span class="text-muted font-mono">({{ ev.date or ev.badge }})</span></li>
+                    {% endfor %}
+                </ul>
+                <h2 class="section-heading">
+                    <span><i class="bi bi-diagram-3-fill text-success me-2"></i>19 Autonomous AI SDLC Agents</span>
+                </h2>
+                <div class="small text-secondary" style="font-size: 0.75rem;">
+                    {% for ag in resume_data.agentic_team %}
+                    <span class="badge bg-light text-dark border mb-1">{{ ag.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="resumeJsonData" type="application/json">{{ resume_data|tojson }}</script>
+<script>
+    function buildAtsMarkdownResume() {
+        var data = JSON.parse(document.getElementById('resumeJsonData').textContent || '{}');
+        var lines = [];
+        lines.push('# ' + (data.header?.name || 'Rohit Jain – Software Engineer'));
+        lines.push('**Senior Software Engineer | Agentic Code Architect | AI & Full-Stack Lead (9+ Years Experience)**');
+        lines.push('Location: ' + (data.header?.location || 'Jaipur, Rajasthan, India'));
+        lines.push('Phone/WhatsApp: ' + (data.header?.phone || '+91 8946919241') + ' | Email: ' + (data.header?.email || 'engrohitjain5@gmail.com'));
+        lines.push('Website: https://rohitjain-resume.vercel.app/ | Browser AI Lab: https://rohitjain-resume.vercel.app/client-ai-support');
+        lines.push('LinkedIn: https://linkedin.com/in/rohit-jain-061571a3 | GitHub: https://github.com/rislrohitjain/ | Hugging Face: https://huggingface.co/spaces/rislrohitjain/');
+        lines.push('');
+        lines.push('## MISSION (Hindi, English, Rajasthani)');
+        lines.push('- English: We build AI to solve your real-world problems.');
+        lines.push('- Hindi: हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं।');
+        lines.push('- Rajasthani: म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।');
+        lines.push('');
+        lines.push('## EXECUTIVE SUMMARY');
+        lines.push(data.summary || '');
+        lines.push('');
+        lines.push('## AGENTIC CODE ENGINEERING (HOW I BUILD FASTER & SAFER)');
+        (data.agentic_code_pillars || []).forEach(function(ac) {
+            lines.push('- **' + ac.title + ':** ' + ac.detail);
+        });
+        lines.push('');
+        lines.push('## AI SERVICES & COMMERCIAL OFFERINGS');
+        (data.services || []).forEach(function(s) {
+            lines.push('- **' + s.title + ':** ' + s.desc + ' (' + (s.impact || '') + ')');
+        });
+        lines.push('- **Capabilities:** ' + (data.professional_services || []).join(', '));
+        lines.push('');
+        lines.push('## PRODUCTION AI & ENTERPRISE PROJECTS (' + (data.projects || []).length + ' SYSTEMS)');
+        (data.projects || []).forEach(function(p, idx) {
+            lines.push((idx + 1) + '. **' + (p.short_title || p.title) + '** [' + (p.stack_summary || '') + ']: ' + (p.tagline || p.summary || ''));
+        });
+        lines.push('');
+        lines.push('## CAREER EXPERIENCE (2015–PRESENT)');
+        (data.experience || []).forEach(function(e) {
+            lines.push('- **' + e.role + '** at **' + e.company + '** (' + e.period + ')');
+            (e.details || []).forEach(function(d) { lines.push('  - ' + d); });
+        });
+        lines.push('');
+        lines.push('## TECHNICAL SKILLS');
+        Object.keys(data.skills || {}).forEach(function(cat) {
+            lines.push('- **' + cat + ':** ' + (data.skills[cat] || []).join(', '));
+        });
+        lines.push('');
+        lines.push('## HONORS, HACKATHONS & EVENTS');
+        (data.events || []).forEach(function(ev) {
+            lines.push('- ' + ev.title + ' (' + (ev.date || ev.badge || '') + ')');
+        });
+        return lines.join('\n');
+    }
+
+    function copyCompleteResumeText() {
+        var md = buildAtsMarkdownResume();
+        navigator.clipboard.writeText(md).then(function() {
+            alert('Complete AI Role, Service & Agentic Code Resume copied to clipboard!');
+        }).catch(function() {
+            prompt('Copy complete resume:', md);
+        });
+    }
+
+    function downloadMarkdownResume() {
+        var md = buildAtsMarkdownResume();
+        var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Rohit_Jain_AI_Role_Service_Agentic_Code_Resume.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    {% if autoprint %}
+    window.addEventListener('load', function() {
+        setTimeout(function() { window.print(); }, 450);
+    });
+    {% endif %}
+</script>
+</body>
+</html>

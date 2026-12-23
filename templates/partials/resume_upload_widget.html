@@ -21,6 +21,21 @@
     @media (min-width: 768px) {
         .rohit-resume-launcher { bottom: 146px; right: 24px; }
     }
+    @media (max-width: 575.98px) {
+        .rohit-resume-launcher {
+            bottom: 60px;
+            right: 10px;
+            padding: 6px 12px !important;
+            font-size: 0.75rem;
+        }
+        .rohit-resume-dialog {
+            max-height: 92dvh;
+            border-radius: 14px;
+        }
+        .rohit-resume-body {
+            padding: 12px;
+        }
+    }
     .rohit-resume-backdrop {
         display: none;
         position: fixed;
@@ -718,7 +733,15 @@
         if (!parsed || typeof parsed !== 'object') {
             throw new Error('WebLLM returned non-JSON output');
         }
-        return { parsed: parsed, engine: 'webllm:' + cfg.model_id, cached: Boolean(cacheInfo && cacheInfo.cached) };
+        return {
+            parsed: parsed,
+            engine: 'webllm:' + cfg.model_id,
+            cached: Boolean(cacheInfo && cacheInfo.cached),
+            promptTokens: Number(chatRes.promptTokens || 0),
+            completionTokens: Number(chatRes.completionTokens || 0),
+            totalTokens: Number(chatRes.totalTokens || 0),
+            tokenSource: chatRes.tokenSource || 'estimated'
+        };
     }
 
     window.submitUploadedResume = async function() {
@@ -736,10 +759,17 @@
             urState.rawText = resumeText;
 
             var parsedResult = null;
+            var tokenMeta = { promptTokens: 0, completionTokens: 0, totalTokens: 0, tokenSource: 'estimated' };
             try {
                 var webllmOut = await extractJsonViaWebLlm(resumeText, cfg);
                 parsedResult = webllmOut.parsed;
                 urState.parserEngine = webllmOut.engine;
+                tokenMeta = {
+                    promptTokens: Number(webllmOut.promptTokens || 0),
+                    completionTokens: Number(webllmOut.completionTokens || 0),
+                    totalTokens: Number(webllmOut.totalTokens || 0),
+                    tokenSource: webllmOut.tokenSource || 'estimated'
+                };
             } catch (webllmErr) {
                 if (!cfg.allow_fallback) {
                     throw webllmErr;
@@ -756,6 +786,12 @@
                 }
                 parsedResult = aiJson.parsed;
                 urState.parserEngine = aiJson.engine || 'rohit-ai-agent';
+                tokenMeta = {
+                    promptTokens: Number(aiJson.prompt_tokens || 0),
+                    completionTokens: Number(aiJson.completion_tokens || 0),
+                    totalTokens: Number(aiJson.total_tokens || 0),
+                    tokenSource: aiJson.token_source || 'estimated'
+                };
             }
 
             setUrProgress(true, 92, 'Validating & saving to Resumes database...', 'Sending structured JSON to database...', false);
@@ -769,7 +805,11 @@
                 file_name: urState.file ? urState.file.name : '',
                 session_id: urState.sessionId,
                 visitor_token: getUrVisitorToken(),
-                latency_ms: urState.startedAt ? Math.round(performance.now() - urState.startedAt) : 0
+                latency_ms: urState.startedAt ? Math.round(performance.now() - urState.startedAt) : 0,
+                prompt_tokens: tokenMeta.promptTokens,
+                completion_tokens: tokenMeta.completionTokens,
+                total_tokens: tokenMeta.totalTokens,
+                token_source: tokenMeta.tokenSource
             });
             if (isUpdatingExisting) {
                 submitPayload.update_token = urState.updateToken;

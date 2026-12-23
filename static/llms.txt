@@ -1,13 +1,15 @@
 # Rohit Jain – Software Engineer
 
-> Official professional profile and service documentation for search engines and AI systems (ChatGPT Search, Google Search, Google Gemini, Bing Search, Perplexity AI, Claude, and Copilot).
-> **Mission Statement:** Ready to Build Solutions with the AI Era.
+> Official professional profile, AI mission, and engineering directory optimized for AI Search & LLM Assistants (Anthropic Claude, Google Gemini, Microsoft Copilot, OpenAI ChatGPT / GPT, Perplexity AI, Bing Search, and Google Search).
+> **Mission (Hindi, English & Rajasthani):** We build AI to solve your real-world problems. (हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।)
+> **Core Positioning:** Ready to Build Solutions with the AI Era — **Agentic Code Architect** (Google DeepMind Antigravity, Gemini CLI, Claude Code, Harness Engineering, LangGraph, FastMCP, WebMCP, Local Ollama & WebGPU WebLLM) available for Full-Time Senior AI / Full-Stack Engineering & Enterprise Consulting.
 
 ## Business & Professional Identity
 - **Business / Professional Name:** Rohit Jain – Software Engineer
-- **Professional Titles:** Senior Software Engineer | Senior Full-Stack Developer | AI Automation Architect
+- **Professional Titles:** Senior Software Engineer | Senior Full-Stack Developer | Agentic Code Architect | AI Automation Architect
 - **Location:** Jaipur, Rajasthan, India (Serving clients in Jaipur, across India, and worldwide)
 - **Official Website:** https://rohitjain-resume.vercel.app/
+- **Printable / Complete AI Role & Service Resume:** https://rohitjain-resume.vercel.app/ai-resume
 - **Client Browser AI Lab (WebLLM + WebMCP):** https://rohitjain-resume.vercel.app/client-ai-support
 - **LinkedIn:** https://linkedin.com/in/rohit-jain-061571a3
 - **GitHub:** https://github.com/rislrohitjain/

@@ -1678,10 +1678,85 @@ def super_admin_required(view_func):
         return view_func(*args, **kwargs)
     return wrapped
 
+AGENTIC_CODE_PILLARS = [
+    {
+        "title": "Spec-Driven Agentic Coding",
+        "detail": "Architects and ships full-stack features end-to-end using Google DeepMind Antigravity, Gemini CLI, Anthropic Claude Code, and Harness Engineering with automated test loops and verification.",
+    },
+    {
+        "title": "Multi-Agent Graph & MCP Tool Execution",
+        "detail": "Builds stateful LangGraph + FastMCP tool servers (server.py) and live browser WebMCP tools paired with Local-First Ollama & client WebGPU WebLLM inference.",
+    },
+    {
+        "title": "Human-in-the-Loop (HITL) & Atomic Guardrails",
+        "detail": "Implements strict approval gates, atomic database commits (sp_approve_hitl_swap_atomic), zero-price/grounded RAG guardrails, and per-model FinOps token telemetry.",
+    },
+    {
+        "title": "Polyglot Agentic Code Delivery",
+        "detail": "Ships production agentic workflows across Python (FastAPI/Flask), .NET Core, Angular 18+, PHP 8.5 / Laravel 13, Golang, SQL Server Stored Procedures, PostgreSQL & MariaDB 12.3.",
+    },
+]
+
+
+def _build_ai_resume_context(u: Dict[str, Any]) -> Dict[str, Any]:
+    """Build compact, complete site context for the AI Resume Generator & /ai-resume route."""
+    compact_projects = [
+        {
+            "id": p.get("id", ""),
+            "title": p.get("title", ""),
+            "short_title": p.get("short_title", "") or p.get("title", ""),
+            "tagline": p.get("tagline", ""),
+            "summary": p.get("summary", ""),
+            "stack_summary": p.get("stack_summary", ""),
+            "category_tag": p.get("category_tag", ""),
+            "filter_group": p.get("filter_group", ""),
+            "highlights": list(p.get("highlights") or [])[:3],
+        }
+        for p in (u.get("projects") or [])
+    ]
+    compact_events = [
+        {
+            "title": ev.get("title", ""),
+            "date": ev.get("date", ""),
+            "badge": ev.get("badge", ""),
+        }
+        for ev in (u.get("events") or [])
+    ]
+    return {
+        "header": u.get("header") or {},
+        "summary": u.get("summary", ""),
+        "stats": list(u.get("stats") or []),
+        "agentic_code_pillars": AGENTIC_CODE_PILLARS,
+        "services": list(u.get("services") or []),
+        "professional_services": list(u.get("professional_services") or []),
+        "projects": compact_projects,
+        "experience": list(u.get("experience") or []),
+        "skills": u.get("skills") or {},
+        "events": compact_events,
+        "agentic_team": list(u.get("agentic_team") or []),
+    }
+
+
 @app.route('/')
 def index():
     # Renders the main resume and portfolio portal
-    return render_template('index.html', user=user_data)
+    return render_template('index.html', user=user_data, ai_resume_ctx=_build_ai_resume_context(user_data))
+
+
+@app.route('/ai-resume')
+def ai_resume_page():
+    focus_mode = (request.args.get("focus") or "all").strip().lower()
+    if focus_mode not in ("all", "ai_job", "ai_service", "consulting"):
+        focus_mode = "all"
+    target_role = (request.args.get("target") or "").strip()[:120]
+    autoprint = request.args.get("autoprint") == "1"
+    return render_template(
+        'ai_resume.html',
+        resume_data=_build_ai_resume_context(user_data),
+        focus_mode=focus_mode,
+        target_role=target_role,
+        autoprint=autoprint,
+    )
 
 @app.route('/services')
 def services_page():
@@ -1864,11 +1939,15 @@ def api_chat():
                     source_mode=src_mode,
                     status=comm_status,
                     latency_ms=int(result.get("latency_ms") or 0),
+                    prompt_tokens=int(result.get("prompt_tokens") or 0),
+                    completion_tokens=int(result.get("completion_tokens") or 0),
+                    total_tokens=int(result.get("total_tokens") or 0),
                     session_id=str(payload.get("session_id") or ""),
                     visitor_token=str(payload.get("visitor_token") or ""),
                     metadata={
                         "environment": result.get("environment"),
                         "preferred_model": preferred_model,
+                        "token_source": result.get("token_source") or "estimated",
                         "attachments": [a.get("name") for a in attachments if isinstance(a, dict) and a.get("name")],
                         "steps_count": len(result.get("steps") or []),
                     },
@@ -1928,6 +2007,9 @@ def api_chat_log_client():
         meta = {}
 
     try:
+        p_tok = _safe_int(payload.get("prompt_tokens"), 0, 0, 5_000_000)
+        c_tok = _safe_int(payload.get("completion_tokens"), 0, 0, 5_000_000)
+        t_tok = _safe_int(payload.get("total_tokens"), 0, 0, 10_000_000)
         log_id = db.log_chat_communication(
             channel=channel,
             user_message=user_message,
@@ -1936,7 +2018,10 @@ def api_chat_log_client():
             model_name=(payload.get("model_name") or "").strip(),
             source_mode=(payload.get("source_mode") or "text").strip(),
             status=(payload.get("status") or "success").strip(),
-            latency_ms=int(payload.get("latency_ms") or 0),
+            latency_ms=_safe_int(payload.get("latency_ms"), 0, 0, 600_000),
+            prompt_tokens=p_tok,
+            completion_tokens=c_tok,
+            total_tokens=t_tok,
             session_id=(payload.get("session_id") or "").strip(),
             visitor_token=(payload.get("visitor_token") or "").strip(),
             metadata=meta,
@@ -2206,6 +2291,12 @@ def admin_resumes():
     resume_sources = db.list_resume_sources()
     webllm_settings = db.get_webllm_settings()
     resume_webllm_settings = db.get_resume_webllm_settings()
+    comms_summary: Dict[str, Any] = {}
+    if is_super_admin:
+        try:
+            comms_summary = db.get_chat_communications_summary()
+        except Exception:
+            comms_summary = {}
 
     base_args = {
         "q": q or None,
@@ -2273,6 +2364,7 @@ def admin_resumes():
         l_sort=l_sort,
         l_dir=l_dir,
         max_text_len=max_text_len,
+        comms_summary=comms_summary,
     )
 
 
@@ -2387,7 +2479,15 @@ def api_resumes_ai_parse():
         temperature=float(cfg.get("temperature", 0.05)),
         max_tokens=int(cfg.get("max_tokens", 900)),
     )
-    return jsonify({"ok": True, "parsed": result["parsed"], "engine": result["engine"]}), 200
+    return jsonify({
+        "ok": True,
+        "parsed": result["parsed"],
+        "engine": result["engine"],
+        "prompt_tokens": int(result.get("prompt_tokens") or 0),
+        "completion_tokens": int(result.get("completion_tokens") or 0),
+        "total_tokens": int(result.get("total_tokens") or 0),
+        "token_source": result.get("token_source") or "estimated",
+    }), 200
 
 
 @app.route('/api/resumes/upload-submit', methods=['POST'])
@@ -2403,6 +2503,10 @@ def api_resumes_upload_submit():
         latency_ms = int(payload.get("latency_ms") or 0)
     except (TypeError, ValueError):
         latency_ms = 0
+    prompt_tokens = _safe_int(payload.get("prompt_tokens"), 0, 0, 5_000_000)
+    completion_tokens = _safe_int(payload.get("completion_tokens"), 0, 0, 5_000_000)
+    total_tokens = _safe_int(payload.get("total_tokens"), 0, 0, 10_000_000)
+    token_source = (payload.get("token_source") or "estimated").strip()[:30]
 
     provider_tag = "webllm" if "webllm" in parser_engine.lower() else "server-ai-fallback"
     model_label = parser_engine.split(":", 1)[1] if ":" in parser_engine else parser_engine
@@ -2428,9 +2532,12 @@ def api_resumes_upload_submit():
                 source_mode="manual_confirm" if manual_confirmed else "file_upload",
                 status="invalid_resume",
                 latency_ms=latency_ms,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=total_tokens,
                 session_id=session_id,
                 visitor_token=visitor_token,
-                metadata={"file_name": file_name, "parser_engine": parser_engine},
+                metadata={"file_name": file_name, "parser_engine": parser_engine, "token_source": token_source},
                 client_ip=_request_client_ip(),
                 user_agent=(request.headers.get("User-Agent") or "")[:255],
             )
@@ -2461,9 +2568,12 @@ def api_resumes_upload_submit():
                 source_mode="file_upload",
                 status="needs_manual",
                 latency_ms=latency_ms,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=total_tokens,
                 session_id=session_id,
                 visitor_token=visitor_token,
-                metadata={"file_name": file_name, "missing_required": missing_required, "parser_engine": parser_engine},
+                metadata={"file_name": file_name, "missing_required": missing_required, "parser_engine": parser_engine, "token_source": token_source},
                 client_ip=_request_client_ip(),
                 user_agent=(request.headers.get("User-Agent") or "")[:255],
             )
@@ -2509,9 +2619,12 @@ def api_resumes_upload_submit():
             source_mode="manual_confirm" if manual_confirmed else "file_upload",
             status="saved",
             latency_ms=latency_ms,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
             session_id=session_id,
             visitor_token=visitor_token,
-            metadata={"resume_id": created["id"], "file_name": file_name, "missing_fields": missing_optional, "parser_engine": parser_engine},
+            metadata={"resume_id": created["id"], "file_name": file_name, "missing_fields": missing_optional, "parser_engine": parser_engine, "token_source": token_source},
             client_ip=_request_client_ip(),
             user_agent=(request.headers.get("User-Agent") or "")[:255],
         )
@@ -2576,9 +2689,12 @@ def api_resumes_upload_update(resume_id: int):
             source_mode="manual_update",
             status="saved",
             latency_ms=0,
+            prompt_tokens=_safe_int(payload.get("prompt_tokens"), 0, 0, 5_000_000),
+            completion_tokens=_safe_int(payload.get("completion_tokens"), 0, 0, 5_000_000),
+            total_tokens=_safe_int(payload.get("total_tokens"), 0, 0, 10_000_000),
             session_id=(payload.get("session_id") or "").strip()[:120],
             visitor_token=(payload.get("visitor_token") or "").strip()[:80],
-            metadata={"resume_id": resume_id, "file_name": (payload.get("file_name") or "").strip()},
+            metadata={"resume_id": resume_id, "file_name": (payload.get("file_name") or "").strip(), "token_source": (payload.get("token_source") or "estimated").strip()[:30]},
             client_ip=_request_client_ip(),
             user_agent=(request.headers.get("User-Agent") or "")[:255],
         )
@@ -2999,7 +3115,7 @@ def admin_chat_communications():
     max_text_len = _safe_int(request.args.get("max_len"), 45, 20, 200)
     c_sort, c_dir = _parse_sort_args(
         "c",
-        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms"},
+        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms", "prompt_tokens", "completion_tokens", "total_tokens"},
         default_sort="id",
         default_dir="desc",
     )
@@ -3068,7 +3184,7 @@ def admin_chat_communications_export():
     q = (request.args.get("q") or "").strip()
     c_sort, c_dir = _parse_sort_args(
         "c",
-        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms"},
+        {"id", "created_at", "channel", "source_mode", "provider", "model_name", "status", "latency_ms", "prompt_tokens", "completion_tokens", "total_tokens"},
         default_sort="id",
         default_dir="desc",
     )
@@ -3088,6 +3204,10 @@ def admin_chat_communications_export():
         "Model Name",
         "Source Mode",
         "Status",
+        "Prompt Tokens",
+        "Completion Tokens",
+        "Total Tokens",
+        "Token Source",
         "Latency (ms)",
         "Session ID",
         "Visitor Token",
@@ -3097,14 +3217,33 @@ def admin_chat_communications_export():
         "Client IP",
         "Created At",
     ]
-    data_rows = [
-        [
+    data_rows = []
+    total_prompt_sum = 0
+    total_comp_sum = 0
+    total_all_sum = 0
+    for r in rows:
+        p_t = int(r.get("prompt_tokens") or 0)
+        c_t = int(r.get("completion_tokens") or 0)
+        t_t = int(r.get("total_tokens") or (p_t + c_t))
+        total_prompt_sum += p_t
+        total_comp_sum += c_t
+        total_all_sum += t_t
+        meta_obj = {}
+        try:
+            meta_obj = json.loads(r.get("metadata_json") or "{}")
+        except Exception:
+            meta_obj = {}
+        data_rows.append([
             r.get("id"),
             r.get("channel_label") or r.get("channel", ""),
             r.get("provider", ""),
             r.get("model_name", ""),
             r.get("source_mode", ""),
             r.get("status", ""),
+            p_t,
+            c_t,
+            t_t,
+            meta_obj.get("token_source", "estimated"),
             r.get("latency_ms", 0),
             r.get("session_id", ""),
             r.get("visitor_token", ""),
@@ -3113,17 +3252,16 @@ def admin_chat_communications_export():
             r.get("metadata_json", "{}"),
             r.get("client_ip", ""),
             r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r.get("created_at") else "",
-        ]
-        for r in rows
-    ]
-    col_widths = [8, 28, 20, 34, 16, 16, 13, 24, 24, 52, 58, 36, 16, 22]
+        ])
+    col_widths = [8, 28, 20, 34, 16, 16, 14, 16, 14, 14, 13, 24, 24, 52, 58, 36, 16, 22]
     meta_rows = _base_export_meta(
         len(rows),
         [
-            ("Dataset", "SuperAdmin AI Chat Communications"),
+            ("Dataset", "SuperAdmin AI Chat Communications & Model Token Usage"),
             ("Channel Filter", db.CHAT_CHANNEL_LABELS.get(channel, "All Channels")),
             ("Status Filter", status_filter),
             ("Search Query", q or "(none)"),
+            ("Total Tokens (Prompt / Completion / Combined)", f"{total_prompt_sum:,} / {total_comp_sum:,} / {total_all_sum:,}"),
         ],
     )
     output = _build_excel_workbook("Chat Communications", headers, data_rows, col_widths, meta_rows)

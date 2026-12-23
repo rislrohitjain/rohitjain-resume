@@ -1442,8 +1442,16 @@ CHAT_CHANNEL_LABELS: Dict[str, str] = {
 _CHAT_COMMS_ENSURED = False
 
 
+def estimate_token_count(text: str) -> int:
+    """Estimate LLM token count (~4 chars/token) when an upstream provider omits usage counts."""
+    clean = (text or "").strip()
+    if not clean:
+        return 0
+    return max(1, int(round(len(clean) / 4.0)))
+
+
 def ensure_chat_communications_table(cur) -> None:
-    """Create chat_communications table and indexes idempotently."""
+    """Create chat_communications table and indexes idempotently (including token columns)."""
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS chat_communications (
@@ -1458,6 +1466,9 @@ def ensure_chat_communications_table(cur) -> None:
             assistant_reply TEXT NOT NULL DEFAULT '',
             status VARCHAR(40) NOT NULL DEFAULT 'success',
             latency_ms INTEGER NOT NULL DEFAULT 0,
+            prompt_tokens INTEGER NOT NULL DEFAULT 0,
+            completion_tokens INTEGER NOT NULL DEFAULT 0,
+            total_tokens INTEGER NOT NULL DEFAULT 0,
             metadata_json TEXT NOT NULL DEFAULT '{}',
             client_ip VARCHAR(64) DEFAULT '',
             user_agent VARCHAR(255) DEFAULT '',
@@ -1465,11 +1476,20 @@ def ensure_chat_communications_table(cur) -> None:
         );
         """
     )
+    for col_def in (
+        "ALTER TABLE chat_communications ADD COLUMN IF NOT EXISTS prompt_tokens INTEGER NOT NULL DEFAULT 0;",
+        "ALTER TABLE chat_communications ADD COLUMN IF NOT EXISTS completion_tokens INTEGER NOT NULL DEFAULT 0;",
+        "ALTER TABLE chat_communications ADD COLUMN IF NOT EXISTS total_tokens INTEGER NOT NULL DEFAULT 0;",
+    ):
+        cur.execute(col_def)
     cur.execute(
         "CREATE INDEX IF NOT EXISTS idx_chat_comms_channel_created ON chat_communications (channel, created_at DESC);"
     )
     cur.execute(
         "CREATE INDEX IF NOT EXISTS idx_chat_comms_created ON chat_communications (created_at DESC);"
+    )
+    cur.execute(
+        "CREATE INDEX IF NOT EXISTS idx_chat_comms_model_name ON chat_communications (LOWER(model_name));"
     )
 
 
@@ -1494,18 +1514,38 @@ def log_chat_communication(
     metadata: Optional[Dict[str, Any]] = None,
     client_ip: str = "",
     user_agent: str = "",
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    total_tokens: int = 0,
 ) -> Optional[int]:
-    """Persist one chat/AI communication interaction across Ollama, WebLLM Resume Upload, or WebLLM Chat Support."""
+    """Persist one chat/AI communication interaction + token telemetry across Ollama & WebLLM channels."""
     clean_channel = (channel or "").strip().lower()
     if clean_channel not in CHAT_CHANNEL_LABELS:
         clean_channel = "ollama_llm"
 
+    meta_dict = dict(metadata) if isinstance(metadata, dict) else {}
+    p_tok = _clamp_int(prompt_tokens or meta_dict.get("prompt_tokens"), 0, 0, 5000000)
+    c_tok = _clamp_int(completion_tokens or meta_dict.get("completion_tokens"), 0, 0, 5000000)
+    t_tok = _clamp_int(total_tokens or meta_dict.get("total_tokens"), 0, 0, 10000000)
+
+    inferred = False
+    if p_tok == 0 and (user_message or "").strip():
+        p_tok = estimate_token_count(user_message)
+        inferred = True
+    if c_tok == 0 and (assistant_reply or "").strip():
+        c_tok = estimate_token_count(assistant_reply)
+        inferred = True
+    if t_tok < (p_tok + c_tok):
+        t_tok = p_tok + c_tok
+
+    if "token_source" not in meta_dict:
+        meta_dict["token_source"] = "estimated" if inferred else "exact"
+
     meta_str = "{}"
-    if metadata is not None:
-        try:
-            meta_str = json.dumps(metadata, ensure_ascii=False)[:8000]
-        except Exception:
-            meta_str = "{}"
+    try:
+        meta_str = json.dumps(meta_dict, ensure_ascii=False)[:8000]
+    except Exception:
+        meta_str = "{}"
 
     conn = get_db_connection()
     try:
@@ -1517,9 +1557,10 @@ def log_chat_communication(
                     INSERT INTO chat_communications (
                         channel, session_id, visitor_token, provider, model_name,
                         source_mode, user_message, assistant_reply, status,
-                        latency_ms, metadata_json, client_ip, user_agent
+                        latency_ms, prompt_tokens, completion_tokens, total_tokens,
+                        metadata_json, client_ip, user_agent
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING id;
                     """,
                     (
@@ -1533,6 +1574,9 @@ def log_chat_communication(
                         (assistant_reply or "")[:16000],
                         (status or "success").strip()[:40],
                         _clamp_int(latency_ms, 0, 0, 600000),
+                        p_tok,
+                        c_tok,
+                        t_tok,
                         meta_str,
                         (client_ip or "").strip()[:64],
                         (user_agent or "").strip()[:255],
@@ -1579,9 +1623,25 @@ def _format_chat_comm_row(row: Dict[str, Any]) -> Dict[str, Any]:
     item = dict(row)
     item["channel_label"] = CHAT_CHANNEL_LABELS.get(item.get("channel", ""), item.get("channel", ""))
     try:
-        item["metadata"] = json.loads(item.get("metadata_json") or "{}")
+        meta = json.loads(item.get("metadata_json") or "{}")
     except Exception:
-        item["metadata"] = {}
+        meta = {}
+    item["metadata"] = meta
+
+    p_tok = int(item.get("prompt_tokens") or 0)
+    c_tok = int(item.get("completion_tokens") or 0)
+    t_tok = int(item.get("total_tokens") or 0)
+    if p_tok == 0 and c_tok == 0 and t_tok == 0:
+        # Backfill display estimate cleanly for legacy rows logged before token columns were added
+        p_tok = estimate_token_count(item.get("user_message") or "")
+        c_tok = estimate_token_count(item.get("assistant_reply") or "")
+        t_tok = p_tok + c_tok
+        item["token_source"] = "estimated"
+    else:
+        item["token_source"] = str(meta.get("token_source") or "exact")
+    item["prompt_tokens"] = p_tok
+    item["completion_tokens"] = c_tok
+    item["total_tokens"] = t_tok if t_tok >= (p_tok + c_tok) else (p_tok + c_tok)
     return item
 
 
@@ -1594,6 +1654,9 @@ _CHAT_COMM_SORT_MAP: Dict[str, str] = {
     "model_name": "LOWER(COALESCE(model_name, ''))",
     "status": "LOWER(COALESCE(status, ''))",
     "latency_ms": "latency_ms",
+    "prompt_tokens": "prompt_tokens",
+    "completion_tokens": "completion_tokens",
+    "total_tokens": "total_tokens",
 }
 
 
@@ -1621,7 +1684,9 @@ def list_chat_communications_paginated(
         from_where_sql=f"FROM chat_communications {where_sql}",
         select_cols=(
             "id, channel, session_id, visitor_token, provider, model_name, source_mode, "
-            "user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at"
+            "user_message, assistant_reply, status, latency_ms, "
+            "prompt_tokens, completion_tokens, total_tokens, "
+            "metadata_json, client_ip, user_agent, created_at"
         ),
         order_by_sql=order_sql,
         params=params,
@@ -1650,7 +1715,9 @@ def list_chat_communications(
                 cur.execute(
                     f"""
                     SELECT id, channel, session_id, visitor_token, provider, model_name, source_mode,
-                           user_message, assistant_reply, status, latency_ms, metadata_json, client_ip, user_agent, created_at
+                           user_message, assistant_reply, status, latency_ms,
+                           prompt_tokens, completion_tokens, total_tokens,
+                           metadata_json, client_ip, user_agent, created_at
                     FROM chat_communications
                     {where_sql}
                     ORDER BY {order_sql};
@@ -1663,13 +1730,20 @@ def list_chat_communications(
 
 
 def get_chat_communications_summary() -> Dict[str, Any]:
-    """Return counts grouped by channel and average latency for the SuperAdmin summary cards."""
-    summary = {
+    """Return counts, average latency, and exact/estimated token usage across channels and models."""
+    summary: Dict[str, Any] = {
         "total": 0,
         "ollama_llm": 0,
         "webllm_upload_resume": 0,
         "webllm_chat_support": 0,
         "avg_latency_ms": 0,
+        "total_prompt_tokens": 0,
+        "total_completion_tokens": 0,
+        "total_tokens": 0,
+        "ollama_tokens": 0,
+        "webllm_resume_tokens": 0,
+        "webllm_support_tokens": 0,
+        "per_model": [],
     }
     conn = get_db_connection()
     try:
@@ -1678,25 +1752,95 @@ def get_chat_communications_summary() -> Dict[str, Any]:
                 _ensure_chat_comms_ready(cur)
                 cur.execute(
                     """
-                    SELECT channel, COUNT(*) AS cnt, COALESCE(AVG(NULLIF(latency_ms, 0)), 0) AS avg_lat
-                    FROM chat_communications
-                    GROUP BY channel;
+                    SELECT channel,
+                           COALESCE(NULLIF(TRIM(model_name), ''), 'rohit-fallback / unspecified') AS model_key,
+                           COALESCE(NULLIF(TRIM(provider), ''), 'unknown') AS provider_key,
+                           latency_ms,
+                           prompt_tokens,
+                           completion_tokens,
+                           total_tokens,
+                           user_message,
+                           assistant_reply
+                    FROM chat_communications;
                     """
                 )
                 rows = cur.fetchall()
-                total_lat = 0.0
-                lat_groups = 0
+                lat_sum = 0
+                lat_cnt = 0
+                model_agg: Dict[tuple, Dict[str, Any]] = {}
+
                 for r in rows:
                     ch = r["channel"]
-                    cnt = int(r["cnt"] or 0)
-                    summary["total"] += cnt
-                    if ch in summary:
-                        summary[ch] = cnt
-                    if r["avg_lat"]:
-                        total_lat += float(r["avg_lat"]) * cnt
-                        lat_groups += cnt
-                if lat_groups > 0:
-                    summary["avg_latency_ms"] = int(round(total_lat / lat_groups))
+                    summary["total"] += 1
+                    if ch in ("ollama_llm", "webllm_upload_resume", "webllm_chat_support"):
+                        summary[ch] += 1
+
+                    lat = int(r.get("latency_ms") or 0)
+                    if lat > 0:
+                        lat_sum += lat
+                        lat_cnt += 1
+
+                    p_tok = int(r.get("prompt_tokens") or 0)
+                    c_tok = int(r.get("completion_tokens") or 0)
+                    t_tok = int(r.get("total_tokens") or 0)
+                    if p_tok == 0 and c_tok == 0 and t_tok == 0:
+                        p_tok = estimate_token_count(r.get("user_message") or "")
+                        c_tok = estimate_token_count(r.get("assistant_reply") or "")
+                        t_tok = p_tok + c_tok
+                    elif t_tok < (p_tok + c_tok):
+                        t_tok = p_tok + c_tok
+
+                    summary["total_prompt_tokens"] += p_tok
+                    summary["total_completion_tokens"] += c_tok
+                    summary["total_tokens"] += t_tok
+
+                    if ch == "ollama_llm":
+                        summary["ollama_tokens"] += t_tok
+                    elif ch == "webllm_upload_resume":
+                        summary["webllm_resume_tokens"] += t_tok
+                    elif ch == "webllm_chat_support":
+                        summary["webllm_support_tokens"] += t_tok
+
+                    m_key = (r["model_key"], r["provider_key"], ch)
+                    bucket = model_agg.get(m_key)
+                    if bucket is None:
+                        bucket = {
+                            "model_name": r["model_key"],
+                            "provider": r["provider_key"],
+                            "channel": ch,
+                            "channel_label": CHAT_CHANNEL_LABELS.get(ch, ch),
+                            "requests": 0,
+                            "prompt_tokens": 0,
+                            "completion_tokens": 0,
+                            "total_tokens": 0,
+                            "_lat_sum": 0,
+                            "_lat_cnt": 0,
+                        }
+                        model_agg[m_key] = bucket
+                    bucket["requests"] += 1
+                    bucket["prompt_tokens"] += p_tok
+                    bucket["completion_tokens"] += c_tok
+                    bucket["total_tokens"] += t_tok
+                    if lat > 0:
+                        bucket["_lat_sum"] += lat
+                        bucket["_lat_cnt"] += 1
+
+                if lat_cnt > 0:
+                    summary["avg_latency_ms"] = int(round(lat_sum / lat_cnt))
+
+                per_model: List[Dict[str, Any]] = []
+                grand_total = max(1, summary["total_tokens"])
+                for b in model_agg.values():
+                    reqs = max(1, b["requests"])
+                    b["avg_tokens"] = int(round(b["total_tokens"] / reqs))
+                    b["avg_latency_ms"] = int(round(b["_lat_sum"] / b["_lat_cnt"])) if b["_lat_cnt"] > 0 else 0
+                    b["share_pct"] = round((b["total_tokens"] * 100.0) / grand_total, 1)
+                    del b["_lat_sum"]
+                    del b["_lat_cnt"]
+                    per_model.append(b)
+
+                per_model.sort(key=lambda x: (x["total_tokens"], x["requests"]), reverse=True)
+                summary["per_model"] = per_model
                 return summary
     finally:
         conn.close()

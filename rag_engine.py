@@ -679,6 +679,58 @@ def _format_llm_messages(
     return msgs
 
 
+def _estimate_tokens(text: Any) -> int:
+    """Estimate token count cleanly (~4 chars per token) when provider usage is unavailable."""
+    raw = str(text or "").strip()
+    if not raw:
+        return 0
+    return max(1, (len(raw) + 3) // 4)
+
+
+def _extract_token_usage(
+    res: Optional[Dict[str, Any]],
+    input_data: Any,
+    output_text: str,
+) -> Dict[str, Any]:
+    """Extract exact Ollama / OpenAI-compatible usage tokens or fall back to estimation."""
+    if isinstance(input_data, list):
+        input_str = "\n".join(str(m.get("content", "")) for m in input_data if isinstance(m, dict))
+    else:
+        input_str = str(input_data or "")
+
+    prompt_t = 0
+    comp_t = 0
+    total_t = 0
+    source = "estimated"
+
+    if isinstance(res, dict):
+        usage = res.get("usage") if isinstance(res.get("usage"), dict) else {}
+        if usage:
+            prompt_t = int(usage.get("prompt_tokens") or 0)
+            comp_t = int(usage.get("completion_tokens") or 0)
+            total_t = int(usage.get("total_tokens") or (prompt_t + comp_t))
+        elif "prompt_eval_count" in res or "eval_count" in res:
+            prompt_t = int(res.get("prompt_eval_count") or 0)
+            comp_t = int(res.get("eval_count") or 0)
+            total_t = prompt_t + comp_t
+        if prompt_t > 0 or comp_t > 0 or total_t > 0:
+            source = "exact"
+
+    if prompt_t <= 0:
+        prompt_t = _estimate_tokens(input_str)
+    if comp_t <= 0:
+        comp_t = _estimate_tokens(output_text)
+    if total_t <= 0 or total_t < (prompt_t + comp_t):
+        total_t = prompt_t + comp_t
+
+    return {
+        "prompt_tokens": prompt_t,
+        "completion_tokens": comp_t,
+        "total_tokens": total_t,
+        "token_source": source,
+    }
+
+
 def generate_chat_reply(
     messages: List[Dict[str, Any]],
     user_data: Dict[str, Any],
@@ -692,13 +744,15 @@ def generate_chat_reply(
     # Extract latest user prompt and prior history
     clean_history = [m for m in (messages or []) if m.get("role") in ("user", "assistant")]
     if not clean_history:
+        greeting_text = "Hi! I'm Rohit Jain. Feel free to ask what kind of services I offer, my tech stack, or how we can work together."
         return {
-            "reply": "Hi! I'm Rohit Jain. Feel free to ask what kind of services I offer, my tech stack, or how we can work together.",
+            "reply": greeting_text,
             "provider": "agentic-rag",
             "model": "greeting",
             "environment": "local" if _is_local_ollama_mode() else "production",
             "steps": [{"step": "Greeting", "detail": "Initial assistant greeting."}],
             "latency_ms": 0,
+            **_extract_token_usage(None, "", greeting_text),
         }
 
     last_user_msg = ""
@@ -725,42 +779,49 @@ def generate_chat_reply(
             "latency_ms": int((time.time() - t0) * 1000),
             "blocked_pricing": True,
             "show_contact": True,
+            **_extract_token_usage(None, last_user_msg, rag_result["answer"]),
         }
 
     # Strict Unanswerable Guardrail -> direct Call / WhatsApp +91 8946919241
     if rag_result.get("unanswerable"):
+        unans_reply = rag_result["answer"] or STRICT_DIRECT_CONTACT_REPLY
         return {
-            "reply": rag_result["answer"] or STRICT_DIRECT_CONTACT_REPLY,
+            "reply": unans_reply,
             "provider": "guardrail",
             "model": "strict-grounding-fallback",
             "environment": "local" if _is_local_ollama_mode() else "production",
             "steps": steps,
             "latency_ms": int((time.time() - t0) * 1000),
             "show_contact": True,
+            **_extract_token_usage(None, last_user_msg, unans_reply),
         }
 
     # Exact grounded single-value total experience short-circuit (Dec 2015 -> Today)
     if rag_result["intent"] == "total_experience":
         steps.append({"step": "Total Experience Calculation", "detail": "Computed exact continuous duration from December 2015 to today."})
+        exp_reply = _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments)
         return {
-            "reply": _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments),
+            "reply": exp_reply,
             "provider": "agentic-rag",
             "model": "verified-experience-counter",
             "environment": "local" if _is_local_ollama_mode() else "production",
             "steps": steps,
             "latency_ms": int((time.time() - t0) * 1000),
+            **_extract_token_usage(None, last_user_msg, exp_reply),
         }
 
     # Exact grounded table short-circuit for chronological work experience queries
     if rag_result["intent"] == "experience_timeline" and not attachments:
         steps.append({"step": "Verified Timeline Table", "detail": "Returned exact chronological career table (2015–Present)."})
+        tl_reply = _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments)
         return {
-            "reply": _build_deterministic_fallback(last_user_msg, rag_result, attachments=attachments),
+            "reply": tl_reply,
             "provider": "agentic-rag",
             "model": "verified-timeline-table",
             "environment": "local" if _is_local_ollama_mode() else "production",
             "steps": steps,
             "latency_ms": int((time.time() - t0) * 1000),
+            **_extract_token_usage(None, last_user_msg, tl_reply),
         }
 
     hf_token = os.getenv("HF_TOKEN", "").strip()
@@ -833,6 +894,7 @@ def generate_chat_reply(
                             "steps": steps,
                             "latency_ms": int((time.time() - t0) * 1000),
                             "show_contact": True,
+                            **_extract_token_usage(res, llm_msgs, reply_text),
                         }
                     steps.append({"step": "LLM Synthesis (Ollama)", "detail": f"Generated grounded reply via local {model_name}."})
                     return {
@@ -842,6 +904,7 @@ def generate_chat_reply(
                         "environment": "local",
                         "steps": steps,
                         "latency_ms": int((time.time() - t0) * 1000),
+                        **_extract_token_usage(res, llm_msgs, reply_text),
                     }
             except Exception as exc:
                 errors.append(f"ollama/{model_name}: {exc}")
@@ -881,6 +944,7 @@ def generate_chat_reply(
                             "steps": steps,
                             "latency_ms": int((time.time() - t0) * 1000),
                             "show_contact": True,
+                            **_extract_token_usage(res, llm_msgs, reply_text),
                         }
                     steps.append({"step": "LLM Synthesis (Hugging Face)", "detail": f"Generated grounded reply via {model_name}."})
                     return {
@@ -890,6 +954,7 @@ def generate_chat_reply(
                         "environment": "production",
                         "steps": steps,
                         "latency_ms": int((time.time() - t0) * 1000),
+                        **_extract_token_usage(res, llm_msgs, reply_text),
                     }
             except Exception as exc:
                 errors.append(f"hf/{model_name}: {exc}")
@@ -908,6 +973,7 @@ def generate_chat_reply(
         "environment": "local" if _is_local_ollama_mode() else "production",
         "steps": steps,
         "latency_ms": int((time.time() - t0) * 1000),
+        **_extract_token_usage(None, last_user_msg, fallback_reply),
     }
 
 
@@ -1390,6 +1456,7 @@ def parse_resume_text_with_ai(
                 return {
                     "parsed": validate_and_normalize_resume_json(obj, raw_text=text),
                     "engine": f"rohit-ai-agent (ollama:{env_model})",
+                    **_extract_token_usage(res, payload.get("messages"), raw_content),
                 }
         except Exception:
             pass
@@ -1399,14 +1466,15 @@ def parse_resume_text_with_ai(
     if hf_token:
         hf_model = os.getenv("HF_MODEL", "meta-llama/Llama-3.2-3B-Instruct").strip() or "meta-llama/Llama-3.2-3B-Instruct"
         try:
+            hf_msgs = [
+                {"role": "system", "content": prompt_sys},
+                {"role": "user", "content": user_msg},
+            ]
             res = _http_post_json(
                 "https://router.huggingface.co/v1/chat/completions",
                 {
                     "model": hf_model,
-                    "messages": [
-                        {"role": "system", "content": prompt_sys},
-                        {"role": "user", "content": user_msg},
-                    ],
+                    "messages": hf_msgs,
                     "max_tokens": int(max_tokens),
                     "temperature": float(temperature),
                 },
@@ -1420,12 +1488,15 @@ def parse_resume_text_with_ai(
                 return {
                     "parsed": validate_and_normalize_resume_json(obj, raw_text=text),
                     "engine": f"rohit-ai-agent (hf:{hf_model})",
+                    **_extract_token_usage(res, hf_msgs, raw_content),
                 }
         except Exception:
             pass
 
     # 3. Deterministic Rohit AI Agent parser fallback
+    parsed_fallback = _deterministic_resume_parse(text)
     return {
-        "parsed": _deterministic_resume_parse(text),
+        "parsed": parsed_fallback,
         "engine": "rohit-ai-agent",
+        **_extract_token_usage(None, user_msg, json.dumps(parsed_fallback, ensure_ascii=False)),
     }

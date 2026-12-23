@@ -9,11 +9,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        html, body { max-width: 100%; overflow-x: clip; }
         body { font-family: 'Roboto', sans-serif; background: #F4F6F9; color: #0F172A; }
+        .row > * { min-width: 0; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .admin-nav { background: #0C2340; color: #FFFFFF; border-bottom: 3px solid #F37021; }
         .admin-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.06); }
-        .admin-table-wrap { max-height: 480px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; }
+        .admin-table-wrap { max-height: 480px; overflow: auto; scroll-behavior: smooth; border: 1px solid #E2E8F0; border-radius: 8px; -webkit-overflow-scrolling: touch; }
         .admin-table-wrap thead th { position: sticky; top: 0; z-index: 3; background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
         .table th { background: #0C2340; color: #FFFFFF; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
         .table td { font-size: 0.82rem; vertical-align: middle; white-space: nowrap; }
@@ -21,6 +23,11 @@
         .sort-th-link:hover { color: #FDBA74; }
         .one-line-cell { display: inline-block; max-width: var(--cell-max-w, 200px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
         .scroll-pulse { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35); border-color: #2563EB; transition: box-shadow 0.4s ease; }
+        @media (min-width: 1440px) { main.container-fluid { max-width: 1640px; margin: 0 auto; } }
+        @media (max-width: 575.98px) {
+            .admin-nav .fs-5 { font-size: 1rem !important; }
+            .admin-table-wrap { max-height: 360px; }
+        }
     </style>
 </head>
 <body>
@@ -39,8 +46,11 @@
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
             {% if current_user.role == 'super_admin' %}
-            <a href="{{ url_for('admin_chat_communications') }}" class="btn btn-sm btn-primary fw-bold font-mono border border-info">
+            <a href="{{ url_for('admin_chat_communications') }}" class="btn btn-sm btn-primary fw-bold font-mono border border-info d-inline-flex align-items-center gap-1">
                 <i class="bi bi-chat-dots-fill me-1"></i> Chat Communications
+                {% if comms_summary and comms_summary.total_tokens %}
+                <span class="badge bg-warning text-dark ms-1">{{ "{:,}".format(comms_summary.total_tokens) }} tok</span>
+                {% endif %}
             </a>
             {% endif %}
             <a href="{{ url_for('admin_analytics') }}" class="btn btn-sm btn-info text-dark fw-bold font-mono">
@@ -93,6 +103,34 @@
             </div>
         </div>
     </div>
+
+    {% if current_user.role == 'super_admin' and comms_summary %}
+    <!-- AI Model Token Usage Overview Strip (SuperAdmin) -->
+    <div class="admin-card p-3 mb-4 border-start border-4 border-info">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-3 font-mono small">
+                <span class="fw-bold text-dark"><i class="bi bi-cpu-fill text-info me-1"></i>AI Model Token Usage:</span>
+                <span>Total: <strong class="text-primary">{{ "{:,}".format(comms_summary.total_tokens|default(0)) }}</strong> tokens</span>
+                <span class="text-muted">(In {{ "{:,}".format(comms_summary.total_prompt_tokens|default(0)) }} &bull; Out {{ "{:,}".format(comms_summary.total_completion_tokens|default(0)) }})</span>
+                <span>Messages: <strong>{{ comms_summary.total|default(0) }}</strong></span>
+            </div>
+            <a href="{{ url_for('admin_chat_communications') }}" class="btn btn-sm btn-outline-primary font-mono">
+                <i class="bi bi-bar-chart-steps me-1"></i>View All Models &amp; Communications
+            </a>
+        </div>
+        {% if comms_summary.per_model %}
+        <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+            {% for m in comms_summary.per_model[:8] %}
+            <a href="{{ url_for('admin_chat_communications', q=m.model_name) }}" class="badge bg-light text-dark border text-decoration-none font-mono py-1 px-2" title="{{ m.channel_label }} ({{ m.provider }})">
+                <span class="text-primary fw-bold">{{ m.model_name }}</span>:
+                {{ "{:,}".format(m.total_tokens) }} tok
+                <span class="text-muted">({{ m.requests }} req)</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
 
     {% macro render_one_line(val, extra_cls='', width_px=190) %}
         {% set txt = (val or '')|string %}

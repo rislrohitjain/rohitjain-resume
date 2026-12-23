@@ -92,12 +92,19 @@
     }
     </script>
     <style>
+        html, body { max-width: 100%; overflow-x: clip; }
         body { font-family: 'Roboto', sans-serif; background: #F4F6F9; color: #0F172A; }
+        .row > * { min-width: 0; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .site-header { background: #0C2340; color: #FFFFFF; border-bottom: 3px solid #F37021; }
         .site-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 2px 6px rgba(12, 35, 64, 0.06); }
         .nav-link-pill { color: #E2E8F0; text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
         .nav-link-pill:hover, .nav-link-pill.active { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+        @media (min-width: 1440px) { .container { max-width: 1420px; } }
+        @media (max-width: 575.98px) {
+            .site-header { padding-top: 0.65rem !important; padding-bottom: 0.65rem !important; }
+            .nav-link-pill { font-size: 0.76rem; padding: 5px 10px; }
+        }
     </style>
 </head>
 <body>

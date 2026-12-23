@@ -166,15 +166,18 @@ self.onmessage = async (event) => {
 
       const latencyMs = Math.max(1, Math.round(performance.now() - t0));
       let tokensPerSec = 0;
-      let completionTokens = usage?.completion_tokens || 0;
+      const inputStr = (messages || []).map((m) => String(m?.content || '')).join('\n');
+      const estPromptTokens = inputStr ? Math.max(1, Math.ceil(inputStr.length / 4)) : 0;
+      const estCompletionTokens = fullText ? Math.max(1, Math.ceil(fullText.length / 4)) : 0;
+      const hasUsage = Boolean(usage && (Number(usage.prompt_tokens || 0) > 0 || Number(usage.completion_tokens || 0) > 0));
+      let promptTokens = Number(usage?.prompt_tokens || 0) || estPromptTokens;
+      let completionTokens = Number(usage?.completion_tokens || 0) || estCompletionTokens;
+      let totalTokens = Number(usage?.total_tokens || 0) || (promptTokens + completionTokens);
+      const tokenSource = hasUsage ? 'exact' : 'estimated';
       if (usage?.extra?.decode_tokens_per_s) {
         tokensPerSec = Number(usage.extra.decode_tokens_per_s.toFixed(1));
       } else if (completionTokens > 0) {
         tokensPerSec = Number(((completionTokens / latencyMs) * 1000).toFixed(1));
-      } else {
-        const approxTokens = Math.max(1, Math.round(fullText.split(/\s+/).length * 1.3));
-        completionTokens = approxTokens;
-        tokensPerSec = Number(((approxTokens / latencyMs) * 1000).toFixed(1));
       }
 
       self.postMessage({
@@ -184,7 +187,10 @@ self.onmessage = async (event) => {
           fullText,
           latencyMs,
           tokensPerSec,
-          completionTokens
+          promptTokens,
+          completionTokens,
+          totalTokens,
+          tokenSource
         }
       });
       return;

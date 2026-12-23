@@ -490,16 +490,20 @@
             text-align: left;
             word-break: break-word;
         }
+        @media (min-width: 1440px) {
+            main.container-fluid { max-width: 1600px; margin: 0 auto; }
+        }
         @media (max-width: 991.98px) {
             .chat-shell { height: clamp(440px, 72vh, 580px); }
         }
         @media (max-width: 575.98px) {
-            .chat-shell { height: clamp(430px, 76vh, 540px); }
+            .chat-shell { height: clamp(410px, 72dvh, 540px); }
             .chat-messages { padding: 12px; }
             .msg-bubble-user, .msg-bubble-bot, .tool-call-log { max-width: 97%; }
             .telemetry-kv { flex-wrap: wrap; }
             .telemetry-kv span:last-child { text-align: left !important; word-break: break-word; }
             .status-pill { font-size: 0.68rem; padding: 4px 9px; }
+            #webllmModelSelect { width: 100% !important; max-width: 100% !important; }
         }
     </style>
 </head>
@@ -2430,8 +2434,17 @@
         }
     }
 
+    function estimateClientTokens(str) {
+        const s = String(str || '').trim();
+        return s ? Math.max(1, Math.ceil(s.length / 4)) : 0;
+    }
+
     function logClientAiSupportTurn(details) {
         try {
+            const pTokens = Number(details.promptTokens || 0) || estimateClientTokens(details.userPrompt);
+            const cTokens = Number(details.completionTokens || 0) || estimateClientTokens(details.replyText);
+            const tTokens = Number(details.totalTokens || 0) || (pTokens + cTokens);
+            const tSource = details.tokenSource || ((details.promptTokens || details.completionTokens) ? 'exact' : 'estimated');
             fetch('/api/chat/log-client', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2445,11 +2458,15 @@
                     source_mode: details.sourceMode || 'webgpu_chat',
                     status: details.status || 'success',
                     latency_ms: Math.max(0, Math.round(Number(details.latencyMs || 0))),
+                    prompt_tokens: Math.max(0, Math.round(pTokens)),
+                    completion_tokens: Math.max(0, Math.round(cTokens)),
+                    total_tokens: Math.max(0, Math.round(tTokens)),
                     user_message: details.userPrompt || '',
                     assistant_reply: details.replyText || '',
                     metadata: {
                         route: '/client-ai-support',
                         tokens_per_sec: details.tokensPerSec || null,
+                        token_source: tSource,
                         tools_used: details.toolsUsed || []
                     }
                 })
@@ -2800,6 +2817,10 @@
                         status: 'success',
                         latencyMs: (done && done.latencyMs) ? done.latencyMs : Math.round(performance.now() - tWebLlmStart),
                         tokensPerSec: done && done.tokensPerSec,
+                        promptTokens: done && done.promptTokens,
+                        completionTokens: done && done.completionTokens,
+                        totalTokens: done && done.totalTokens,
+                        tokenSource: done && done.tokenSource,
                         toolsUsed: (toolResults || []).map((t) => t.tool)
                     });
                 }
