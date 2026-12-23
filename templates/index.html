@@ -758,36 +758,54 @@
 
         @media (min-width: 992px) {
             .gov-navbar .container {
-                overflow-x: auto !important;
+                overflow-x: visible !important;
             }
         }
         @media (min-width: 1400px) {
             .gov-navbar .container {
-                overflow-x: hidden !important;
+                overflow-x: visible !important;
             }
         }
 
+        .gov-navbar {
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        .gov-navbar .container {
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            white-space: normal !important;
+        }
         #headerNavPills {
             width: 100%;
-            height: 48px;
-            justify-content: space-between;
-            align-items: stretch;
+            min-height: 44px;
+            height: auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 2px 4px;
+            padding: 3px 0;
             margin: 0 !important;
         }
 
         .gov-nav-link {
             color: #FFFFFF;
-            opacity: 0.9;
+            opacity: 0.92;
             text-decoration: none;
-            padding: 0 11px;
-            height: 48px;
-            font-size: 0.8rem;
+            padding: 6px 10px;
+            height: auto;
+            min-height: 36px;
+            font-size: 0.78rem;
             font-weight: 500;
             display: inline-flex;
             align-items: center;
             gap: 5px;
             transition: all 0.15s ease;
-            border-bottom: 3px solid transparent;
+            border-bottom: 2.5px solid transparent;
+            border-radius: 6px 6px 0 0;
             margin: 0 !important;
             cursor: pointer;
             background: transparent;
@@ -799,21 +817,23 @@
             box-sizing: border-box;
         }
 
-        @media (max-width: 1399.98px) {
+        @media (min-width: 1400px) {
+            #headerNavPills {
+                justify-content: space-between;
+                padding: 0;
+            }
             .gov-nav-link {
-                padding: 0 8px;
-                font-size: 0.75rem;
-                gap: 4px;
+                padding: 0 11px;
+                height: 46px;
+                font-size: 0.8rem;
             }
         }
         @media (max-width: 575.98px) {
-            .gov-navbar, .gov-navbar .container, #headerNavPills, .gov-nav-link {
-                height: 44px;
-                max-height: 44px;
-            }
             .gov-nav-link {
-                padding: 0 9px;
-                font-size: 0.74rem;
+                padding: 4px 8px;
+                min-height: 30px;
+                font-size: 0.7rem;
+                gap: 4px;
             }
         }
         .gov-nav-link:hover {
@@ -931,18 +951,21 @@
             color: #FFFFFF !important;
         }
 
-        .btn-gov-whatsapp {
-            background: #138808;
+        .btn-gov-whatsapp,
+        .btn-whatsapp-theme {
+            background: linear-gradient(135deg, #16A34A, #15803D) !important;
             color: #FFFFFF !important;
-            border: 1px solid #0e6306;
+            border: 1px solid #0e6306 !important;
             font-weight: 600;
             border-radius: 20px;
             padding: 6px 16px;
             transition: all 0.15s ease;
         }
-        .btn-gov-whatsapp:hover {
-            background: #0f6f06;
+        .btn-gov-whatsapp:hover,
+        .btn-whatsapp-theme:hover {
+            background: linear-gradient(135deg, #15803D, #166534) !important;
             color: #FFFFFF !important;
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
         }
 
         .btn-gov-outline {
@@ -1009,12 +1032,13 @@
 
         .segment-nav {
             display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
             gap: 6px;
             margin: 0;
             padding: 0;
             list-style: none;
-            overflow-x: auto;
-            scrollbar-width: none;
+            overflow-x: visible;
         }
         .segment-nav::-webkit-scrollbar {
             display: none;
@@ -1517,6 +1541,31 @@
             text-decoration: underline;
         }
 
+        /* Header Responsive Flex Columns (Fix Bootstrap w-100 / w-lg-auto non-existent class) */
+        .gov-header-brand-col {
+            flex: 1 1 280px;
+            min-width: 0;
+        }
+        .gov-header-actions-col {
+            width: 100%;
+            min-width: 0;
+        }
+        @media (min-width: 992px) {
+            .gov-header-actions-col {
+                width: auto !important;
+                flex: 0 1 auto;
+                max-width: 62%;
+            }
+        }
+        .project-detail-stage {
+            min-width: 0;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .project-detail-stage * {
+            max-width: 100%;
+        }
+
         /* Comprehensive Responsive Breakpoints: Small Mobile (320px+) -> Tablet -> Laptop -> 2XL/4K */
         @media (min-width: 1440px) {
             .container {
@@ -1544,15 +1593,42 @@
             }
         }
 
-        @media (max-width: 767.98px) {
+        @media (min-width: 768px) {
             .gov-footer {
-                padding-bottom: 132px;
+                padding-bottom: 120px;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .badge {
+                white-space: normal !important;
+                max-width: 100%;
+                overflow-wrap: break-word;
+                word-break: normal;
+                line-height: 1.35;
+                text-align: left;
+            }
+            .js-visitors-pill {
+                white-space: nowrap !important;
+                flex-shrink: 0;
+            }
+            .gov-footer {
+                padding-bottom: 168px;
+            }
+            #aiResumeGeneratorModal .modal-fullscreen-md-down {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+            #aiResumeGeneratorModal .modal-content {
+                border-radius: 0 !important;
+                border-left: 0 !important;
+                border-right: 0 !important;
             }
         }
 
         @media (max-width: 575.98px) {
             .hero-title {
-                font-size: 1.58rem !important;
+                font-size: 1.55rem !important;
             }
             .modern-card {
                 padding: 14px !important;
@@ -1579,8 +1655,19 @@
                 height: 38px;
                 font-size: 1.05rem;
             }
+            .segment-nav .nav-link {
+                padding: 6px 9px;
+                font-size: 0.74rem;
+            }
             .project-preview-frame {
                 height: clamp(220px, 40vh, 300px);
+            }
+            .project-detail-stage h3,
+            .project-detail-stage h4,
+            .project-detail-stage h5,
+            .project-detail-stage p,
+            .project-detail-stage li {
+                overflow-wrap: anywhere;
             }
             .gov-brand-header {
                 padding: 8px 0;
@@ -1596,8 +1683,13 @@
                 width: 33px !important;
                 height: 33px !important;
             }
-            .modal-dialog {
-                margin: 0.45rem;
+            #aiResumeModalPreview {
+                max-height: none !important;
+                padding: 10px !important;
+            }
+            .modal-dialog:not(.modal-fullscreen-md-down) {
+                max-width: calc(100% - 0.8rem) !important;
+                margin: 0.4rem auto;
             }
             .stats-grid-responsive {
                 grid-template-columns: 1fr !important;
@@ -1624,7 +1716,7 @@
                 Ready to Build Solutions with the AI Era &bull; Rohit Jain (Jaipur, India)
             </span>
         </div>
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center flex-wrap justify-content-end gap-2 gap-sm-3">
             <!-- Font Size Adjuster (A- / A / A+) -->
             <div class="d-flex align-items-center gap-1 font-mono" style="font-size: 0.72rem;">
                 <span class="d-none d-sm-inline me-1" style="color: var(--text-dim);">Font:</span>
@@ -1643,7 +1735,7 @@
             <a href="tel:+918946919241" class="text-decoration-none d-none d-lg-inline-flex align-items-center gap-1 font-mono fw-bold" style="color: var(--secondary-blue); font-size: 0.74rem;">
                 <i class="bi bi-telephone-fill"></i> +91 89469 19241
             </a>
-            <span class="badge rounded-pill font-mono d-inline-flex align-items-center gap-1 px-2 py-1" style="background: rgba(14, 116, 144, 0.14); color: var(--secondary-blue); border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.7rem;" title="Unique Website Visitors">
+            <span class="badge rounded-pill font-mono d-inline-flex align-items-center gap-1 px-2 py-1 js-visitors-pill" style="background: rgba(14, 116, 144, 0.14); color: var(--secondary-blue); border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.7rem;" title="Unique Website Visitors">
                 <i class="bi bi-people-fill"></i> Visitors: <span class="js-site-visitors-count">{{ visitor_stats.unique_visitors if visitor_stats else 0 }}</span>
             </span>
         </div>
@@ -1652,9 +1744,9 @@
 
 <!-- Main Government Brand Bar -->
 <header class="gov-brand-header">
-    <div class="container d-flex align-items-center justify-content-between gap-2 gap-lg-3 flex-wrap flex-lg-nowrap">
+    <div class="container d-flex align-items-center justify-content-between gap-2 gap-lg-3 flex-wrap">
         <!-- Left: Identity Emblem & Name -->
-        <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+        <div class="d-flex align-items-center gap-2 gap-sm-3 gov-header-brand-col">
             <a href="/" class="position-relative flex-shrink-0 text-decoration-none" aria-label="Rohit Jain – Software Engineer Home">
                 <img src="/images/rohit-jain-profile.webp" alt="Rohit Jain – Software Engineer, Senior Full-Stack Developer and AI Automation Architect" width="52" height="52" class="rounded-circle border border-3 shadow-sm gov-avatar-border gov-brand-avatar-img" style="width: 52px; height: 52px; object-fit: cover;">
                 <span class="position-absolute bottom-0 end-0 bg-success rounded-circle border border-2 border-white" style="width: 12px; height: 12px;" title="Online • Available for Enterprise Roles"></span>
@@ -1699,11 +1791,11 @@
         </div>
 
         <!-- Right: Balanced 2-Row Desktop Action + Profile Bar / Mobile Icon Strip -->
-        <div class="d-flex align-items-center justify-content-end ms-auto w-100 w-lg-auto flex-lg-shrink-0">
+        <div class="d-flex align-items-center justify-content-end gov-header-actions-col ms-lg-auto">
             <!-- Desktop Compact 2-Row Action + Developer Profile Stack -->
-            <div class="d-none d-lg-flex flex-column align-items-end gap-2">
+            <div class="d-none d-lg-flex flex-column align-items-end gap-2 w-100">
                 <!-- Row 1: Primary Contact, CV, WebGPU & Admin -->
-                <div class="d-flex align-items-center justify-content-end gap-1 flex-wrap flex-xl-nowrap">
+                <div class="d-flex align-items-center justify-content-end gap-1 flex-wrap">
                     <button type="button"
                             class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-white shadow-sm"
                             style="background: linear-gradient(135deg, #6D28D9, #2563EB); border: 1px solid rgba(196, 181, 253, 0.55); font-size: 0.76rem; white-space: nowrap;"
@@ -1760,25 +1852,25 @@
                 </div>
 
                 <!-- Row 2: Direct Developer Profile Links (Right-Aligned Compact Strip) -->
-                <div class="d-flex align-items-center justify-content-end gap-2" aria-label="Header Developer Profiles">
+                <div class="d-flex align-items-center justify-content-end flex-wrap gap-2" aria-label="Header Developer Profiles">
                     <span class="font-mono small" style="color: var(--text-dim); font-size: 0.7rem;">Profiles:</span>
                     <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer"
                        class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
                        style="background: #0A66C2; color: #ffffff; font-size: 0.72rem;" title="LinkedIn: linkedin.com/in/rohit-jain-061571a3">
                         <i class="bi bi-linkedin"></i>
-                        <span>LinkedIn &bull; rohit-jain</span>
+                        <span>LinkedIn</span>
                     </a>
                     <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer"
                        class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
                        style="background: #1e293b; color: #ffffff; border: 1px solid rgba(148,163,184,0.4); font-size: 0.72rem;" title="GitHub: github.com/rislrohitjain">
                         <i class="bi bi-github"></i>
-                        <span>GitHub &bull; rislrohitjain</span>
+                        <span>GitHub</span>
                     </a>
                     <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer"
                        class="badge rounded-pill d-inline-flex align-items-center gap-1 font-mono py-1 px-2 text-decoration-none shadow-sm"
                        style="background: #FFD21E; color: #111827; font-weight: 700; font-size: 0.72rem;" title="Hugging Face Spaces: rislrohitjain">
                         <span>🤗</span>
-                        <span>Hugging Face &bull; rislrohitjain</span>
+                        <span>Hugging Face</span>
                     </a>
                 </div>
             </div>
@@ -2433,7 +2525,6 @@
                                  alt="Pencil-art portrait of Rohit Jain – Software Engineer in Jaipur"
                                  width="448"
                                  height="448"
-                                 loading="lazy"
                                  decoding="async"
                                  class="w-100 h-100 rounded-circle"
                                  style="object-fit: cover; cursor: pointer;"
@@ -2502,16 +2593,16 @@
                         <i class="bi bi-geo-alt-fill text-danger"></i>
                         <span class="text-truncate">Jaipur, Rajasthan (Google Maps)</span>
                     </a>
-                    <div class="d-flex gap-2">
-                        <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" title="GitHub" aria-label="GitHub Profile">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="https://github.com/rislrohitjain/" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" style="min-width: 0;" title="GitHub" aria-label="GitHub Profile">
                             <i class="devicon-github-original fs-6"></i>
                             <span>GitHub</span>
                         </a>
-                        <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" title="LinkedIn" aria-label="LinkedIn Profile">
+                        <a href="https://linkedin.com/in/rohit-jain-061571a3" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" style="min-width: 0;" title="LinkedIn" aria-label="LinkedIn Profile">
                             <i class="devicon-linkedin-plain colored fs-6"></i>
                             <span>LinkedIn</span>
                         </a>
-                        <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" title="Hugging Face" aria-label="Hugging Face Hub">
+                        <a href="https://huggingface.co/spaces/rislrohitjain/" target="_blank" rel="noopener noreferrer" class="social-pill flex-grow-1 justify-content-center" style="min-width: 0;" title="Hugging Face" aria-label="Hugging Face Hub">
                             <span>🤗</span>
                             <span>HF</span>
                         </a>
@@ -4659,8 +4750,8 @@
     </div>
 </div>
 
-<!-- Floating WhatsApp Button Across All Pages -->
-<div class="position-fixed bottom-0 end-0 m-3 m-md-4" style="z-index: 1050;">
+<!-- Floating WhatsApp Button Across All Pages (z-index below modals/offcanvas) -->
+<div id="floatingWhatsappWrap" class="position-fixed bottom-0 end-0 m-2 m-md-3" style="z-index: 1030;">
     <a href="https://wa.me/918946919241?text=Hello%20Rohit%2C%20I%20would%20like%20to%20discuss%20a%20project." 
        target="_blank" 
        rel="noopener noreferrer" 
@@ -4874,32 +4965,32 @@
 
 <!-- AI Role, Service & Work Resume Generator Modal -->
 <div class="modal fade" id="aiResumeGeneratorModal" tabindex="-1" aria-labelledby="aiResumeGeneratorModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down modal-dialog-scrollable">
         <div class="modal-content rounded-4 overflow-hidden shadow-lg" style="background: var(--card-bg); border: 2px solid rgba(109, 40, 217, 0.55); color: var(--text-main);">
-            <div class="modal-header px-4 py-3" style="background: linear-gradient(135deg, #071844, #3b0764); color: #ffffff; border-bottom: 2px solid #f59e0b;">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="fs-3"><i class="bi bi-file-earmark-richtext-fill text-warning"></i></span>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0 text-white" id="aiResumeGeneratorModalLabel">
-                            AI Role, Service &amp; Work Resume Generator (Complete Portfolio Dossier)
+            <div class="modal-header px-3 px-md-4 py-2 py-md-3" style="background: linear-gradient(135deg, #071844, #3b0764); color: #ffffff; border-bottom: 2px solid #f59e0b;">
+                <div class="d-flex align-items-center gap-2 gap-md-3 min-w-0">
+                    <span class="fs-4 fs-md-3 flex-shrink-0"><i class="bi bi-file-earmark-richtext-fill text-warning"></i></span>
+                    <div class="min-w-0">
+                        <h5 class="modal-title fw-bold mb-0 text-white fs-6 fs-md-5" id="aiResumeGeneratorModalLabel">
+                            AI Role, Service &amp; Work Resume Generator
                         </h5>
-                        <div class="small font-mono" style="color: #fde68a; font-size: 0.74rem;">
-                            Includes all {{ user.projects|length }} projects, {{ user.services|length }} service pillars, Agentic Code stack, career timeline &amp; Hindi/English/Rajasthani mission
+                        <div class="small font-mono d-none d-sm-block" style="color: #fde68a; font-size: 0.72rem;">
+                            Includes all {{ user.projects|length }} projects, {{ user.services|length }} service pillars, Agentic Code stack &amp; experience
                         </div>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <div class="modal-body p-3 p-md-4">
-                <div class="row g-2 align-items-end mb-3 pb-3 border-bottom" style="border-color: var(--card-border) !important;">
+            <div class="modal-body p-2 p-sm-3 p-md-4">
+                <div class="row g-2 align-items-end mb-3 pb-2 border-bottom" style="border-color: var(--card-border) !important;">
                     <div class="col-lg-7">
                         <label class="form-label font-mono small fw-bold text-muted mb-1">1. Choose Focus Preset</label>
                         <div class="d-flex flex-wrap gap-1" id="aiResumeFocusBtns">
                             <button type="button" class="btn btn-sm font-mono fw-bold btn-primary" data-focus="all" onclick="setAiResumeFocus('all', this)">Complete Site (All)</button>
                             <button type="button" class="btn btn-sm font-mono btn-outline-primary" data-focus="ai_job" onclick="setAiResumeFocus('ai_job', this)">AI &amp; Agentic Code Job</button>
                             <button type="button" class="btn btn-sm font-mono btn-outline-primary" data-focus="ai_service" onclick="setAiResumeFocus('ai_service', this)">AI Services Proposal</button>
-                            <button type="button" class="btn btn-sm font-mono btn-outline-primary" data-focus="consulting" onclick="setAiResumeFocus('consulting', this)">Consulting &amp; Contract Work</button>
+                            <button type="button" class="btn btn-sm font-mono btn-outline-primary" data-focus="consulting" onclick="setAiResumeFocus('consulting', this)">Consulting Work</button>
                         </div>
                     </div>
                     <div class="col-lg-5">
@@ -4909,25 +5000,25 @@
                 </div>
 
                 <!-- Live Complete Resume Preview Sheet -->
-                <div id="aiResumeModalPreview" class="p-3 p-md-4 rounded-4 border" style="background: var(--card-inner); border-color: var(--card-border) !important; max-height: 54vh; overflow-y: auto;"></div>
+                <div id="aiResumeModalPreview" class="p-3 p-md-4 rounded-4 border" style="background: var(--card-inner); border-color: var(--card-border) !important;"></div>
             </div>
 
-            <div class="modal-footer justify-content-between flex-wrap gap-2 px-4 py-3" style="background: var(--card-inner); border-top: 1px solid var(--card-border);">
-                <div class="small font-mono text-muted">
+            <div class="modal-footer justify-content-between flex-wrap gap-2 px-3 px-md-4 py-2 py-md-3" style="background: var(--card-inner); border-top: 1px solid var(--card-border);">
+                <div class="small font-mono text-muted d-none d-md-block">
                     Highlight: <strong class="text-primary">Agentic Code</strong> &bull; All {{ user.projects|length }} Projects &bull; {{ user.experience|length }} Roles &bull; {{ user.events|length }} Honors
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-primary font-mono fw-bold rounded-pill px-3" onclick="copyModalAiResumeText()">
-                        <i class="bi bi-clipboard-check me-1"></i> Copy Complete ATS Text
+                <div class="d-flex flex-wrap gap-1 gap-sm-2 w-100 w-md-auto justify-content-center justify-content-md-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary font-mono fw-bold rounded-pill px-2 px-sm-3" onclick="copyModalAiResumeText()">
+                        <i class="bi bi-clipboard-check me-1"></i> Copy ATS
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-success font-mono fw-bold rounded-pill px-3" onclick="downloadModalAiResumeMd()">
-                        <i class="bi bi-download me-1"></i> Download .MD
+                    <button type="button" class="btn btn-sm btn-outline-success font-mono fw-bold rounded-pill px-2 px-sm-3" onclick="downloadModalAiResumeMd()">
+                        <i class="bi bi-download me-1"></i> .MD
                     </button>
-                    <a id="aiResumeOpenSheetLink" href="/ai-resume?focus=all" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-navy text-white font-mono fw-bold rounded-pill px-3 text-decoration-none">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Open Full Printable View
+                    <a id="aiResumeOpenSheetLink" href="/ai-resume?focus=all" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-navy text-white font-mono fw-bold rounded-pill px-2 px-sm-3 text-decoration-none">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Printable View
                     </a>
-                    <a id="aiResumePrintPdfLink" href="/ai-resume?focus=all&autoprint=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-saffron font-mono fw-bold rounded-pill px-3 text-decoration-none">
-                        <i class="bi bi-printer-fill me-1"></i> Print / Save PDF
+                    <a id="aiResumePrintPdfLink" href="/ai-resume?focus=all&autoprint=1" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-gov-saffron font-mono fw-bold rounded-pill px-2 px-sm-3 text-decoration-none">
+                        <i class="bi bi-printer-fill me-1"></i> Print / PDF
                     </a>
                 </div>
             </div>
@@ -5463,6 +5554,7 @@
                 var done = function() { img.classList.remove('skeleton-box'); };
                 img.addEventListener('load', done, { once: true });
                 img.addEventListener('error', done, { once: true });
+                setTimeout(done, 2500);
             }
         });
     }
@@ -5708,14 +5800,14 @@
         };
 
         var html = '';
-        html += '<div class="p-3 rounded-3 mb-3 text-white" style="background: linear-gradient(135deg, #071844, #1e3a8a); border-bottom: 3px solid #f59e0b;">';
+        html += '<div class="p-3 rounded-3 mb-3 text-white" style="background: linear-gradient(135deg, #071844, #1e3a8a); border-bottom: 3px solid #f59e0b; color: #ffffff !important;">';
         html += '  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">';
-        html += '    <div>';
-        html += '      <span class="badge bg-warning text-dark font-mono mb-1">' + escapeResumeHtml(focusTitles[_aiResumeFocus] || focusTitles.all) + '</span>';
-        html += '      <h5 class="fw-bold mb-1 text-white">' + escapeResumeHtml(data.header?.name || 'Rohit Jain – Software Engineer') + (target ? ' &rarr; ' + escapeResumeHtml(target) : '') + '</h5>';
-        html += '      <div class="small font-mono text-info">We build AI to solve your real-world problems. | हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।</div>';
+        html += '    <div style="min-width: 0; max-width: 100%;">';
+        html += '      <span class="badge bg-warning text-dark font-mono mb-1" style="white-space: normal; text-align: left; max-width: 100%;">' + escapeResumeHtml(focusTitles[_aiResumeFocus] || focusTitles.all) + '</span>';
+        html += '      <h5 class="fw-bold mb-1" style="color: #ffffff !important;">' + escapeResumeHtml(data.header?.name || 'Rohit Jain – Software Engineer') + (target ? ' &rarr; ' + escapeResumeHtml(target) : '') + '</h5>';
+        html += '      <div class="small font-mono" style="color: #fde68a !important; word-break: break-word;">We build AI to solve your real-world problems. | हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।</div>';
         html += '    </div>';
-        html += '    <div class="small font-mono text-end">';
+        html += '    <div class="small font-mono text-start text-md-end" style="color: #e0f2fe !important;">';
         html += '      <div>' + escapeResumeHtml(data.header?.phone || '+91 8946919241') + ' | ' + escapeResumeHtml(data.header?.email || 'engrohitjain5@gmail.com') + '</div>';
         html += '      <div>LinkedIn &bull; GitHub (rislrohitjain) &bull; Hugging Face</div>';
         html += '    </div>';

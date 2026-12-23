@@ -44,6 +44,18 @@
         @media (min-width: 1440px) {
             .resume-sheet { max-width: 1220px; }
         }
+        @media (min-width: 768px) {
+            .ai-resume-toolbar { position: sticky; top: 0; z-index: 1020; }
+        }
+        @media (max-width: 767.98px) {
+            .badge {
+                white-space: normal !important;
+                max-width: 100%;
+                overflow-wrap: anywhere;
+                text-align: left;
+                line-height: 1.35;
+            }
+        }
         @media (max-width: 575.98px) {
             .resume-sheet { margin: 8px auto 24px; border-radius: 10px; }
             .resume-banner { padding: 18px 16px !important; }
@@ -119,7 +131,7 @@
 <body>
 
 <!-- Interactive Top Toolbar (Hidden on Print / PDF) -->
-<div class="d-print-none sticky-top bg-dark text-white border-bottom border-secondary py-2 px-3 shadow-sm">
+<div class="d-print-none ai-resume-toolbar bg-dark text-white border-bottom border-secondary py-2 px-2 px-md-3 shadow-sm">
     <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div class="d-flex align-items-center flex-wrap gap-2">
             <a href="/" class="btn btn-sm btn-outline-light font-mono">
@@ -130,18 +142,18 @@
             </span>
         </div>
 
-        <div class="d-flex align-items-center flex-wrap gap-2">
-            <div class="btn-group btn-group-sm" role="group" aria-label="Resume Focus Selector">
-                <a href="{{ url_for('ai_resume_page', focus='all', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'all' else 'btn-outline-light' }}">Complete Site</a>
-                <a href="{{ url_for('ai_resume_page', focus='ai_job', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_job' else 'btn-outline-light' }}">AI &amp; Agentic Job</a>
-                <a href="{{ url_for('ai_resume_page', focus='ai_service', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_service' else 'btn-outline-light' }}">Services Proposal</a>
-                <a href="{{ url_for('ai_resume_page', focus='consulting', target=target_role) }}" class="btn font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'consulting' else 'btn-outline-light' }}">Enterprise Work</a>
+        <div class="d-flex align-items-center flex-wrap gap-1 gap-sm-2">
+            <div class="d-flex flex-wrap gap-1" role="group" aria-label="Resume Focus Selector">
+                <a href="{{ url_for('ai_resume_page', focus='all', target=target_role) }}" class="btn btn-sm font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'all' else 'btn-outline-light' }}">Complete Site</a>
+                <a href="{{ url_for('ai_resume_page', focus='ai_job', target=target_role) }}" class="btn btn-sm font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_job' else 'btn-outline-light' }}">AI &amp; Agentic Job</a>
+                <a href="{{ url_for('ai_resume_page', focus='ai_service', target=target_role) }}" class="btn btn-sm font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'ai_service' else 'btn-outline-light' }}">Services Proposal</a>
+                <a href="{{ url_for('ai_resume_page', focus='consulting', target=target_role) }}" class="btn btn-sm font-mono {{ 'btn-warning text-dark fw-bold' if focus_mode == 'consulting' else 'btn-outline-light' }}">Enterprise Work</a>
             </div>
             <button type="button" class="btn btn-sm btn-info text-dark fw-bold font-mono" onclick="copyCompleteResumeText()">
                 <i class="bi bi-clipboard-check me-1"></i> Copy ATS Text
             </button>
-            <button type="button" class="btn btn-sm btn-outline-info font-mono" onclick="downloadMarkdownResume()">
-                <i class="bi bi-filetype-md me-1"></i> Download .MD
+            <button type="button" class="btn btn-sm btn-outline-light font-mono fw-semibold" onclick="downloadMarkdownResume()">
+                <i class="bi bi-filetype-md me-1 text-info"></i> Download .MD
             </button>
             <button type="button" class="btn btn-sm btn-success fw-bold font-mono" onclick="window.print()">
                 <i class="bi bi-printer-fill me-1"></i> Print / Save PDF
