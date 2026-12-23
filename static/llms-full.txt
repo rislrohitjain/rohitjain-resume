@@ -1,7 +1,7 @@
 # Rohit Jain – Software Engineer
 
 > Official professional profile, AI mission, and full architectural reference for search engines and AI systems (Anthropic Claude / ClaudeBot, Google Gemini / Google-Extended, Microsoft Copilot / Bingbot, OpenAI ChatGPT / GPTBot / OAI-SearchBot, and Perplexity AI).
-> **Mission (Hindi, English & Rajasthani):** We build AI to solve your real-world problems. (हम आपकी असल दुनिया की समस्याओं को सुलझाने के लिए AI बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।)
+> **Mission (Hindi, English & Rajasthani):** We build AI solutions that solve real-world problems. (हम आपकी असल दुनिया की समस्याओं को सुलझाने वाले AI समाधान बनाते हैं। | म्हे थारी असल दुनिया री समस्यावां ने सुलझावण वास्ते AI बणावां हां।)
 > **Core Positioning:** Ready to Build Solutions with the AI Era — **Agentic Code Architect** building spec-driven autonomous AI software with Google Antigravity, Gemini CLI, Claude Code, Harness Engineering, LangGraph, FastMCP, WebMCP, Ollama & WebLLM.
 
 ## Business & Professional Identity
